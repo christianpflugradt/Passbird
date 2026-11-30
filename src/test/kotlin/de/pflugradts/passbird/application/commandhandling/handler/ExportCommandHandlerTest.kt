@@ -37,6 +37,7 @@ class ExportCommandHandlerTest {
     )
     private val inputHandler = createInputHandlerFor(handler, CommandExecutionTracker())
 
+    // @verifies REQ-0028
     @Test
     fun exportsWithGeneratedPassword() {
         fakeUserInterfaceAdapterPort(userInterface, withTheseInputs = listOf(inputOf(shellOf("y"))))
@@ -68,6 +69,7 @@ class ExportCommandHandlerTest {
         verify { userInterface.send(match { it.shell.asString() == "Operation aborted." }) }
     }
 
+    // @verifies REQ-0028
     @Test
     fun reportsManualPasswordMismatchWithoutExporting() {
         fakeUserInterfaceAdapterPort(
@@ -82,6 +84,7 @@ class ExportCommandHandlerTest {
         verify { userInterface.send(match { it.shell.asString() == "Export passwords do not match. Operation aborted." }) }
     }
 
+    // @verifies REQ-0028
     @Test
     fun exportsWithMatchingManualPasswordWithoutDisplayingIt() {
         fakeUserInterfaceAdapterPort(
@@ -130,6 +133,7 @@ class ExportCommandHandlerTest {
         expectThat(capturedPassword.concatToString()) isEqualTo "manual"
     }
 
+    // @verifies REQ-0028
     @Test
     fun usesManualPasswordForAnEmptyPasswordChoice() {
         fakeUserInterfaceAdapterPort(
@@ -173,6 +177,7 @@ class ExportCommandHandlerTest {
         assertSelectiveExportIsRejected("2")
     }
 
+    // @verifies REQ-0030
     @Test
     fun exportsExactlyTheSelectedNestsWithoutAskingForASelectionMode() {
         nestService.place(shellOf("work"), S2)

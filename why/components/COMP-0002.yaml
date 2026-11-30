@@ -1,0 +1,65 @@
+id: COMP-0002
+name: Command dispatch and repeat
+purpose: Interpret the terminal command line and invoke the responsible workflow.
+scope:
+  - Own the command grammar, constructors, dispatch, help catalog and shared output layout.
+  - Track command outcomes, remember submitted command lines for repeat and route application events.
+out_of_scope:
+  - description: Credential lifecycle rules.
+    owner: COMP-0004
+  - description: Nest and shortcut workflows.
+    owner: COMP-0005
+  - description: Guided credential use.
+    owner: COMP-0006
+  - description: Import and export behavior.
+    owner: COMP-0009
+must_not:
+  - Do not embed vault storage, operating-system integration or individual credential workflow policies.
+  - Do not retain answers to prompts in repeat history.
+files:
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/CommandBus.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/CommandExecutionOutcome.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/CommandExecutionTracker.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/CommandHandlerBus.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/CommandInputHandler.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/CommandType.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/CommandVariant.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/InputHandler.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/RememberedCommandMemory.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/capabilities/CanListAvailableNests.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/capabilities/CanPrintInfo.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/command/InputCommands.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/command/NoArgumentCommands.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/command/SlotCommands.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/command/base/AbstractInputCommand.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/command/base/AbstractSingleCharInputCommand.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/command/base/AbstractSlotCommand.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/command/base/Command.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/command/base/NoArgumentCommand.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/factory/CommandFactory.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/factory/DiscardCommandFactory.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/factory/FavoriteCommandFactory.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/factory/ListCommandFactory.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/factory/MemoryCommandFactory.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/factory/NestCommandFactory.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/factory/ProteinCommandFactory.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/factory/SetCommandFactory.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/factory/SpecialCommandFactory.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/factory/YolkCommandFactory.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/CommandHandler.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/CommandLineLayout.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/HelpCommandHandler.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/RepeatLastCommandHandler.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/eventhandling/ApplicationEventHandler.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/eventhandling/PassbirdEventRegistry.kt
+depends_on:
+  - COMP-0001
+  - COMP-0003
+  - COMP-0006
+  - COMP-0008
+requirements:
+  - REQ-0027
+  - REQ-0033
+  - REQ-0034
+  - REQ-0038
+  - REQ-0039

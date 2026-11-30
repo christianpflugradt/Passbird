@@ -1,0 +1,10 @@
+id: DEC-0006
+name: Abort when secure input is unavailable
+context: >-
+  The terminal may have no secure console. Passbird has an explicit secure-input setting and historically changed
+  its default secure path to fail closed.
+decision: >-
+  Abort a prompt that requires secure input when a secure console is unavailable. Use visible input only for a
+  prompt or configuration that intentionally allows it.
+rationale: >-
+  The terminal environment must never silently turn an expected hidden secret entry into visible text.

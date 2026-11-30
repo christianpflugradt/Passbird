@@ -1,0 +1,9 @@
+id: REQ-0015
+name: Password input and generation
+description: >-
+  Passbird must support storing a user-supplied password and generating one from the default, a configured, or a
+  one-time generation profile. Generated passwords must meet the selected profile's supported constraints.
+rationale: >-
+  Users can retain existing passwords and satisfy different sites' password rules without editing global settings
+  for a single password.
+area: interaction

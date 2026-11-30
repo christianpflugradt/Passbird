@@ -1,0 +1,210 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Passbird configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "application": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "backup": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "properties": {
+            "location": {"$ref": "#/$defs/stringSetting"},
+            "numberOfBackups": {"$ref": "#/$defs/integerSetting"},
+            "configuration": {"$ref": "#/$defs/backupOverride"},
+            "keyStore": {"$ref": "#/$defs/backupOverride"},
+            "passwordTree": {"$ref": "#/$defs/backupOverride"}
+          }
+        },
+        "exchange": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "properties": {
+            "promptOnExportFile": {"$ref": "#/$defs/booleanSetting"}
+          }
+        },
+        "flow": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "properties": {
+            "loginProteinSlot": {"type": ["integer", "null"], "minimum": 0, "maximum": 9},
+            "globalHotkey": {
+              "type": ["object", "null"],
+              "additionalProperties": false,
+              "properties": {
+                "enabled": {"$ref": "#/$defs/booleanSetting"},
+                "key": {"type": ["string", "null"], "pattern": "^[A-Za-z]$"},
+                "backend": {"enum": [null, "auto", "win32", "carbon", "quartz", "x11"]}
+              }
+            }
+          }
+        },
+        "inactivityLimit": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {"$ref": "#/$defs/booleanSetting"},
+            "limitInMinutes": {"$ref": "#/$defs/integerSetting"}
+          }
+        },
+        "password": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "properties": {
+            "length": {"$ref": "#/$defs/integerSetting"},
+            "specialCharacters": {"$ref": "#/$defs/booleanSetting"},
+            "promptOnRemoval": {"$ref": "#/$defs/booleanSetting"},
+            "customPasswordConfigurations": {
+              "type": ["array", "null"],
+              "maxItems": 9,
+              "items": {"$ref": "#/$defs/passwordProfile"}
+            }
+          }
+        },
+        "trash": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "properties": {
+            "retentionDays": {"type": ["integer", "null"], "minimum": 0, "maximum": 2147483647}
+          }
+        },
+        "yolk": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "properties": {
+            "algorithm": {"type": ["string", "null"], "pattern": "^[Ss][Hh][Aa](1|256|512)$"},
+            "copyToClipboard": {"$ref": "#/$defs/booleanSetting"},
+            "digits": {"enum": [null, 6, 8]},
+            "periodSeconds": {"type": ["integer", "null"], "minimum": 1, "maximum": 2147483647}
+          }
+        }
+      }
+    },
+    "adapter": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "clipboard": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "properties": {
+            "nativeTooling": {
+              "type": ["object", "null"],
+              "additionalProperties": false,
+              "properties": {
+                "enabled": {"$ref": "#/$defs/booleanSetting"}
+              }
+            },
+            "reset": {
+              "type": ["object", "null"],
+              "additionalProperties": false,
+              "properties": {
+                "enabled": {"$ref": "#/$defs/booleanSetting"},
+                "delaySeconds": {"type": ["integer", "null"], "minimum": 0, "maximum": 2147483647}
+              }
+            }
+          }
+        },
+        "keyStore": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "properties": {
+            "location": {"$ref": "#/$defs/stringSetting"}
+          }
+        },
+        "passwordTree": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "properties": {
+            "location": {"$ref": "#/$defs/stringSetting"},
+            "verifyChecksum": {"$ref": "#/$defs/booleanSetting"},
+            "verifySignature": {"$ref": "#/$defs/booleanSetting"}
+          }
+        },
+        "userInterface": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "properties": {
+            "ansiEscapeCodes": {
+              "type": ["object", "null"],
+              "additionalProperties": false,
+              "properties": {
+                "enabled": {"$ref": "#/$defs/booleanSetting"}
+              }
+            },
+            "audibleBell": {"$ref": "#/$defs/booleanSetting"},
+            "secureInput": {"$ref": "#/$defs/booleanSetting"}
+          }
+        }
+      }
+    },
+    "domain": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "eggIdMemory": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {"$ref": "#/$defs/booleanSetting"},
+            "persisted": {"$ref": "#/$defs/booleanSetting"},
+            "updateOnFavoriteUse": {"$ref": "#/$defs/booleanSetting"}
+          }
+        },
+        "protein": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "properties": {
+            "secureProteinStructureInput": {"$ref": "#/$defs/booleanSetting"},
+            "promptForProteinStructureInputToggle": {"$ref": "#/$defs/booleanSetting"},
+            "templates": {
+              "type": ["array", "null"],
+              "items": {"$ref": "#/$defs/proteinTemplate"}
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "booleanSetting": {"type": ["boolean", "null"]},
+    "integerSetting": {"type": ["integer", "null"], "minimum": -2147483648, "maximum": 2147483647},
+    "stringSetting": {"type": ["string", "null"]},
+    "backupOverride": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {"$ref": "#/$defs/booleanSetting"},
+        "location": {"$ref": "#/$defs/stringSetting"},
+        "numberOfBackups": {"$ref": "#/$defs/integerSetting"}
+      }
+    },
+    "passwordProfile": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {"$ref": "#/$defs/stringSetting"},
+        "length": {"$ref": "#/$defs/integerSetting"},
+        "hasNumbers": {"$ref": "#/$defs/booleanSetting"},
+        "hasLowercaseLetters": {"$ref": "#/$defs/booleanSetting"},
+        "hasUppercaseLetters": {"$ref": "#/$defs/booleanSetting"},
+        "hasSpecialCharacters": {"$ref": "#/$defs/booleanSetting"},
+        "unusedSpecialCharacters": {"$ref": "#/$defs/stringSetting"}
+      }
+    },
+    "proteinTemplate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": {"type": "string", "pattern": "\\S"}
+      },
+      "patternProperties": {
+        "^[0-9]$": {"type": "string"}
+      }
+    }
+  }
+}

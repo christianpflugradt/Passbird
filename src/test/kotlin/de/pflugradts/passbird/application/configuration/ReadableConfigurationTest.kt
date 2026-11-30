@@ -51,6 +51,7 @@ class ReadableConfigurationTest {
         expectThat(File(tempConfigurationDirectory).delete()).isTrue()
     }
 
+    // @verifies REQ-0026
     @Test
     fun `should read, write, and read configuration again`() {
         // first load template if physical files does not exist
@@ -86,6 +87,7 @@ class ReadableConfigurationTest {
         expectThat(loadedConfiguration.template).isFalse()
     }
 
+    // @verifies REQ-0003
     @Test
     fun `should terminate instead of loading template when configuration contains unsupported properties`() {
         every { systemOperation.exit(any()) } returns Unit

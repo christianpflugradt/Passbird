@@ -1,0 +1,91 @@
+id: COMP-0003
+name: Vault state
+purpose: Maintain one consistent in-session model of credentials and their organization.
+scope:
+  - Own the vault model, shared credential types, lookup, invariants and domain services for Eggs, Nests, Favorites, Memory, Proteins and Yolks.
+  - Provide password generation and domain-level secret transformations.
+  - Define the persistence port, build a consistent snapshot and restore the saved state after failed sync.
+out_of_scope:
+  - description: Encrypted files and serialization.
+    owner: COMP-0007
+  - description: Prompts and ordering for the password lifecycle.
+    owner: COMP-0004
+  - description: Terminal navigation and shortcut routing.
+    owner: COMP-0005
+must_not:
+  - Do not access concrete filesystem, terminal, clipboard or exchange adapters.
+  - Do not report a mutation as successful before its required sync succeeds.
+files:
+  - src/main/kotlin/de/pflugradts/kotlinextensions/Option.kt
+  - src/main/kotlin/de/pflugradts/kotlinextensions/TryResult.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/SensitiveShell.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/util/ByteArrayUtils.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/util/SensitiveBytes.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/model/ddd/AggregateRoot.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/model/ddd/DomainEntity.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/model/ddd/DomainEvent.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/model/ddd/Repository.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/model/ddd/ValueObject.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/model/egg/Egg.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/model/egg/EggId.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/model/egg/EggIdExceptions.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/model/egg/EggIdFavorites.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/model/egg/EggIdMemory.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/model/egg/Password.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/model/egg/PasswordRequirements.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/model/egg/Protein.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/model/egg/Yolk.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/model/event/Events.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/model/nest/Nest.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/model/shell/EncryptedShell.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/model/shell/PlainShell.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/model/shell/PlainValue.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/model/shell/Shell.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/model/shell/ShellComparator.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/model/slot/Slot.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/model/slot/Slots.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/model/transfer/Input.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/model/transfer/Output.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/service/eventhandling/DomainEventHandler.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/service/eventhandling/EventHandler.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/service/eventhandling/EventRegistry.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/service/nest/NestService.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/service/nest/NestStateMoveService.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/service/nest/NestStateMover.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/service/nest/NestStateView.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/service/nest/NestingGroundService.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/service/password/CommonPasswordServiceCapabilities.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/service/password/DiscardPasswordService.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/service/password/FavoritePasswordService.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/service/password/MemoryUpdateControl.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/service/password/MovePasswordService.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/service/password/PasswordFacade.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/service/password/PasswordService.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/service/password/ProteinEntry.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/service/password/PutPasswordService.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/service/password/RenamePasswordService.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/service/password/ViewPasswordService.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/service/password/encryption/CryptoProvider.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/service/password/provider/PasswordProvider.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/service/password/provider/RandomPasswordProvider.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/service/password/tree/EggRepository.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/service/password/tree/EggStreamSupplier.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/service/password/tree/NestingGround.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/service/password/tree/PasswordTreeAdapterPort.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/service/password/tree/PasswordTreeSyncService.kt
+depends_on: []
+requirements:
+  - REQ-0009
+  - REQ-0010
+  - REQ-0011
+  - REQ-0012
+  - REQ-0013
+  - REQ-0015
+  - REQ-0018
+  - REQ-0019
+  - REQ-0020
+  - REQ-0021
+  - REQ-0027
+  - REQ-0033
+  - REQ-0036
+  - REQ-0042

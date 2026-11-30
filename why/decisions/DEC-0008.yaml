@@ -1,0 +1,11 @@
+id: DEC-0008
+name: Repeat valid commands regardless of outcome
+context: >-
+  A command can end early or fail because of an incorrect answer in a prompt. The user can often retry the same
+  command after correcting the answer.
+decision: >-
+  Remember the original line of every valid non-repeat command even if it fails or is aborted. Replay the entire
+  workflow and request new prompt answers.
+rationale: >-
+  Retrying should preserve the user's intended operation while letting them correct dialog input. Using the
+  original line preserves shortcuts without saving any prompted secret.

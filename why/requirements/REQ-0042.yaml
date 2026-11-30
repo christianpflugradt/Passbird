@@ -1,0 +1,10 @@
+id: REQ-0042
+name: Vault upgrades within a major version
+description: >-
+  A patch or minor upgrade must be able to unlock the existing keystore and reopen vault data from an earlier
+  release in the same major version. If a major release changes how users upgrade an existing vault, its release
+  notes must explain the supported transition.
+rationale: >-
+  Installing a routine update must preserve access to saved local credentials, and users must be able to plan a
+  major upgrade safely.
+area: storage

@@ -53,6 +53,7 @@ class ClipboardServiceIntegrationTest {
         }
     }
 
+    // @verifies REQ-0023
     @Test
     fun `should clear clipboard`() {
         runBlocking {

@@ -1,0 +1,11 @@
+id: DEC-0003
+name: Separate the encrypted tree from its key
+context: >-
+  Passbird stores a structured credential vault and lets users rotate the master password. The README identifies
+  AES-GCM and PKCS12 as the supported storage mechanisms.
+decision: >-
+  Persist the tree as AES-GCM ciphertext and keep the AES key in a separate PKCS12 keystore protected by the master
+  password.
+rationale: >-
+  The tree can be protected independently of its key, and changing the master password can re-protect the same key
+  without rewriting the tree.

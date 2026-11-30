@@ -1,0 +1,8 @@
+id: REQ-0041
+name: Executable release artifact
+description: >-
+  Each official GitHub release must publish an executable asset named passbird.jar that supports Java 17 and
+  reports the version of its release.
+rationale: >-
+  Users and Passbird-Updater need an unambiguous download target that works on the documented minimum runtime.
+area: release

@@ -1,0 +1,73 @@
+id: COMP-0001
+name: Session and configuration
+purpose: Start, configure and close a local Passbird session.
+scope:
+  - Validate startup arguments and direct the session to setup, unlock or the interactive loop.
+  - Load, validate and write user-facing configuration with its defaults.
+  - Wire application ports to concrete implementations in boot graphs and coordinate inactivity and shutdown.
+out_of_scope:
+  - description: Parsing and dispatch of terminal commands.
+    owner: COMP-0002
+  - description: Keystore and password-tree formats.
+    owner: COMP-0007
+must_not:
+  - Compose concrete adapters only through boot and entrypoint wiring.
+  - Do not interpret vault records or define the exchange format.
+files:
+  - src/main/kotlin/de/pflugradts/passbird/application/InactivityTerminationRequestedException.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/Main.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/RunContext.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/StdinTerminationRequestedException.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/Values.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/boot/Bootable.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/boot/launcher/LauncherGraph.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/boot/launcher/PassbirdLauncher.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/boot/main/ApplicationGraph.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/boot/main/MacOsApplicationLoopGraph.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/boot/main/PassbirdApplication.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/boot/migration/MigrationGraph.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/boot/migration/PassbirdMigration.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/boot/setup/PassbirdSetup.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/boot/setup/SetupGraph.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/boot/setup/SetupGuide.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/QuitCommandHandler.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/configuration/Configuration.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/configuration/ConfigurationFactory.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/configuration/ConfigurationSync.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/configuration/ConfigurationSyncService.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/configuration/ConfigurationYamlMapper.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/configuration/ReadableConfiguration.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/configuration/UpdatableConfiguration.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/failure/FailureReporting.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/failure/Failures.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/process/Processes.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/process/inactivity/InactivityHandler.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/process/inactivity/InactivityHandlerScheduler.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/process/inactivity/InactivityTerminationSignal.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/process/migration/MigrationAuthenticationService.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/process/migration/MigrationProcessing.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/util/SystemOperation.kt
+depends_on:
+  - COMP-0002
+  - COMP-0003
+  - COMP-0004
+  - COMP-0005
+  - COMP-0006
+  - COMP-0007
+  - COMP-0008
+  - COMP-0009
+requirements:
+  - REQ-0001
+  - REQ-0002
+  - REQ-0003
+  - REQ-0004
+  - REQ-0008
+  - REQ-0024
+  - REQ-0026
+  - REQ-0033
+  - REQ-0035
+  - REQ-0036
+  - REQ-0038
+  - REQ-0040
+  - REQ-0041
+  - REQ-0043

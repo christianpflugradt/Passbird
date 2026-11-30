@@ -1,0 +1,46 @@
+id: COMP-0005
+name: Organization and navigation
+purpose: Expose Nest navigation and ways to locate or reuse an EggId.
+scope:
+  - Handle Nest creation, selection, relocation and discard and moving Eggs between Nests.
+  - Render filtered EggId listings and route Favorite or Memory shortcuts back through the command dispatcher.
+out_of_scope:
+  - description: Vault queries, Nest and shortcut invariants, and state persistence.
+    owner: COMP-0003
+  - description: Parsing and execution tracking.
+    owner: COMP-0002
+  - description: Clipboard and terminal implementation.
+    owner: COMP-0008
+must_not:
+  - Do not read password values when listing EggIds.
+  - Do not bypass the normal command path when forwarding a shortcut.
+files:
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/ListCommandHandler.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/favorite/AddFavoriteCommandHandler.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/favorite/DiscardFavoriteCommandHandler.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/favorite/FavoriteInfoCommandHandler.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/favorite/GetFavoriteCommandHandler.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/favorite/UseFavoriteCommandHandler.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/favorite/ViewFavoriteCommandHandler.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/memory/GetMemoryCommandHandler.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/memory/MemoryInfoCommandHandler.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/memory/UseMemoryCommandHandler.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/memory/ViewMemoryCommandHandler.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/nest/AddNestCommandHandler.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/nest/DiscardNestCommandHandler.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/nest/MoveNestCommandHandler.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/nest/MoveToNestCommandHandler.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/nest/SwitchNestCommandHandler.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/nest/ViewNestCommandHandler.kt
+depends_on:
+  - COMP-0002
+  - COMP-0003
+  - COMP-0008
+requirements:
+  - REQ-0013
+  - REQ-0014
+  - REQ-0016
+  - REQ-0018
+  - REQ-0019
+  - REQ-0027
+  - REQ-0038

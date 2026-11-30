@@ -124,6 +124,7 @@ class SetCommandTest {
         expectThat(shell) isNotEqualTo reference
     }
 
+    // @verifies REQ-0017
     @Test
     fun `should handle set command with prompt on removal and operation aborted`() {
         // given
@@ -145,6 +146,7 @@ class SetCommandTest {
         expectThat(shell) isNotEqualTo reference
     }
 
+    // @verifies REQ-0015
     @Test
     fun `should handle set command with custom password configuration`() {
         // given

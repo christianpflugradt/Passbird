@@ -1,0 +1,10 @@
+id: DEC-0002
+name: Inward dependencies and explicit composition
+context: >-
+  Passbird supports terminal, clipboard, keystore, password-tree and exchange adapters. Its architecture tests
+  enforce inward dependencies and recognize a narrow composition-root exception.
+decision: >-
+  Keep domain state and application policy behind interfaces and bind concrete implementations in the boot graphs.
+rationale: >-
+  The credential rules stay independent of platform integration, and the boot graph exposes where the concrete
+  capabilities enter a session.

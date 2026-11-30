@@ -29,6 +29,7 @@ class RenamePasswordServiceTest {
     private val eventRegistry = mockk<EventRegistry>(relaxed = true)
     private val passwordService = RenamePasswordService(cryptoProvider, eggRepository, eventRegistry, MemoryUpdateControl())
 
+    // @verifies REQ-0011
     @Test
     fun `should rename egg`() {
         // given
@@ -46,6 +47,7 @@ class RenamePasswordServiceTest {
         verify(exactly = 1) { eggRepository.renameFavorites(any(), any(), any()) }
     }
 
+    // @verifies REQ-0011
     @Test
     fun `should throw EggIdAlreadyExistsException if new eggId already exists`() {
         // given

@@ -11,7 +11,6 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import strikt.api.expectThat
 import strikt.assertions.isEqualTo
-import strikt.assertions.isNull
 
 class CommandInputHandlerTest {
     @Test
@@ -52,8 +51,9 @@ class CommandInputHandlerTest {
         expectThat(captureSystemErr.capture) isEqualTo ""
     }
 
+    // @verifies REQ-0039
     @Test
-    fun `should mark command failure and not remember input when command dispatch throws`() {
+    fun `should mark command failure and remember valid input when command dispatch throws`() {
         // given
         val commandBus = mockk<CommandBus>()
         val rememberedCommandMemory = RememberedCommandMemory()
@@ -69,7 +69,7 @@ class CommandInputHandlerTest {
 
         // then
         expectThat(commandExecutionTracker.lastCompletedOutcome()) isEqualTo CommandExecutionOutcome.FAILURE
-        expectThat(rememberedCommandMemory.view()).isNull()
+        expectThat(rememberedCommandMemory.view()) isEqualTo shellOf("q")
         expectThat(captureSystemErr.capture) isEqualTo "Command execution failed: handler failed\n"
     }
 }

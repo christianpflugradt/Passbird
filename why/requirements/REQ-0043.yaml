@@ -1,0 +1,13 @@
+id: REQ-0043
+name: Stable and development release channels
+description: >-
+  Stable releases must use plain semantic versions and the latest stable release must remain discoverable through
+  GitHub's Latest endpoint. Development prereleases must remain opt-in and must not replace Latest.
+rationale: >-
+  An updater following the default channel must receive the stable build even when a newer development build was
+  published.
+area: release
+test_exemption: >-
+  Verified at publication by the pinned repository-catalog release plan and publish-release actions in Passbird's
+  Release workflow, which select the semantic version and set stable or prerelease status. This concerns published
+  GitHub state, which local product tests cannot observe.

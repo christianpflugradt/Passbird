@@ -60,7 +60,7 @@ class HelpCommandHandler constructor(
         Triple("l[filter]", null, "Lists EggIds in the current Nest whose name contains filter."),
         Triple("l*", null, "Lists all EggIds across all Nests, grouped by Nest."),
         Triple("l*[filter]", null, "Lists EggIds across all Nests whose name contains filter, grouped by Nest."),
-        Triple(".", "(repeat)", "Repeats the last successful non-repeat command."),
+        Triple(".", "(repeat)", "Repeats the last valid non-repeat command."),
         Triple("h", "(help)", "Displays this help menu."),
         Triple("h*", "(help with stats)", "Displays password-tree statistics before this help menu."),
         Triple("q", "(quit)", "Exits the Passbird application."),

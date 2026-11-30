@@ -1,0 +1,10 @@
+id: REQ-0010
+name: Rollback failed vault writes
+description: >-
+  When a password-tree sync fails during a vault mutation, Passbird must restore the last successfully loaded or
+  saved in-session state and must not report the mutation as successful.
+rationale: >-
+  A write failure must not leave a user relying on a credential change that exists only in the running session.
+area: vault
+decisions:
+  - DEC-0004

@@ -1,0 +1,10 @@
+id: DEC-0004
+name: Roll back failed vault saves
+context: >-
+  Vault operations mutate live data before trying to sync it to the password tree. The rollback fix covers failed
+  sync mutations and success event handling.
+decision: >-
+  Keep the last successfully restored or saved state and return to it when sync fails. Publish mutation success
+  only after a successful sync.
+rationale: >-
+  Users must be able to trust that an acknowledged credential change survives reopening the vault.

@@ -1,0 +1,19 @@
+repository:
+  alias: passbird
+  source: github:christianpflugradt/Passbird
+linked:
+  - alias: why-spec
+    source: github:why-first/why
+  - alias: badges-and-stuff
+    source: github:christianpflugradt/badges-and-stuff
+  - alias: passbird-updater
+    source: github:christianpflugradt/Passbird-Updater
+code:
+  - src/main/**/*.kt
+tests:
+  - src/test/**
+  - .github/scripts/verify-release-jar-manifest.sh
+  - smoke-test/run.sh
+docs:
+  - README.md
+  - CONFIGURATION.md

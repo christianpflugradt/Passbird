@@ -1,0 +1,31 @@
+id: API-0001
+name: Terminal interface
+version: 1
+contracts:
+  - id: CON-0001
+    name: Startup
+    document: startup.md
+    requirements:
+      - REQ-0001
+      - REQ-0002
+      - REQ-0004
+      - REQ-0005
+      - REQ-0008
+      - REQ-0038
+  - id: CON-0002
+    name: Interactive commands
+    document: commands.md
+    requirements:
+      - REQ-0014
+      - REQ-0015
+      - REQ-0016
+      - REQ-0017
+      - REQ-0020
+      - REQ-0021
+      - REQ-0022
+      - REQ-0023
+      - REQ-0024
+      - REQ-0031
+      - REQ-0034
+      - REQ-0038
+      - REQ-0039

@@ -1,0 +1,8 @@
+id: REQ-0037
+name: Verify password-tree integrity by default
+description: >-
+  Passbird must enable both file-marker and payload-checksum verification by default and must reject a tree when an
+  enabled check fails.
+rationale: >-
+  Accidental data damage and format mismatches must be detected before credentials are restored.
+area: security

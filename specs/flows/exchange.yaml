@@ -162,6 +162,6 @@ observable_rules:
   - exported Yolk secrets use canonical unpadded RFC 4648 Base32 with uppercase ASCII letters and digits 2 through 7; import decodes that field back to the raw bytes used by TOTP generation and rejects invalid Base32 data
   - proteins.csv contains records only for Protein slots whose type and structure are both present; imports treat legacy records with both fields empty as absent while rejecting partial Protein records
   - nests.csv contains every deployed exported Nest, including deployed Nests without Eggs, and never contains undeployed Nest slots
-  - import accepts only the current AES-encrypted CSV ZIP exchange format
+  - import accepts only the current CSV ZIP exchange format and checks that every ZIP entry uses AES-256 encryption
   - proteins.csv and yolks.csv use nest_slot plus egg_id as their combined key
   - trashed Eggs are excluded from export and cannot be recreated through import

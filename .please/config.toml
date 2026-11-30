@@ -42,6 +42,11 @@ git = "https://github.com/christianpflugradt/repository-catalog.git"
 path = "rulesets/releasable-open-source-software"
 ref = "247434c51b05ace2163a53887595dd1eaa701fdf"
 
+[[imports]]
+git = "https://github.com/christianpflugradt/repository-catalog.git"
+path = "rulesets/why"
+ref = "c8bb0583946c7303362f3e33a0ad9569c9fe3443"
+
 [[adapter_imports]]
 id = "gemini-flash-lite"
 git = "https://github.com/christianpflugradt/repository-catalog.git"

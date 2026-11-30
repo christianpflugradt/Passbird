@@ -1,0 +1,10 @@
+id: REQ-0006
+name: Master password rotation
+description: >-
+  Passbird must support changing the password that protects the keystore while preserving its encryption key and
+  leaving the existing password tree intact.
+rationale: >-
+  Users can change their master password without re-encrypting or losing access to the vault.
+area: security
+decisions:
+  - DEC-0003

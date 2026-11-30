@@ -1,0 +1,9 @@
+id: REQ-0025
+name: Retain changed local backups
+description: >-
+  During normal shutdown, Passbird must apply the configured enablement and retention to local backups of
+  configuration, keystore and password tree. It must not consume a tree backup slot solely because the encryption
+  nonce changed or prune tree backups when the current tree is unreadable.
+rationale: >-
+  Usable recovery copies must survive routine re-encryption and a damaged current vault.
+area: storage

@@ -1,0 +1,10 @@
+id: REQ-0005
+name: Fail closed on secure input
+description: >-
+  When a prompt requires secure terminal input, Passbird must abort the affected operation if secure input is
+  unavailable without reading the secret from echoed input.
+rationale: >-
+  A missing secure console must not expose a master password or other secret at the terminal.
+area: security
+decisions:
+  - DEC-0006

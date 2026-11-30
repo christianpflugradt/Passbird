@@ -106,6 +106,7 @@ class PasswordTreeFacadeTest {
         expectThat(File(tempPasswordTreeDirectory).deleteRecursively()).isTrue()
     }
 
+    // @verifies REQ-0007
     @Test
     fun `should write to and then read from tree`() {
         // given
@@ -123,6 +124,7 @@ class PasswordTreeFacadeTest {
         expectThat(actual.get().toList()) containsExactly eggs
     }
 
+    // @verifies REQ-0009
     @Test
     fun `should write to and them read from tree using nests`() {
         // given
@@ -155,6 +157,7 @@ class PasswordTreeFacadeTest {
         }
     }
 
+    // @verifies REQ-0009
     @Test
     fun `should persist egg id memory when configured`() {
         fakeConfiguration(
@@ -171,6 +174,7 @@ class PasswordTreeFacadeTest {
         expectThat(restoredMemoryEntry(actual)).isEqualTo("email")
     }
 
+    // @verifies REQ-0009
     @Test
     fun `should preserve trash metadata across sync and restore`() {
         // given
@@ -188,6 +192,7 @@ class PasswordTreeFacadeTest {
         expectThat(restored.deletionEpochDay()) isEqualTo 123
     }
 
+    // @verifies REQ-0009
     @Test
     fun `should scrub egg id memory from future writes when persistence is disabled`() {
         fakeConfiguration(
@@ -225,6 +230,7 @@ class PasswordTreeFacadeTest {
         verify(exactly = 0) { systemOperation.exit(any()) }
     }
 
+    // @verifies REQ-0008
     @Test
     fun `should shut down on empty password tree instead of falling back to empty tree`() {
         // given
@@ -282,6 +288,7 @@ class PasswordTreeFacadeTest {
         expectThat(captureSystemErr.capture) contains "Password Tree could not be synced: disk full"
     }
 
+    // @verifies REQ-0008
     @Test
     fun `should shut down on decrypt failure instead of falling back to empty tree`() {
         // given
@@ -302,6 +309,7 @@ class PasswordTreeFacadeTest {
         verify(exactly = 1) { systemOperation.exit(FAILURE_EXIT_STATUS) }
     }
 
+    // @verifies REQ-0008
     @Test
     fun `should shut down on malformed payload instead of restoring a coerced nest slot`() {
         // given
@@ -333,6 +341,7 @@ class PasswordTreeFacadeTest {
     @Nested
     inner class SignatureAndCheckSumFailureTest {
 
+        // @verifies REQ-0037
         @Test
         fun `should shut down on invalid signature with verifySignature set to true`() {
             // given
@@ -391,6 +400,7 @@ class PasswordTreeFacadeTest {
             verify(exactly = 0) { systemOperation.exit(any()) }
         }
 
+        // @verifies REQ-0037
         @Test
         fun `should shut down on invalid checksum with verifyChecksum set to true`() {
             // given

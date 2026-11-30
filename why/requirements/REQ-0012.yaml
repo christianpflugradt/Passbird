@@ -1,0 +1,9 @@
+id: REQ-0012
+name: Recover or permanently discard entries
+description: >-
+  Passbird must let users move an Egg to trash, restore a trashed Egg without overwriting another entry, and
+  explicitly delete an Egg permanently. Trashed Eggs older than the configured retention must be eligible for
+  cleanup.
+rationale: >-
+  Trash gives users a recovery window for ordinary discards and an explicit way to remove data permanently.
+area: vault

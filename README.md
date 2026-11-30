@@ -137,7 +137,7 @@ application:
   flow:
     loginProteinSlot: 0
     globalHotkey:
-      enabled: true
+      enabled: false
       key: P
   inactivityLimit:
     enabled: false
@@ -187,7 +187,7 @@ You may modify the parameters to suit your needs by editing the YAML file in a t
 
 If the configuration file cannot be loaded, Passbird reports the configuration error and terminates instead of treating the file as missing and starting setup.
 
-Note: Default values may change with major updates. New parameters introduced in minor updates are usually inactive by default to preserve the existing user experience.
+Patch and minor updates preserve the meaning of existing settings and defaults. Omitting a newly added optional setting preserves existing behavior.
 
 For a complete list of configuration settings and their descriptions, consult the [CONFIGURATION.md](CONFIGURATION.md) file. It provides an exhaustive reference to all available parameters, their purposes, and how to customize them.
 
@@ -197,7 +197,7 @@ By default, Passbird tries native clipboard utilities first and falls back to Ja
 
 ### Custom Password Configuration
 
-Passbird supports up to nine custom password configurations for specific use cases (e.g., PINs or highly secure passwords). Each configuration has six customizable properties:
+Passbird supports up to nine custom password configurations for specific use cases (e.g., PINs or highly secure passwords). Each configuration has seven customizable properties:
 1. name: A descriptive name for the configuration.
 2. length: The length of the generated password.
 3. hasNumbers: Include numeric characters.
@@ -281,7 +281,7 @@ Enter `h*` to view password-tree statistics before the same usage information.
         l*                    Lists all EggIds across all Nests, grouped by Nest.
         l*[filter]            Lists EggIds across all Nests whose name contains filter, grouped by Nest.
         u[EggId]              Guides through using login, password, and optional Yolk for the specified Egg.
-        . (repeat)            Repeats the last successful non-repeat command.
+        . (repeat)            Repeats the last valid non-repeat command.
         h (help)              Displays this help menu.
         q (quit)              Exits the Passbird application.
 
@@ -294,7 +294,7 @@ Enter `h*` to view password-tree statistics before the same usage information.
 
 ### General Usage
 
-Passbird immediately updates the password database (Password Tree file) after every action. Below are some example commands using the email EggId:
+Passbird saves vault changes as part of the command that makes them. If a write fails, Passbird reports the failure and restores the last saved state in the running session. The examples below use the email EggId:
 
 `gemail` copies the password for the Egg identified by email to the clipboard.
 
@@ -320,7 +320,8 @@ Passbird immediately updates the password database (Password Tree file) after ev
 
 `l*miro` lists EggIds across all Nests whose name contains `miro`, grouped by Nest. When ANSI escape codes are enabled, each Nest/index header line is highlighted and only the matching substring inside each EggId is highlighted.
 
-`.` repeats the last successful non-repeat command using the exact original command input.
+`.` repeats the last valid non-repeat command using the original command line,
+even if the command was aborted or failed. Prompts ask for input again.
 
 `k` changes the master password of the keystore. It prompts once for the current key, then prompts twice for the new
 key. If the current key is incorrect, if either new-key input is empty, or if the repeated input does not match, the
@@ -336,7 +337,7 @@ operation is aborted.
 
 `i*` previews the Nests in `passbird-export.zip`, imports one selected Nest, and lets you restore it into a chosen Nest Slot.
 
-Import expects an AES-encrypted `passbird-export.zip` containing `manifest.txt`, `nests.csv`, `eggs.csv`, `proteins.csv`, and `yolks.csv`. The export file is encrypted with the password you provide. Keep this password safe: Passbird cannot recover it. After decryption, the export contains passwords and TOTP/MFA secrets; handle the extracted CSV files as highly sensitive data.
+Import requires AES-256 encryption on every entry of `passbird-export.zip`, including `manifest.txt`, `nests.csv`, `eggs.csv`, `proteins.csv`, and `yolks.csv`. The archive uses the password you enter or ask Passbird to generate. Keep this password safe. Passbird cannot recover it. After decryption, the export contains passwords and TOTP/MFA secrets. Handle the extracted CSV files as highly sensitive data.
 
 ### Nests
 

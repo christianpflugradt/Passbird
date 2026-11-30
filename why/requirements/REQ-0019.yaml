@@ -1,0 +1,8 @@
+id: REQ-0019
+name: Recent EggId reuse
+description: >-
+  When EggId Memory is enabled, Passbird must let users reuse recently used EggIds through memory slots in the
+  current Nest.
+rationale: >-
+  Users can work with recently accessed credentials without retyping their identifiers.
+area: vault

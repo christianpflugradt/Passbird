@@ -1,0 +1,8 @@
+id: REQ-0008
+name: Reject damaged vaults
+description: >-
+  When an existing password-tree file is unreadable, unsupported, undecryptable, or structurally invalid, Passbird
+  must report the restore failure and terminate without falling back to an empty vault.
+rationale: >-
+  A damaged vault must not look like a new one or become the basis for overwriting existing credential data.
+area: security

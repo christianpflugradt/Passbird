@@ -1,0 +1,8 @@
+id: REQ-0032
+name: Stop after an import write failure
+description: >-
+  Once import starts applying changes, Passbird must stop processing remaining records after a vault write fails
+  and must withhold the final success summary.
+rationale: >-
+  Users must be informed of an unsuccessful operation and must not assume all credentials were restored.
+area: exchange

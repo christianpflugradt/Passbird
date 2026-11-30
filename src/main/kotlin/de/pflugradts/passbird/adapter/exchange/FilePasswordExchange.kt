@@ -52,8 +52,14 @@ class FilePasswordExchange(
                 try {
                     while (true) {
                         val entry = zip.nextEntry ?: break
+                        require(
+                            entry.isEncrypted &&
+                                entry.encryptionMethod == EncryptionMethod.AES &&
+                                entry.aesExtraDataRecord?.aesKeyStrength == AesKeyStrength.KEY_STRENGTH_256,
+                        ) { "Import ZIP entries must use AES-256 encryption" }
+                        require(entry.fileName !in entries) { "Duplicate ZIP entry: " + entry.fileName }
                         val document = if (entry.fileName == MANIFEST) Csv.manifest(zip) else Csv.read(zip)
-                        require(entries.put(entry.fileName, document) == null) { "Duplicate ZIP entry: " + entry.fileName }
+                        entries[entry.fileName] = document
                     }
                     entries.toPasswordInfoMap()
                 } finally {

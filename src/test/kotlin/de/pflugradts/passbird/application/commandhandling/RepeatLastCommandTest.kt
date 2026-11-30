@@ -20,6 +20,7 @@ import de.pflugradts.passbird.application.yolk.LiveYolkView
 import de.pflugradts.passbird.domain.model.egg.createEggForTesting
 import de.pflugradts.passbird.domain.model.shell.Shell.Companion.shellOf
 import de.pflugradts.passbird.domain.model.slot.Slot.DEFAULT
+import de.pflugradts.passbird.domain.model.slot.Slot.S1
 import de.pflugradts.passbird.domain.model.transfer.Input
 import de.pflugradts.passbird.domain.model.transfer.Input.Companion.inputOf
 import de.pflugradts.passbird.domain.model.transfer.Output
@@ -36,6 +37,7 @@ import org.junit.jupiter.api.Test
 import strikt.api.expectThat
 import strikt.assertions.contains
 import strikt.assertions.containsExactly
+import strikt.assertions.isEqualTo
 
 @Tag(INTEGRATION)
 class RepeatLastCommandTest {
@@ -71,8 +73,9 @@ class RepeatLastCommandTest {
         }
     }
 
+    // @verifies REQ-0039
     @Test
-    fun `should repeat the last successful non-repeat command multiple times`() {
+    fun `should repeat the last valid command despite invalid and repeat inputs`() {
         val passwordService = mockk<PasswordService>()
         val nestService = createNestServiceForTesting()
         val recordingUserInterfaceAdapterPort = RecordingUserInterfaceAdapterPort()
@@ -103,6 +106,8 @@ class RepeatLastCommandTest {
         )
 
         inputHandler.handleInput(inputOf(shellOf("lmiro")))
+        inputHandler.handleInput(inputOf(shellOf("?")))
+        inputHandler.handleInput(inputOf(shellOf("quitting")))
         inputHandler.handleInput(inputOf(shellOf(".")))
         inputHandler.handleInput(inputOf(shellOf(".")))
 
@@ -113,6 +118,7 @@ class RepeatLastCommandTest {
         ).containsExactly("Miro, miroBoard", "Miro, miroBoard", "Miro, miroBoard")
     }
 
+    // @verifies REQ-0039
     @Test
     fun `should repeat the original forwarded memory command instead of its expanded form`() {
         val passwordService = mockk<PasswordService>()
@@ -163,15 +169,16 @@ class RepeatLastCommandTest {
         expectThat(renderedSecrets).containsExactly("secret-one", "secret-two")
     }
 
+    // @verifies REQ-0039
     @Test
-    fun `should not remember an aborted command`() {
+    fun `should prompt again and complete an aborted command on repeat`() {
         val addNestUserInterfaceAdapterPort = mockk<UserInterfaceAdapterPort>(relaxed = true)
         val addNestRememberedCommandMemory = RememberedCommandMemory()
         val nestService = createNestServiceForTesting()
         lateinit var addNestInputHandler: InputHandler
         fakeUserInterfaceAdapterPort(
             instance = addNestUserInterfaceAdapterPort,
-            withTheseInputs = listOf(Input.emptyInput()),
+            withTheseInputs = listOf(Input.emptyInput(), inputOf(shellOf("Work"))),
         )
         val commandExecutionTracker = CommandExecutionTracker()
         addNestInputHandler = createInputHandlerFor(
@@ -194,9 +201,9 @@ class RepeatLastCommandTest {
         addNestInputHandler.handleInput(inputOf(shellOf("n+1")))
         addNestInputHandler.handleInput(inputOf(shellOf(".")))
 
-        verify(atLeast = 2) { addNestUserInterfaceAdapterPort.send(capture(outputs)) }
+        verify(exactly = 1) { addNestUserInterfaceAdapterPort.send(capture(outputs)) }
         expectThat(outputs.map { it.shell.asString() }).contains("Empty input - Operation aborted.")
-        expectThat(outputs.map { it.shell.asString() }).contains("No previous command is available to repeat.")
+        expectThat(nestService.atNestSlot(S1).get().viewNestId().asString()) isEqualTo "Work"
     }
 
     @Test

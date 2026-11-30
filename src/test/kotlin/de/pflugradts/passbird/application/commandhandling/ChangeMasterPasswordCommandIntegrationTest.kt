@@ -61,6 +61,7 @@ class ChangeMasterPasswordCommandIntegrationTest {
         expectThat(File(tempDirectory).delete()).isTrue()
     }
 
+    // @verifies REQ-0006
     @Test
     fun `should rotate keystore password without touching password tree`() {
         // given

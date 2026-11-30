@@ -1,0 +1,9 @@
+id: REQ-0020
+name: Store additional credential fields
+description: >-
+  Passbird must let users store and remove up to ten typed Protein entries per Egg and fill multiple slots through
+  guided entry, including through a configured template.
+rationale: >-
+  A credential can include a username, recovery information, or other account-specific fields alongside the
+  password.
+area: vault

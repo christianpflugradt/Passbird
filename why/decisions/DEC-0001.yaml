@@ -1,0 +1,11 @@
+id: DEC-0001
+name: Local terminal product
+context: >-
+  Passbird describes itself as a password manager for individual users working from a terminal. The repository's
+  product principles exclude browser integration, cloud synchronization, network services and a rich GUI.
+decision: >-
+  Run the password manager in an interactive terminal and keep vault operations local. Users control the local
+  files and can move data explicitly through encrypted exchange.
+rationale: >-
+  Local operation keeps credential workflows independent of external services and avoids introducing network
+  handling of vault data.

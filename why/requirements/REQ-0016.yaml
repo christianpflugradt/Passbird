@@ -1,0 +1,8 @@
+id: REQ-0016
+name: Deliberate password disclosure
+description: >-
+  Passbird must let a user explicitly copy a selected password to the clipboard or reveal it in the terminal.
+  Listing EggIds must not expose their passwords.
+rationale: >-
+  Copy and view allow users to choose how to use a secret while routine navigation shows only identifiers.
+area: interaction

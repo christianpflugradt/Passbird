@@ -1,0 +1,10 @@
+id: REQ-0029
+name: Validate exchange before import
+description: >-
+  Passbird must verify that every ZIP entry uses AES-256 and validate exchange credentials, the manifest, CSV
+  structure, and record identities and references before presenting a usable preview or modifying the vault.
+rationale: >-
+  Incorrect passwords or malformed and inconsistent archives must not be mistaken for valid credential data.
+area: exchange
+decisions:
+  - DEC-0005

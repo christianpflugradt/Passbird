@@ -1,0 +1,9 @@
+id: REQ-0001
+name: Explicit local startup
+description: >-
+  Passbird must require an existing home directory for startup and reject an explicit initial Nest outside slots 1
+  through 9.
+rationale: >-
+  The supplied home identifies the local vault and configuration. Rejecting invalid arguments avoids opening an
+  unintended session.
+area: session

@@ -1,0 +1,7 @@
+id: REQ-0035
+name: Opt-in global hotkey
+description: >-
+  Passbird must keep the global hotkey disabled unless it is explicitly enabled in configuration.
+rationale: >-
+  Using the terminal requires no system-wide key registration by default.
+area: security

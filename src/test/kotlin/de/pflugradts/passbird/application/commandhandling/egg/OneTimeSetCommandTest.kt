@@ -42,6 +42,7 @@ class OneTimeSetCommandTest {
         OneTimeSetCommandHandler(configuration, passwordService, passwordProvider, userInterfaceAdapterPort, commandExecutionTracker)
     private val inputHandler = createInputHandlerFor(oneTimeSetCommandHandler, commandExecutionTracker)
 
+    // @verifies REQ-0015
     @Test
     fun `should handle one-time set command`() {
         // given

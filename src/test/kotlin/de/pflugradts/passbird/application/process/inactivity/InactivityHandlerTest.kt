@@ -39,6 +39,7 @@ class InactivityHandlerTest {
         fakeConfiguration(instance = configuration, withInactivityTimeLimit = FIVE_MINUTES / 60)
     }
 
+    // @verifies REQ-0024
     @Test
     fun `should request termination when inactivity limit is exceeded`() {
         // given
@@ -54,6 +55,7 @@ class InactivityHandlerTest {
         expectThat(inactivityTerminationSignal.isRequested()).isTrue()
     }
 
+    // @verifies REQ-0024
     @Test
     fun `should not request termination when inactivity limit is not exceeded`() {
         // given
@@ -69,6 +71,7 @@ class InactivityHandlerTest {
         expectThat(inactivityTerminationSignal.isRequested()).isFalse()
     }
 
+    // @verifies REQ-0024
     @Test
     fun `should send quit command when pending termination is handled`() {
         // given

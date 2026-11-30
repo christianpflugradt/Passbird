@@ -50,6 +50,7 @@ class GuidedSetProteinCommandTest {
     )
     private val inputHandler = createInputHandlerFor(commandHandler, commandExecutionTracker)
 
+    // @verifies REQ-0020
     @Test
     fun `should handle guided set protein command without template`() {
         val egg = createEggForTesting(withEggIdShell = shellOf("EggId"))
@@ -359,6 +360,7 @@ class GuidedSetProteinCommandTest {
         expectThat(outputs.map { it.shell.asString() }.joinToString("\n")) contains "Operation aborted."
     }
 
+    // @verifies REQ-0020
     @Test
     fun `should handle guided set protein command with template`() {
         val egg = createEggForTesting(withEggIdShell = shellOf("EggId"))

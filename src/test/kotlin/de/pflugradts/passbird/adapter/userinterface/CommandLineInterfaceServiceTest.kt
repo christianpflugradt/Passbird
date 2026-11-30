@@ -198,6 +198,7 @@ class CommandLineInterfaceServiceTest {
             verify(exactly = 2) { terminalInputGateway.readCharFromStdin() }
         }
 
+        // @verifies REQ-0024
         @Test
         fun `should abort input when inactivity termination is requested`() {
             // given
@@ -492,6 +493,7 @@ class CommandLineInterfaceServiceTest {
             expectThat(actual.shell.asString()) isEqualTo givenInput
         }
 
+        // @verifies REQ-0005
         @Test
         fun `should abort secure input if console is unavailable`() {
             // given

@@ -38,6 +38,7 @@ internal class ListCommandTest {
     private val listCommandHandler = ListCommandHandler(nestService, passwordService, userInterfaceAdapterPort)
     private val inputHandler = createInputHandlerFor(listCommandHandler)
 
+    // @verifies REQ-0016
     @Test
     fun `should handle list command`() {
         // given
@@ -63,6 +64,7 @@ internal class ListCommandTest {
             "${eggId1.asString()}, ${eggId2.asString()}, ${eggId3.asString()}"
     }
 
+    // @verifies REQ-0027
     @Test
     fun `should scramble listed eggId shells after rendering current nest`() {
         // given
@@ -82,6 +84,7 @@ internal class ListCommandTest {
         expectThat(eggId2) isNotEqualTo shellOf("EggId2")
     }
 
+    // @verifies REQ-0014
     @Test
     fun `should handle list command with case insensitive filter`() {
         // given
@@ -167,6 +170,7 @@ internal class ListCommandTest {
         expectThat(nestedEggId) isNotEqualTo shellOf("NestedEgg")
     }
 
+    // @verifies REQ-0014
     @Test
     fun `should handle global list command with case insensitive filter grouped by nest`() {
         // given

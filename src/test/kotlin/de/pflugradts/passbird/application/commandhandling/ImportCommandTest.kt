@@ -93,6 +93,7 @@ class ImportCommandTest {
         verify(exactly = 1) { userInterfaceAdapterPort.send(eq(outputOf(shellOf("    9:   work")))) }
     }
 
+    // @verifies REQ-0031
     @Test
     fun `should confirm selective import using overlaps from the target nest slot`() {
         // given
@@ -246,6 +247,7 @@ class ImportCommandTest {
         verify(exactly = 1) { importExportService.importEggs(any()) }
     }
 
+    // @verifies REQ-0031
     @Test
     fun `should handle import command with prompt on removal and operation aborted`() {
         // given

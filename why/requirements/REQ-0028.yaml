@@ -1,0 +1,11 @@
+id: REQ-0028
+name: Password-protected portable exchange
+description: >-
+  Passbird must export supported vault records as an AES-256 encrypted CSV ZIP in the startup home directory and
+  must not leave plaintext CSV files there. Export requires a nonempty user-supplied password with confirmation or
+  an explicitly requested generated password.
+rationale: >-
+  Users can move credential data between vaults without exposing an unencrypted export on disk.
+area: exchange
+decisions:
+  - DEC-0005

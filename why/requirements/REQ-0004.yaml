@@ -1,0 +1,9 @@
+id: REQ-0004
+name: Master password unlock
+description: >-
+  Passbird must authenticate startup against the local keystore and terminate after three unsuccessful attempts,
+  counting empty passwords as unsuccessful.
+rationale: >-
+  The vault remains locked until the user provides the master password. A failed unlock must never enter the
+  credential session.
+area: security

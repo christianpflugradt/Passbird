@@ -155,6 +155,7 @@ class DiscardCommandTest {
         expectThat(shell) isNotEqualTo reference
     }
 
+    // @verifies REQ-0017
     @Test
     fun `should handle force discard command with prompt on removal and operation aborted`() {
         // given

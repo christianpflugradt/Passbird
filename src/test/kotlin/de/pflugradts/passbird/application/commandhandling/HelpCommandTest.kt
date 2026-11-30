@@ -37,6 +37,7 @@ class HelpCommandTest {
     private val helpCommandHandler = HelpCommandHandler(CanPrintInfo(), nestService, passwordService, commandLineInterfaceService)
     private val inputHandler = createInputHandlerFor(helpCommandHandler)
 
+    // @verifies REQ-0034
     @Test
     fun `should handle help command`() {
         // given

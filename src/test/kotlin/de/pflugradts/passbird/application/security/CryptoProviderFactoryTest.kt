@@ -33,6 +33,7 @@ class CryptoProviderFactoryTest {
         expectThat(actual).isA<AesGcmCipher>()
     }
 
+    // @verifies REQ-0004
     @Test
     fun `should terminate application after failed authentication`() {
         // given

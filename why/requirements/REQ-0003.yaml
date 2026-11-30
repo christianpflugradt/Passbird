@@ -1,0 +1,9 @@
+id: REQ-0003
+name: Configuration defaults and failures
+description: >-
+  Passbird must fill omitted YAML settings with their defaults. When an existing configuration is invalid,
+  including when it contains unknown properties, Passbird must report the error and terminate instead of starting
+  setup with defaults.
+rationale: >-
+  An invalid edit must be visible and must not silently change the security or storage settings of a vault.
+area: session

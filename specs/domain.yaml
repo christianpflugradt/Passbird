@@ -16,7 +16,7 @@ domain_language:
   - term: Trash
     meaning: the set of Eggs marked as trashed together with their deletion day metadata
   - term: RememberedCommand
-    meaning: session-only copy of the last successful non-repeat command input, used by the repeat command
+    meaning: session-only copy of the last valid non-repeat command line, used by the repeat command
   - term: Slot
     meaning: bounded numeric position used for nests, proteins, favorites, and memory
   - term: Shell
@@ -113,7 +113,9 @@ important_domain_invariants:
   - trashed Eggs stay in the password tree until restored, force deleted, or removed by retention cleanup
   - trashed Eggs are excluded from normal Egg commands and import or export serialization
   - memory is per nest and may be disabled or non-persistent via configuration
-  - the remembered repeat-command input is session-only, is never persisted, and is replaced only by a successful non-repeat command
+  - the remembered command line is session-only and is replaced by a recognized non-repeat command even if its execution aborts or fails
+  - unrecognized or syntactically invalid command lines leave the remembered command in place
+  - repeated commands ask for any prompted inputs again
   - user-facing Unicode support is intentionally not guaranteed; README warns against Unicode input
   - list filtering is case-insensitive while preserving the original EggId casing in output
 persistence_mapping:

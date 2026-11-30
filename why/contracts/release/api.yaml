@@ -1,0 +1,10 @@
+id: API-0004
+name: GitHub release distribution
+version: 1
+contracts:
+  - id: CON-0005
+    name: Executable JAR and release channels
+    document: distribution.md
+    requirements:
+      - REQ-0041
+      - REQ-0043

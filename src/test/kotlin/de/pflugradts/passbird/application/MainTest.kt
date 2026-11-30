@@ -57,6 +57,7 @@ class MainTest {
         expectThat(mainRunArgs.captured.toList()).containsExactly("/foo")
     }
 
+    // @verifies REQ-0001
     @Test
     fun `should set home to args and boot launcher`() {
         // given
@@ -73,6 +74,7 @@ class MainTest {
         expectThat(capturedRunContext().initialSlot) isEqualTo DEFAULT
     }
 
+    // @verifies REQ-0001
     @Test
     fun `should exit if no home directory is passed`() {
         // given
@@ -88,6 +90,7 @@ class MainTest {
         verify(exactly = 1) { systemOperation.exit() }
     }
 
+    // @verifies REQ-0001
     @Test
     fun `should exit if specified home directory does not exist`() {
         // given
@@ -123,6 +126,7 @@ class MainTest {
         verify(exactly = 1) { systemOperation.exit() }
     }
 
+    // @verifies REQ-0038
     @ParameterizedTest
     @MethodSource("expectedValidNestSlotMapping")
     fun `should persist initial nest`(givenParam: String, expectedInitialSlot: Slot) {
@@ -139,6 +143,7 @@ class MainTest {
         expectThat(capturedRunContext().initialSlot) isEqualTo expectedInitialSlot
     }
 
+    // @verifies REQ-0001
     @ParameterizedTest
     @MethodSource("expectedInvalidNestSlotParameters")
     fun `should exit if specified initial nest is not supported`(givenParam: String) {

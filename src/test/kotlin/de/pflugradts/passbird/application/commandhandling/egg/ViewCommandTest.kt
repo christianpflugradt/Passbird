@@ -29,6 +29,7 @@ class ViewCommandTest {
     private val viewCommandHandler = ViewCommandHandler(passwordService, userInterfaceAdapterPort, commandExecutionTracker)
     private val inputHandler = createInputHandlerFor(viewCommandHandler, commandExecutionTracker)
 
+    // @verifies REQ-0016
     @Test
     fun `should handle view command`() {
         // given

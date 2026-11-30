@@ -55,6 +55,7 @@ class PassbirdTest {
     private var allClasses = ClassFileImporter().importPackages(ROOT)
     private fun path(vararg segments: String) = "${segments.joinToString(".")}.."
 
+    // @verifies REQ-0033
     @Test
     fun `should have onion architecture`() {
         onionArchitecture()
@@ -68,6 +69,28 @@ class PassbirdTest {
             .adapter(USERINTERFACE_ADAPTER, path(ADAPTER_ROOT, USERINTERFACE_ADAPTER))
             .ignoreDependency(areCompositionRoots(), alwaysTrue())
             .check(passbirdClasses)
+    }
+
+    // @verifies REQ-0036
+    @Test
+    fun `should keep network client APIs out of the runtime`() {
+        val localUtilities = setOf("java.net.URI", "java.net.URLDecoder", "java.net.URL")
+        val networkChannels = setOf(
+            "java.nio.channels.SocketChannel",
+            "java.nio.channels.ServerSocketChannel",
+            "java.nio.channels.DatagramChannel",
+            "java.nio.channels.AsynchronousSocketChannel",
+            "java.nio.channels.AsynchronousServerSocketChannel",
+        )
+        val networkApi = DescribedPredicate.describe<JavaClass>("perform network operations") { dependency ->
+            (dependency.name.startsWith("java.net.") && dependency.name !in localUtilities) || dependency.name in networkChannels
+        }
+
+        noClasses().should().dependOnClassesThat(networkApi).check(productionClasses)
+        // The launcher reads version information from its own JAR code source.
+        noClasses().that().doNotHaveFullyQualifiedName("$BOOT_ROOT.launcher.PassbirdLauncherKt")
+            .should().dependOnClassesThat().haveFullyQualifiedName("java.net.URL")
+            .check(productionClasses)
     }
 
     @Nested

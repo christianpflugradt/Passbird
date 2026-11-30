@@ -1,0 +1,9 @@
+id: REQ-0030
+name: Select exchange scope
+description: >-
+  Passbird must support exporting all Nests or exactly the selected available Nests, and importing a complete
+  archive or a selected source Nest into a compatible target slot. It must reject conflicting Nest identities for
+  occupied target slots.
+rationale: >-
+  Users can move only the credentials they intend to share or restore without merging unrelated vault sections.
+area: exchange

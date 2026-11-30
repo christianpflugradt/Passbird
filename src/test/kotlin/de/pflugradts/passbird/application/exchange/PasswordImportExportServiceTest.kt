@@ -149,6 +149,7 @@ class PasswordImportExportServiceTest {
         verify(exactly = 1) { proteinStructure.scramble() }
     }
 
+    // @verifies REQ-0030
     @Test
     fun `should import passwords across multiple nests`() {
         // given
@@ -182,6 +183,7 @@ class PasswordImportExportServiceTest {
         expectThat(eggCountSlot.captured.count) isEqualTo testData().size
     }
 
+    // @verifies REQ-0027
     @Test
     fun `should scramble parsed import shells after importing`() {
         // given
@@ -213,6 +215,7 @@ class PasswordImportExportServiceTest {
         verify(exactly = 1) { proteinStructure.scramble() }
     }
 
+    // @verifies REQ-0030
     @Test
     fun `should not import passwords when a full import target slot contains a different nest`() {
         // given
@@ -280,6 +283,7 @@ class PasswordImportExportServiceTest {
         expectThat(putProteinCalls[1]) isEqualTo PutProteinCall(shellOf("EggId"), S9, shellOf("type9"), shellOf("structure9"))
     }
 
+    // @verifies REQ-0030
     @Test
     fun `should import one selected nest into a different target slot`() {
         // given
@@ -399,6 +403,7 @@ class PasswordImportExportServiceTest {
         }
     }
 
+    // @verifies REQ-0029
     @Test
     fun `should reject invalid egg id before preview or import mutation`() {
         // given
@@ -460,6 +465,7 @@ class PasswordImportExportServiceTest {
         }
     }
 
+    // @verifies REQ-0032
     @Test
     fun `should stop importing and suppress success events when putting an egg fails`() {
         // given
@@ -494,6 +500,7 @@ class PasswordImportExportServiceTest {
         verify(exactly = 1) { eventRegistry.clearEvents() }
     }
 
+    // @verifies REQ-0032
     @Test
     fun `should stop importing and suppress success events when putting a protein fails`() {
         // given

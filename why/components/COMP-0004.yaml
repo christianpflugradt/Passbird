@@ -1,0 +1,40 @@
+id: COMP-0004
+name: Password lifecycle
+purpose: Run the terminal workflows for an Egg's primary password.
+scope:
+  - Collect input for generated and supplied passwords, obtain confirmations and invoke vault operations.
+  - Copy or view a requested password, rename entries and handle trash, restoration and retention flows.
+out_of_scope:
+  - description: Credential invariants and transaction state.
+    owner: COMP-0003
+  - description: Guided login sequences and credential attachments.
+    owner: COMP-0006
+  - description: Clipboard and terminal implementation.
+    owner: COMP-0008
+must_not:
+  - Do not write the on-disk vault directly.
+  - Do not proceed through an enabled destructive confirmation without explicit consent.
+files:
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/SetInfoCommandHandler.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/egg/CustomSetCommandHandler.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/egg/DiscardCommandHandler.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/egg/GetCommandHandler.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/egg/OneTimeSetCommandHandler.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/egg/RenameCommandHandler.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/egg/SetCommandHandler.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/egg/ViewCommandHandler.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/egg/ViewTrashCommandHandler.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/process/password/TrashCleanup.kt
+depends_on:
+  - COMP-0001
+  - COMP-0002
+  - COMP-0003
+  - COMP-0008
+requirements:
+  - REQ-0011
+  - REQ-0012
+  - REQ-0015
+  - REQ-0016
+  - REQ-0017
+  - REQ-0027
+  - REQ-0038

@@ -1,0 +1,56 @@
+id: COMP-0007
+name: Local storage
+purpose: Protect and recover the native vault and its key on the local filesystem.
+scope:
+  - Authenticate access to the keystore, maintain its key and rotate its master password.
+  - Read and write the encrypted tree, validating its format and restoring a vault snapshot through the domain port.
+  - Back up local files and apply retention without pruning usable tree backups on a failed read.
+out_of_scope:
+  - description: Live vault state and rollback after a failed write.
+    owner: COMP-0003
+  - description: Session composition and configuration.
+    owner: COMP-0001
+  - description: Portable encrypted archive format.
+    owner: COMP-0009
+must_not:
+  - Do not treat an unreadable existing tree as an empty vault.
+  - Do not rewrite the tree as part of master password rotation.
+files:
+  - src/main/kotlin/de/pflugradts/passbird/adapter/keystore/KeyStoreFactory.kt
+  - src/main/kotlin/de/pflugradts/passbird/adapter/keystore/KeyStorePersistence.kt
+  - src/main/kotlin/de/pflugradts/passbird/adapter/keystore/KeyStoreService.kt
+  - src/main/kotlin/de/pflugradts/passbird/adapter/passwordtree/PasswordTreeFacade.kt
+  - src/main/kotlin/de/pflugradts/passbird/adapter/passwordtree/PasswordTreeReader.kt
+  - src/main/kotlin/de/pflugradts/passbird/adapter/passwordtree/PasswordTreeWriter.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/KeyStoreAdapterPort.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/ChangeMasterPasswordCommandHandler.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/passwordtree/PasswordTreeCommons.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/passwordtree/PasswordTreeEnvelope.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/passwordtree/PasswordTreePayloadReader.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/passwordtree/PasswordTreePayloadValidation.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/passwordtree/PasswordTreePayloadWriter.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/passwordtree/PasswordTreeSnapshot.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/process/backup/BackupManager.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/security/AesGcmCipher.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/security/CryptoProviderFactory.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/security/KeyStoreAuthenticationService.kt
+depends_on:
+  - COMP-0001
+  - COMP-0002
+  - COMP-0003
+  - COMP-0006
+  - COMP-0008
+requirements:
+  - REQ-0004
+  - REQ-0005
+  - REQ-0006
+  - REQ-0007
+  - REQ-0008
+  - REQ-0009
+  - REQ-0010
+  - REQ-0025
+  - REQ-0026
+  - REQ-0027
+  - REQ-0033
+  - REQ-0037
+  - REQ-0042

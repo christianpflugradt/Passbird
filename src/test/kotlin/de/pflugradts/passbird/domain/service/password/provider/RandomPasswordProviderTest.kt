@@ -13,6 +13,7 @@ class RandomPasswordProviderTest {
 
     private val passwordProvider = RandomPasswordProvider()
 
+    // @verifies REQ-0015
     @Test
     fun `should use given length`() {
         // given
@@ -126,6 +127,7 @@ class RandomPasswordProviderTest {
         }
     }
 
+    // @verifies REQ-0015
     @Test
     fun `should not include special characters if disabled`() {
         // given

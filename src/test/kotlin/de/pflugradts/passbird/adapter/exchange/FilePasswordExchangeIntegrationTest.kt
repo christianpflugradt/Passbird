@@ -46,6 +46,7 @@ class FilePasswordExchangeIntegrationTest {
         home.toFile().deleteRecursively()
     }
 
+    // @verifies REQ-0028
     @Test
     fun exportsAesEncryptedCsvZipAndRestoresData() {
         val info = PasswordInfo(
@@ -76,6 +77,7 @@ class FilePasswordExchangeIntegrationTest {
         expectThat(zip.isEncrypted).isTrue()
         expectThat(zip.fileHeaders.map { it.fileName }).contains("manifest.txt", "nests.csv", "eggs.csv", "proteins.csv", "yolks.csv")
         expectThat(zip.fileHeaders.map { it.encryptionMethod }.toSet()) isEqualTo setOf(EncryptionMethod.AES)
+        expectThat(zip.fileHeaders.map { it.aesExtraDataRecord?.aesKeyStrength }.toSet()) isEqualTo setOf(AesKeyStrength.KEY_STRENGTH_256)
         expectThat(home.toFile().list()?.toSet()) isEqualTo setOf(ReadableConfiguration.EXCHANGE_FILENAME)
         expectThat(exchange.receive(password).getOrNull()) isEqualTo data
     }
@@ -146,6 +148,7 @@ class FilePasswordExchangeIntegrationTest {
         expectThat(exchange.receive(password).getOrNull()) isEqualTo data
     }
 
+    // @verifies REQ-0029
     @Test
     fun importsLegacyBlankProteinRowsAsEmptySlots() {
         writeArchive(
@@ -168,6 +171,7 @@ class FilePasswordExchangeIntegrationTest {
         )
     }
 
+    // @verifies REQ-0029
     @Test
     fun rejectsIncorrectZipPassword() {
         exchange.send(emptyMap(), password)
@@ -181,6 +185,25 @@ class FilePasswordExchangeIntegrationTest {
         expectThat(exchange.receive(charArrayOf()).failure).isTrue()
     }
 
+    // @verifies REQ-0029
+    @Test
+    fun rejectsPlainMixedAndNonAes256Archives() {
+        val entries = baseEntries().entries.map { it.toPair() }
+
+        writeArchive(entries) { isEncryptFiles = false }
+        expectThat(exchange.receive(password).failure).isTrue()
+
+        writeArchive(entries) { isEncryptFiles = fileNameInZip != "eggs.csv" }
+        expectThat(exchange.receive(password).failure).isTrue()
+
+        writeArchive(entries) { aesKeyStrength = AesKeyStrength.KEY_STRENGTH_128 }
+        expectThat(exchange.receive(password).failure).isTrue()
+
+        writeArchive(entries) { encryptionMethod = EncryptionMethod.ZIP_STANDARD }
+        expectThat(exchange.receive(password).failure).isTrue()
+    }
+
+    // @verifies REQ-0029
     @Test
     fun rejectsArchivesWithInvalidStructure() {
         listOf(
@@ -209,6 +232,7 @@ class FilePasswordExchangeIntegrationTest {
         }
     }
 
+    // @verifies REQ-0029
     @Test
     fun rejectsDuplicateEntriesAndUnterminatedCsvFields() {
         writeArchive(baseEntries().entries.map { it.toPair() } + ("nests.csv" to "nest_slot,nest_name\n0,home\n"))
@@ -267,7 +291,7 @@ class FilePasswordExchangeIntegrationTest {
         }
     }
 
-    private fun writeArchive(entries: List<Pair<String, String>>) {
+    private fun writeArchive(entries: List<Pair<String, String>>, configure: ZipParameters.() -> Unit = {}) {
         ZipOutputStream(
             Files.newOutputStream(exchangeFile, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING),
             password,
@@ -279,6 +303,7 @@ class FilePasswordExchangeIntegrationTest {
                         isEncryptFiles = true
                         encryptionMethod = EncryptionMethod.AES
                         aesKeyStrength = AesKeyStrength.KEY_STRENGTH_256
+                        configure()
                     },
                 )
                 zip.write(content.toByteArray())

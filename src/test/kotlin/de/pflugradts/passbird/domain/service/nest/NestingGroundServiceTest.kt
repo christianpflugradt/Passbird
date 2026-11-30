@@ -42,6 +42,7 @@ class NestingGroundServiceTest {
     private val nestingGroundService =
         NestingGroundService(passwordTreeAdapterPort, passwordTreeSyncService, eventRegistry, nestStateMover)
 
+    // @verifies REQ-0013
     @Test
     fun `should have 9 empty nest slots upon initialisation`() {
         // given / when
@@ -131,6 +132,7 @@ class NestingGroundServiceTest {
         expectThat(nestingGroundService.currentNest().slot) isEqualTo Slot.DEFAULT
     }
 
+    // @verifies REQ-0013
     @Test
     fun `should update and return current nest`() {
         // when
@@ -204,6 +206,7 @@ class NestingGroundServiceTest {
         expectThat(nestingGroundService.snapshot()) isEqualTo restoredNests
     }
 
+    // @verifies REQ-0013
     @Test
     fun `should move nest to free slot and keep it current`() {
         // given
@@ -221,6 +224,7 @@ class NestingGroundServiceTest {
         expectThat(nestingGroundService.currentNest().slot) isEqualTo Slot.S5
     }
 
+    // @verifies REQ-0010
     @Test
     fun `should roll back moved nest when sync fails`() {
         // given

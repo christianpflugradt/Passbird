@@ -112,6 +112,7 @@ class PutPasswordServiceTest {
         }
     }
 
+    // @verifies REQ-0011
     @Test
     fun `should insert new egg`() {
         // given
@@ -137,6 +138,7 @@ class PutPasswordServiceTest {
         verify(exactly = 1) { eventRegistry.processEvents() }
     }
 
+    // @verifies REQ-0011
     @Test
     fun `should update existing egg`() {
         // given
@@ -156,6 +158,7 @@ class PutPasswordServiceTest {
         expectThat(passwordService.find(eggIdShell = existingEggId).orNull()?.viewPassword()?.fakeDec()) isEqualTo newPassword
     }
 
+    // @verifies REQ-0010
     @Test
     fun `should return sync failure without processing success events when updating egg persistence fails`() {
         // given

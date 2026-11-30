@@ -218,6 +218,7 @@ class ConfigurationYamlMapperTest {
         expectThat(actual.application.backup.configuration.numberOfBackups) isEqualTo null
     }
 
+    // @verifies REQ-0003, REQ-0035, REQ-0037, REQ-0040
     @Test
     fun `should apply defaults inside present nested sections`() {
         val actual = mapper.readConfiguration(

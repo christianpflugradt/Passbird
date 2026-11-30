@@ -1,0 +1,8 @@
+id: REQ-0021
+name: Generate time-based codes locally
+description: >-
+  Passbird must let users store one TOTP secret per Egg and generate the current code locally using its selected
+  algorithm, digit count and period. Input supports Base32 secrets and TOTP provisioning URIs.
+rationale: >-
+  Users can retrieve an account's time-based code alongside its password without contacting a service.
+area: interaction

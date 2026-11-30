@@ -97,6 +97,7 @@ class PassbirdSetupTest {
         verify(exactly = 1) { systemOperation.exit() }
     }
 
+    // @verifies REQ-0002
     @Test
     fun `should abort unconfirmed config template route`() {
         // given
@@ -241,6 +242,7 @@ class PassbirdSetupTest {
         verify(exactly = 1) { systemOperation.exit() }
     }
 
+    // @verifies REQ-0002
     @Test
     fun `should abort unconfirmed config key store route`() {
         // given
@@ -332,6 +334,7 @@ class PassbirdSetupTest {
         verify(exactly = 1) { systemOperation.exit() }
     }
 
+    // @verifies REQ-0002
     @Test
     fun `should create key store with matching password input`() {
         // given

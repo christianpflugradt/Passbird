@@ -1,0 +1,11 @@
+id: DEC-0007
+name: Version the published user interfaces
+context: >-
+  Users rely on the documented terminal commands and configuration across routine upgrades. The terminal interface
+  and YAML file have different consumers and forms.
+decision: >-
+  Keep terminal and configuration contracts with independent compatibility versions. Preserve documented commands,
+  confirmation behavior and valid configuration meaning within a major product release line.
+rationale: >-
+  Routine upgrades should preserve the way people operate Passbird and the local settings that determine where and
+  how it opens a vault.

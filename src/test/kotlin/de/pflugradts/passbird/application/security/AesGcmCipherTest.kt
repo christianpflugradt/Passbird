@@ -10,6 +10,7 @@ class AesGcmCipherTest {
 
     private val cryptoProvider = createAesGcmCipherForTesting()
 
+    // @verifies REQ-0007
     @Test
     fun `should round trip shell through aes gcm`() {
         val shell = shellOf("passbird")
@@ -30,6 +31,7 @@ class AesGcmCipherTest {
         expectThat(createLegacyAesGcmCipherForTesting().decrypt(encryptedShell)) isEqualTo shell
     }
 
+    // @verifies REQ-0027
     @Test
     fun `should scramble temporary cipher input bytes after use`() {
         val shell = shellOf("passbird")

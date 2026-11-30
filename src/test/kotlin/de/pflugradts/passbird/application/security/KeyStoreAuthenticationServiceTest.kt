@@ -42,6 +42,7 @@ class KeyStoreAuthenticationServiceTest {
         systemOperation = systemOperation,
     )
 
+    // @verifies REQ-0004
     @Test
     fun `should treat empty current password input as unsuccessful attempt`() {
         // given
@@ -78,6 +79,7 @@ class KeyStoreAuthenticationServiceTest {
         expectThat(correctPassword.shell.asString()) isNotEqualTo "letmein"
     }
 
+    // @verifies REQ-0004
     @Test
     fun `should fail authentication after 3 unsuccessful attempts`() {
         // given
@@ -140,6 +142,7 @@ class KeyStoreAuthenticationServiceTest {
         verify(exactly = 1) { userInterfaceAdapterPort.receiveSecurely(outputOf(shellOf("Enter current key: "))) }
     }
 
+    // @verifies REQ-0005
     @Test
     fun `should fail authentication when secure input is unavailable`() {
         // given

@@ -1,4 +1,5 @@
 #!/bin/sh
+# @verifies REQ-0041
 set -eu
 
 jar_path="${1:?jar path is required}"

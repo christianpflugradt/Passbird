@@ -1,0 +1,12 @@
+id: REQ-0038
+name: Compatible terminal invocation
+description: >-
+  Patch and minor releases must preserve documented startup arguments, command forms, their effects, and safety-
+  relevant input and confirmation rules. Wording and layout may change while preserving how users act on the
+  output.
+rationale: >-
+  Existing usage remains reliable when users upgrade or follow instructions written for an earlier release of the
+  same major version.
+area: interaction
+decisions:
+  - DEC-0007

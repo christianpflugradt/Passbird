@@ -38,6 +38,7 @@ class CustomSetCommandTest {
         CustomSetCommandHandler(configuration, passwordService, userInterfaceAdapterPort, commandExecutionTracker)
     private val inputHandler = createInputHandlerFor(customSetCommandHandler, commandExecutionTracker)
 
+    // @verifies REQ-0015
     @Test
     fun `should handle custom set command`() {
         // given
@@ -122,6 +123,7 @@ class CustomSetCommandTest {
         expectThat(shell) isNotEqualTo reference
     }
 
+    // @verifies REQ-0005
     @Test
     fun `should abort custom set command when secure input is unavailable`() {
         // given
@@ -189,6 +191,7 @@ class CustomSetCommandTest {
         expectThat(shell) isNotEqualTo reference
     }
 
+    // @verifies REQ-0017
     @Test
     fun `should handle custom set command with prompt on removal and operation aborted`() {
         // given

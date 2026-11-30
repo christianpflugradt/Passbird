@@ -99,6 +99,7 @@ class BackupManagerTest {
         expectThat(backupFiles(PASSWORD_TREE_FILENAME)).isEmpty()
     }
 
+    // @verifies REQ-0025
     @Test
     fun `should not backup anything if backup is not enabled`() {
         // given
@@ -145,6 +146,7 @@ class BackupManagerTest {
         verify(exactly = 1) { passwordTreeAdapterPort.sync(any()) }
     }
 
+    // @verifies REQ-0026
     @Test
     fun `should harden newly created backup directory and file permissions`() {
         // given
@@ -223,6 +225,7 @@ class BackupManagerTest {
         expectThat(backupContents()) isEqualTo listOf("second", "third")
     }
 
+    // @verifies REQ-0025
     @Test
     fun `should not create another backup if decrypted password tree content has not changed`() {
         // given
@@ -285,6 +288,7 @@ class BackupManagerTest {
         expectThat(backupFiles(PASSWORD_TREE_FILENAME).sorted()) isEqualTo backupsBefore
     }
 
+    // @verifies REQ-0025
     @Test
     fun `should keep valid backups when current password tree is zero-byte at the retention limit`() {
         // given
@@ -323,6 +327,7 @@ class BackupManagerTest {
         expectThat(backupFiles(CONFIGURATION_FILENAME)) hasSize 1
     }
 
+    // @verifies REQ-0025
     @Test
     fun `should remove old backups`() {
         // given

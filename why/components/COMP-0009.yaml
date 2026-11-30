@@ -1,0 +1,41 @@
+id: COMP-0009
+name: Encrypted exchange
+purpose: Move credentials between vaults through the versioned encrypted archive.
+scope:
+  - Own import and export commands, previews, scope selection and confirmations.
+  - Encode and validate the ZIP and CSV forms and apply accepted records through vault services.
+  - Detect an export file on startup when configured.
+out_of_scope:
+  - description: Vault identity and mutation invariants.
+    owner: COMP-0003
+  - description: Native vault and backup files.
+    owner: COMP-0007
+  - description: Terminal input and output integration.
+    owner: COMP-0008
+must_not:
+  - Do not emit standalone plaintext CSV files.
+  - Do not mutate the vault or show a usable preview until archive validation succeeds.
+files:
+  - src/main/kotlin/de/pflugradts/passbird/adapter/exchange/FilePasswordExchange.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/ExchangeAdapterPort.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/ExportCommandHandler.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/ImportCommandHandler.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/exchange/ExchangeFactory.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/exchange/ImportExportService.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/exchange/PasswordImportExportService.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/process/exchange/ExportFileChecker.kt
+depends_on:
+  - COMP-0001
+  - COMP-0002
+  - COMP-0003
+  - COMP-0006
+  - COMP-0008
+requirements:
+  - REQ-0026
+  - REQ-0027
+  - REQ-0028
+  - REQ-0029
+  - REQ-0030
+  - REQ-0031
+  - REQ-0032
+  - REQ-0038

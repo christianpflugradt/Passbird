@@ -1,0 +1,47 @@
+id: COMP-0006
+name: Credential details and guided use
+purpose: Manage supplemental credentials and guide the user through using them.
+scope:
+  - Handle Protein and Yolk commands and derive time-based codes locally.
+  - Coordinate the ordered login, password and optional Yolk flow, with Enter and optional hotkey interaction.
+  - Provide TOTP validation used by persistence and exchange.
+out_of_scope:
+  - description: Credential data and mutation rules.
+    owner: COMP-0003
+  - description: Secure input, clipboard and hotkey implementations.
+    owner: COMP-0008
+  - description: Primary password creation and deletion.
+    owner: COMP-0004
+must_not:
+  - Do not make network requests to provision or generate a Yolk.
+  - Do not leave a guided-flow hotkey registered after the flow ends.
+files:
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/egg/UseCommandHandler.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/protein/DiscardProteinCommandHandler.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/protein/GetProteinCommandHandler.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/protein/GuidedSetProteinCommandHandler.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/protein/ProteinInfoCommandHandler.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/protein/SetProteinCommandHandler.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/protein/ViewProteinStructuresCommandHandler.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/protein/ViewProteinTypesCommandHandler.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/yolk/DiscardYolkCommandHandler.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/yolk/SetYolkCommandHandler.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/yolk/ViewYolkCommandHandler.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/yolk/YolkInfoCommandHandler.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/eventhandling/ProteinEventOutputControl.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/yolk/LiveYolkView.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/yolk/TotpSupport.kt
+depends_on:
+  - COMP-0001
+  - COMP-0002
+  - COMP-0003
+  - COMP-0008
+requirements:
+  - REQ-0005
+  - REQ-0020
+  - REQ-0021
+  - REQ-0022
+  - REQ-0027
+  - REQ-0035
+  - REQ-0036
+  - REQ-0038

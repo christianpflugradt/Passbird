@@ -1,0 +1,8 @@
+id: REQ-0014
+name: Find credentials across Nests
+description: >-
+  Passbird must list EggIds in the current Nest or grouped across Nests and allow case-insensitive substring
+  filtering.
+rationale: >-
+  Users can locate an entry when they remember only part of its name or have forgotten which Nest contains it.
+area: interaction

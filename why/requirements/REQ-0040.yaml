@@ -1,0 +1,11 @@
+id: REQ-0040
+name: Compatible configuration
+description: >-
+  Patch and minor releases must preserve the meaning of valid documented passbird.yml settings and defaults. Any
+  new optional setting must preserve existing behavior when omitted.
+rationale: >-
+  Users must keep their storage paths and security settings across routine upgrades without editing the
+  configuration.
+area: configuration
+decisions:
+  - DEC-0007

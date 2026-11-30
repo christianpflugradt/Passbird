@@ -1,0 +1,8 @@
+id: REQ-0031
+name: Confirm import overwrites
+description: >-
+  With removal prompting enabled, Passbird must obtain explicit confirmation before importing over existing EggIds
+  in their actual target Nests. Declining must leave those entries unchanged.
+rationale: >-
+  A portable archive may contain stale or unrelated passwords with familiar names.
+area: exchange

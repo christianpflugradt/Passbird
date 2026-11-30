@@ -33,6 +33,7 @@ quality_gates:
     - Please Behave only checks formatting and never rewrites files; after a failed formatting check run mise run format, which rewrites Kotlin, Python and shell sources
     - pre-commit hook checks Python formatting through the format-python rule (ruff format --check); shell scripts are verified by the imported shell-scripts rule; pre-push and check also run format-kotlin (./gradlew ktlintCheck)
     - pre-commit hook verifies .agent/scripts and specification wiring
+    - the imported Why rules verify artifacts, links, test citations, and component ownership at pre-commit, pre-push, and check
     - pre-commit rules stay fast (about two seconds in total); slower gradle rules, including format-kotlin, run at pre-push and check
     - pre-push hook runs ./gradlew detekt, compileKotlin and compileTestKotlin
   warning_enforcement:
@@ -75,14 +76,16 @@ quality_gates:
 local_verification_policy:
   pre_commit_hook:
     covers:
-      - ./gradlew ktlintCheck
       - ruff format --check
-      - ./gradlew detekt
-      - ./gradlew compileKotlin
-      - ./gradlew compileTestKotlin
+      - shell formatting and repository conventions
+      - agent specification wiring and Why conformance
     note: do not rerun these manually before commit unless the maintainer explicitly asks for it or a non-hook reason makes the duplicate run necessary
   pre_push_hook:
     covers:
+      - ./gradlew ktlintCheck
+      - ./gradlew detekt
+      - ./gradlew compileKotlin
+      - ./gradlew compileTestKotlin
       - ./gradlew checkLicense
       - ./gradlew jacocoTestCoverageVerification
       - ./gradlew allTests

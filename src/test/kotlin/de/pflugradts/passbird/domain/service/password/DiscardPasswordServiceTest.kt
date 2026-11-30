@@ -65,6 +65,7 @@ class DiscardPasswordServiceTest {
         expectThat(givenEgg.isTrashed()).isTrue()
     }
 
+    // @verifies REQ-0012
     @Test
     fun `should move egg to trash`() {
         // given
@@ -104,6 +105,7 @@ class DiscardPasswordServiceTest {
         verify(exactly = 0) { eggRepository.discardFavorites(any(), any()) }
     }
 
+    // @verifies REQ-0020
     @Test
     fun `should discard existing protein`() {
         // given
@@ -165,6 +167,7 @@ class DiscardPasswordServiceTest {
         verify(exactly = 1) { eggRepository.sync() }
     }
 
+    // @verifies REQ-0012
     @Test
     fun `should restore trashed egg into original nest and update memory`() {
         // given
@@ -203,6 +206,7 @@ class DiscardPasswordServiceTest {
         verify(exactly = 1) { eggRepository.updateMemory(trashedEgg, any(), false) }
     }
 
+    // @verifies REQ-0012
     @Test
     fun `should abort restoring trashed egg when target nest already contains same eggId`() {
         // given
@@ -241,6 +245,7 @@ class DiscardPasswordServiceTest {
         expectThat(trashedEgg.isTrashed()).isTrue()
     }
 
+    // @verifies REQ-0012
     @Test
     fun `should permanently discard trashed egg from current nest`() {
         // given
@@ -261,6 +266,7 @@ class DiscardPasswordServiceTest {
         verify(exactly = 1) { eggRepository.discardMemory(givenEgg.associatedNest(), givenEgg.viewEggId()) }
     }
 
+    // @verifies REQ-0012
     @Test
     fun `should clean up trashed eggs older than retention`() {
         // given

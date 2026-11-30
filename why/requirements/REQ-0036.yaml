@@ -1,0 +1,10 @@
+id: REQ-0036
+name: Offline terminal operation
+description: >-
+  The released password manager must run its credential workflows entirely locally, without requiring a network
+  connection or integrating with a browser or cloud service.
+rationale: >-
+  Users can manage credentials without disclosing vault data or relying on external service availability.
+area: scope
+decisions:
+  - DEC-0001

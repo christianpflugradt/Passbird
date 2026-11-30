@@ -34,6 +34,7 @@ class SetYolkCommandTest {
         SetYolkCommandHandler(configuration, passwordService, userInterfaceAdapterPort, commandExecutionTracker)
     private val inputHandler = createInputHandlerFor(setYolkCommandHandler, commandExecutionTracker)
 
+    // @verifies REQ-0021
     @Test
     fun `should handle set yolk command with configured defaults`() {
         fakeConfiguration(

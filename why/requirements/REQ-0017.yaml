@@ -1,0 +1,8 @@
+id: REQ-0017
+name: Destructive confirmations
+description: >-
+  With removal prompting enabled, Passbird must require explicit confirmation before replacing an existing password
+  or permanently deleting one through a password command.
+rationale: >-
+  An accidental command should not destroy the user's only stored copy of a credential.
+area: interaction

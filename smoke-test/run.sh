@@ -469,6 +469,7 @@ prepare_home() {
   mkdir -p "$home"
 }
 
+# @verifies REQ-0041
 CURRENT_STEP="preflight"
 require_tool java
 require_tool python3
@@ -486,6 +487,7 @@ patch_config "$SOURCE_HOME"
 assert_smoke_config "$SOURCE_HOME"
 pass "$CURRENT_STEP"
 
+# @verifies REQ-0038
 CURRENT_STEP="source-info"
 run_session "$CURRENT_STEP" "$SOURCE_HOME" "$MASTER_PASSWORD" "h" "s?" "m?" "p?" "n" "q"
 assert_contains "$LAST_OUTPUT" "Usage: [command][parameter]"
@@ -495,6 +497,7 @@ assert_contains "$LAST_OUTPUT" "Available Protein commands:"
 assert_contains "$LAST_OUTPUT" "Current Nest:"
 pass "$CURRENT_STEP"
 
+# @verifies REQ-0036
 CURRENT_STEP="source-create-default-egg"
 run_session "$CURRENT_STEP" "$SOURCE_HOME" "$MASTER_PASSWORD" "semail" "q"
 assert_contains "$LAST_OUTPUT" "Egg 'email' successfully created."

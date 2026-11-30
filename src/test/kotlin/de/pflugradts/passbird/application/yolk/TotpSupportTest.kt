@@ -10,6 +10,7 @@ import java.time.Instant
 import java.time.ZoneOffset
 
 class TotpSupportTest {
+    // @verifies REQ-0021
     @Test
     fun `should parse otpauth uri with defaults and generate expected code`() {
         val parsed = YolkInputParser().parse(shellOf("otpauth://totp/Passbird:egg?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"))
@@ -107,6 +108,7 @@ class TotpSupportTest {
         expectThat(actual.remainingValiditySeconds) isEqualTo 30
     }
 
+    // @verifies REQ-0021
     @Test
     fun `should generate codes for non default algorithms and digits`() {
         val actual = TotpGenerator(Clock.fixed(Instant.parse("1970-01-01T00:01:29Z"), ZoneOffset.UTC)).generate(

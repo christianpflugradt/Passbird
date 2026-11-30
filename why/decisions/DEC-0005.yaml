@@ -1,0 +1,11 @@
+id: DEC-0005
+name: Portable exchange in an encrypted CSV ZIP
+context: >-
+  Passbird supports moving credentials between local vaults. The exchange format changed from JSON to an encrypted
+  CSV ZIP.
+decision: >-
+  Use the versioned CSV ZIP envelope for portable exchange and protect exported records with a separate archive
+  password.
+rationale: >-
+  CSV keeps the payload usable by standard tools after decryption, while archive encryption keeps credential data
+  out of plaintext export files.

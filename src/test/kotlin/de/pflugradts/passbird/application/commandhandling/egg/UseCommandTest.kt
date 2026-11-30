@@ -71,6 +71,7 @@ class UseCommandTest {
         userInterfaceAdapterPort.reset()
     }
 
+    // @verifies REQ-0022
     @Test
     fun `should guide through login password and yolk with hotkey and enter`() {
         val registeredHotkey = mockk<RegisteredGlobalHotkey>(relaxed = true)
@@ -131,6 +132,7 @@ class UseCommandTest {
         expectThat(commandExecutionTracker.lastCompletedOutcome()) isEqualTo CommandExecutionOutcome.SUCCESS
     }
 
+    // @verifies REQ-0022
     @Test
     fun `should continue with enter when global hotkey registration fails`() {
         userInterfaceAdapterPort.lineBreakResponses += true
@@ -160,6 +162,7 @@ class UseCommandTest {
         expectThat(userInterfaceAdapterPort.lineBreakPolls) isEqualTo 1
     }
 
+    // @verifies REQ-0022
     @Test
     fun `should continue with enter when global hotkey is disabled`() {
         fakeConfiguration(instance = configuration, withFlowGlobalHotkeyEnabled = false)

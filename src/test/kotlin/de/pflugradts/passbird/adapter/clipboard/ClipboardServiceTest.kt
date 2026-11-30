@@ -81,6 +81,7 @@ class ClipboardServiceTest {
         verify(exactly = 1) { clipboardGateway.copy("", true) }
     }
 
+    // @verifies REQ-0023
     @Test
     fun `should reset clear timer`() {
         // given

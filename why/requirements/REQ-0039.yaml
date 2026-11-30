@@ -1,0 +1,12 @@
+id: REQ-0039
+name: Repeat the last valid command
+description: >-
+  Within a session, repeat must replay the original command line of the last valid non-repeat command, regardless
+  of whether it succeeded, failed or was aborted. Unknown or syntactically invalid input leaves the remembered
+  command in place, and prompts obtain fresh answers on replay.
+rationale: >-
+  Users can correct a mistaken prompt answer or retry a transient failure without entering the command again.
+  Answers such as secrets remain outside replay history.
+area: interaction
+decisions:
+  - DEC-0008

@@ -1,0 +1,8 @@
+id: REQ-0002
+name: Setup requires consent
+description: >-
+  Passbird must obtain explicit consent before creating a missing configuration or creating a keystore in a setup
+  route. Creating a keystore requires matching master password entries.
+rationale: >-
+  A mistaken launch must not initialize or repair local credential storage without the user's consent.
+area: session

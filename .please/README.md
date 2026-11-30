@@ -1,9 +1,9 @@
 # Repository governance
 
 The independently published governor in `mise.toml` governs Passbird.
-Candidate binaries never govern their own validation. The baseline Rule Sets
-and the independent Gemini Flash-Lite provider share one immutable revision pinned in
-`config.toml`. The imported repository-conventions set limits AGENTS.md to 1500
+Candidate binaries never govern their own validation. The shared Rule Sets
+and the Gemini adapters use immutable revisions pinned in `config.toml`.
+The imported repository-conventions set limits AGENTS.md to 1500
 approximate tokens at pre-commit and check. Local Rules contain Passbird requirements only.
 
 ## Preparation and hooks
@@ -40,8 +40,9 @@ OWASP database under `.dependency-check/` is also ignored, so restoring it befor
 CI checks does not add a large database to the source snapshot. Tracked and
 nonignored source files remain covered.
 
-Git hooks are the final local gates. Pre-commit checks formatting (separate Kotlin and Python rules), Detekt,
-compilation and agent-spec wiring (implemented in portable Python); pre-push runs the complete local gate.
+Git hooks are the final local gates. Pre-commit checks Python and shell formatting,
+agent-spec wiring and the imported repository conventions, including Why.
+Pre-push runs the complete local gate, including Kotlin formatting, Detekt and compilation.
 Do not manually repeat those gates before Git operations. Targeted diagnosis and
 `mise run format` (the rewriting counterpart of the formatting rules) remain available. Fix failures and retry Git; inspect
 saved results with `please status --details`. Normal checks collect complete
@@ -75,6 +76,11 @@ timeout settings, reports and line-coverage export. Local hooks do not add mutat
 testing. Native `preCommitCheck` and `prePushCheck` convenience
 tasks remain; `mise run verify` runs the deterministic pre-push checks and stops at the first failure.
 
+The shared Why rules run at pre-commit, pre-push and in CI at the check
+execution point. They validate artifact structure and references, documentation
+links, test citations and exclusive ownership of the Kotlin product source.
+`mise.toml` imports the ruleset's tool requirements at the same revision.
+
 ## Shared checks and commit messages
 
 External security and repository conventions run at check and pre-push. Check
@@ -84,9 +90,9 @@ Apache-2.0 remains the license. LICENSE matches the external reference byte-for-
 the original terms are retained with normalized whitespace and the standard
 application appendix added. No attribution was removed.
 
-`.gitleaksignore` records four exact current-snapshot false-positive fingerprints:
-two AES strength enum assignments in exchange code/tests, synthetic key bytes
-in the keystore cleanup test, and the fixed TOTP input in a parser/generator test.
+`.gitleaksignore` records exact current-snapshot false-positive fingerprints
+for three AES strength enum assignments in exchange code and tests, synthetic
+key bytes in the keystore cleanup test, and a fixed TOTP test vector.
 No files or directories are excluded, and no real credential values are recorded.
 Update a fingerprint only after reviewing the new match. Historical Git contents
 are outside the shared scanner's current-snapshot contract.

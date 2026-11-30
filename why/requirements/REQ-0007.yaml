@@ -1,0 +1,10 @@
+id: REQ-0007
+name: Encrypted local vault
+description: >-
+  Passbird must persist the password tree as AES-GCM-encrypted data and store the key in the master-password-
+  protected PKCS12 keystore.
+rationale: >-
+  A copy of the tree alone should not expose the credentials stored in it.
+area: security
+decisions:
+  - DEC-0003

@@ -1,0 +1,9 @@
+id: REQ-0034
+name: Discover and resolve terminal commands
+description: >-
+  Passbird must provide in-session help and accept documented commands in their compact command-and-parameter form.
+  A command with unexpected input must not silently perform an unrelated action.
+rationale: >-
+  Users can discover the input grammar in the application and enter sensitive operations without ambiguous
+  dispatch.
+area: interaction

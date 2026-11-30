@@ -15,7 +15,7 @@ knowledge_base:
   location: specs
   format: yaml
   intent:
-    - make specs the written source of truth for product behavior when code or reviews are ambiguous
+    - complement the agreed product specification in why/ with detailed agent guidance and workflows
     - keep agent work aligned with the current architecture
     - make interaction semantics explicit so behavior reviews and issue triage do not rely on generic CLI assumptions
     - preserve security expectations in a password-management codebase

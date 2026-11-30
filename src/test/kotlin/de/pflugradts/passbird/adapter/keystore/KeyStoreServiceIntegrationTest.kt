@@ -43,6 +43,7 @@ class KeyStoreServiceIntegrationTest {
         expectThat(File(tempKeyStoreDirectory!!).delete()).isTrue()
     }
 
+    // @verifies REQ-0007, REQ-0026
     @Test
     fun `should write to and read from key store`() {
         // given

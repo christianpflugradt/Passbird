@@ -1,0 +1,14 @@
+id: API-0002
+name: Configuration file
+version: 1
+contracts:
+  - id: CON-0003
+    name: passbird.yml
+    document: settings.md
+    schema: passbird.schema.json
+    requirements:
+      - REQ-0003
+      - REQ-0024
+      - REQ-0035
+      - REQ-0037
+      - REQ-0040

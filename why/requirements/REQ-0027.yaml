@@ -1,0 +1,8 @@
+id: REQ-0027
+name: Clear temporary plaintext buffers
+description: >-
+  Passbird must overwrite temporary mutable buffers it owns once their plaintext credential material is no longer
+  needed for vault serialization, cryptography, exchange, or requested disclosure.
+rationale: >-
+  Reducing the lifetime of owned plaintext copies limits unintended exposure in the process.
+area: security

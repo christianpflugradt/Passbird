@@ -37,6 +37,7 @@ class PasswordTreeSecretHandlingTest {
         fakeConfiguration(instance = configuration, withPasswordTreeLocation = passwordTreeDirectory.toString())
     }
 
+    // @verifies REQ-0027
     @Test
     fun `should scramble decrypted password tree shell after restore`() {
         val decryptedShell = spyk(shellOf("decrypted payload"))
@@ -58,6 +59,7 @@ class PasswordTreeSecretHandlingTest {
         verify(exactly = 1) { decryptedShell.scramble() }
     }
 
+    // @verifies REQ-0027
     @Test
     fun `should scramble plaintext password tree shell after sync`() {
         val payloadShell = spyk(shellOf("plaintext payload"))

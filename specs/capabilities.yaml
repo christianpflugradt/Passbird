@@ -218,7 +218,7 @@ capabilities:
   - name: help_and_session_control
     user_outcomes:
       - inspect the top-level command catalog
-      - repeat the last successful non-repeat command
+      - repeat the last valid non-repeat command, even after an abort or failure
       - exit the interactive session explicitly
     commands:
       - .

@@ -1,0 +1,13 @@
+id: API-0003
+name: Encrypted credential archive
+version: 1
+contracts:
+  - id: CON-0004
+    name: passbird-export.zip
+    document: format.md
+    requirements:
+      - REQ-0028
+      - REQ-0029
+      - REQ-0030
+      - REQ-0031
+      - REQ-0032

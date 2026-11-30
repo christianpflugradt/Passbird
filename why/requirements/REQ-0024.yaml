@@ -1,0 +1,8 @@
+id: REQ-0024
+name: Inactivity termination
+description: >-
+  When an inactivity limit is enabled, Passbird must end the active session after the configured period without
+  user input, including while waiting for terminal input.
+rationale: >-
+  An unattended unlocked session should close when the user has enabled this protection.
+area: session

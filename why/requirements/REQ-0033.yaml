@@ -1,0 +1,11 @@
+id: REQ-0033
+name: Preserve inward dependency boundaries
+description: >-
+  Passbird must keep domain and application policy independent of concrete terminal and filesystem adapters.
+  Explicit boot composition may bind ports to their implementations.
+rationale: >-
+  The domain can enforce credential invariants without platform dependencies, and changes to terminal or storage
+  integrations stay outside the model.
+area: architecture
+decisions:
+  - DEC-0002

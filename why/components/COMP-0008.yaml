@@ -1,0 +1,45 @@
+id: COMP-0008
+name: Terminal integration
+purpose: Provide local terminal, clipboard and key-event operations through ports.
+scope:
+  - Render output and collect visible or hidden input.
+  - Copy and clear values under the configured clipboard policy.
+  - Register and release host-specific hotkeys and expose startup capabilities to the boot graph.
+out_of_scope:
+  - description: Grammar and command dispatch.
+    owner: COMP-0002
+  - description: The order and meaning of guided login stages.
+    owner: COMP-0006
+  - description: Vault state.
+    owner: COMP-0003
+must_not:
+  - Do not fall back to echoed input when secure input is required.
+  - Do not keep operating-system key registration or clipboard mechanics in command policy.
+files:
+  - src/main/kotlin/de/pflugradts/passbird/adapter/clipboard/ClipboardGateway.kt
+  - src/main/kotlin/de/pflugradts/passbird/adapter/clipboard/ClipboardService.kt
+  - src/main/kotlin/de/pflugradts/passbird/adapter/userinterface/ColorMapping.kt
+  - src/main/kotlin/de/pflugradts/passbird/adapter/userinterface/CommandLineInterfaceService.kt
+  - src/main/kotlin/de/pflugradts/passbird/adapter/userinterface/TerminalInputGateway.kt
+  - src/main/kotlin/de/pflugradts/passbird/adapter/userinterface/hotkey/GlobalHotkeyService.kt
+  - src/main/kotlin/de/pflugradts/passbird/adapter/userinterface/hotkey/carbon/CarbonMacOsApplicationLoopRunner.kt
+  - src/main/kotlin/de/pflugradts/passbird/adapter/userinterface/hotkey/carbon/CarbonMacOsGlobalHotkeyRegistrar.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/ClipboardAdapterPort.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/GlobalHotkeyAdapterPort.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/GlobalHotkeyBackend.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/SecureInputUnavailableException.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/UserInterfaceAdapterPort.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/process/hotkey/GlobalHotkeyStartupChecker.kt
+depends_on:
+  - COMP-0001
+  - COMP-0003
+requirements:
+  - REQ-0005
+  - REQ-0016
+  - REQ-0022
+  - REQ-0023
+  - REQ-0024
+  - REQ-0027
+  - REQ-0033
+  - REQ-0035
+  - REQ-0036

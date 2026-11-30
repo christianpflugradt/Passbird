@@ -99,6 +99,7 @@ class NestingGroundTest {
         expectThat(failingNestingGround.findForTesting(newEgg.viewEggId().fakeDec()).isEmpty).isTrue()
     }
 
+    // @verifies REQ-0010
     @Test
     fun `should roll back password update when sync fails`() {
         // given
@@ -182,6 +183,7 @@ class NestingGroundTest {
             originalPassword
     }
 
+    // @verifies REQ-0010
     @Test
     fun `should roll back favorite update when sync fails`() {
         // given

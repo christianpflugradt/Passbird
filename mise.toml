@@ -3,6 +3,7 @@ include = [
   "git::https://github.com/christianpflugradt/repository-catalog.git//rulesets/security/mise.toml?ref=356256b67beed2419a0691611bb71aa3736c326e",
   "git::https://github.com/christianpflugradt/repository-catalog.git//rulesets/open-source-software/mise.toml?ref=356256b67beed2419a0691611bb71aa3736c326e",
   "git::https://github.com/christianpflugradt/repository-catalog.git//rulesets/releasable-open-source-software/mise.toml?ref=247434c51b05ace2163a53887595dd1eaa701fdf",
+  "git::https://github.com/christianpflugradt/repository-catalog.git//rulesets/why/mise.toml?ref=c8bb0583946c7303362f3e33a0ad9569c9fe3443",
 ]
 
 [task_config]

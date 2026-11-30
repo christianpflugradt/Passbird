@@ -1,0 +1,8 @@
+id: REQ-0026
+name: Restrict permissions on sensitive local writes
+description: >-
+  On filesystems that support POSIX permissions, Passbird must restrict newly written sensitive files to owner read
+  and write access and newly created backup directories to owner access.
+rationale: >-
+  Other local accounts should not gain routine access to the data and key files needed to recover the vault.
+area: security

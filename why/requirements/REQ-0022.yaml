@@ -1,0 +1,8 @@
+id: REQ-0022
+name: Guided credential use
+description: >-
+  Passbird must guide users through copying an available configured login, the password, and an optional Yolk in
+  that order. Enter must work for advancing even when a global hotkey is disabled or unavailable.
+rationale: >-
+  Users can complete a login from the terminal without requiring host-specific hotkey support.
+area: interaction

@@ -1,0 +1,9 @@
+id: REQ-0009
+name: Recoverable local state
+description: >-
+  Passbird must restore the saved Eggs, Nests, Favorites and trash state from the current password tree when
+  reopening the vault. EggId Memory is persisted only when configured.
+rationale: >-
+  Credential data and its organization must survive restarts while recent-usage history remains an explicit
+  persistence choice.
+area: vault

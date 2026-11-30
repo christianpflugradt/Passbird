@@ -1,0 +1,8 @@
+id: REQ-0011
+name: Manage named credentials
+description: >-
+  Passbird must allow creating, replacing, and renaming a password entry by EggId within its Nest. Renaming must
+  reject an EggId already in use in the same Nest.
+rationale: >-
+  Users must be able to update and organize passwords without renaming over an unrelated entry.
+area: vault

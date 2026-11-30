@@ -43,6 +43,7 @@ class GetFavoriteCommandTest {
         every { clipboardAdapterPort.post(any()) } returns success(Unit)
     }
 
+    // @verifies REQ-0018
     @Test
     fun `should handle get favorite command`() {
         fakePasswordService(instance = passwordService, withFavorites = mapOf(S1 to "eggid1"))

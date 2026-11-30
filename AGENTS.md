@@ -1,13 +1,19 @@
 # AGENTS.md
 
-Repository entrypoint for Passbird, an offline terminal password manager. Agent-facing specifications live in `specs/` as structured YAML. Start with `specs/manifest.yaml` and `specs/project.yaml`, then read only the files the task needs.
+Repository entrypoint for Passbird, an offline terminal password manager.
+
+## Why
+
+- Start with [Why](why/README.md). Read the relevant requirements, decisions, components and contracts before changing product behavior, responsibilities or interfaces.
+- Treat Why as the agreed product specification. Use `specs/manifest.yaml` and `specs/project.yaml` to find detailed agent guidance and workflows. If Why and another source disagree, resolve the discrepancy with the maintainer before changing the intended behavior.
+- Update affected artifacts and test citations in the same change. Use `mise exec -- please run --at pre-commit --checks-only` for early conformance feedback and `mise run verify` for the deterministic pre-push gate.
 
 ## Read first
 
 - `specs/interaction.yaml` before touching prompts, confirmations, CLI input parsing, blank-line layout or user-interaction defaults.
 - `specs/security.yaml` before touching crypto, keystore handling, password tree persistence, backup, import/export, secure input or configuration defaults.
 - `specs/delivery.yaml` to choose validation, `specs/issue.yaml` for the `issue` task and `specs/review.yaml` for `review <area>`.
-- Code, tests and build configuration are the source of truth if a document drifts. When behavior, architecture, security posture, persistence, configuration or verification rules change, update the matching `specs/` files in the same change.
+- When behavior, architecture, security posture, persistence, configuration or verification rules change, update the matching `specs/` files and Why artifacts in the same change.
 
 ## Working agreement
 
@@ -16,7 +22,7 @@ Repository entrypoint for Passbird, an offline terminal password manager. Agent-
 - Get maintainer approval for the exact wording before changing any user-visible text.
 - Prefer the deterministic helpers in `.agent/scripts` (see `.agent/README.md`) over composing multi-step operations by hand.
 - When creating a GitHub issue, apply the most specific existing type label, add `migration` for compatibility-preserving work and verify before retrying `gh issue create`.
-- Hooks only check formatting. When a formatting check fails, run `mise run format` and retry.
+- Formatting checks do not rewrite files. When one fails, run `mise run format` and retry.
 - Never run `./gradlew dependencyCheckAnalyze` locally; OWASP runs in the scheduled Dependency Audit workflow unless the maintainer asks.
 
 ## Tasks

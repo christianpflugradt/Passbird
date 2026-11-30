@@ -1,0 +1,8 @@
+id: REQ-0018
+name: Per-Nest Favorites
+description: >-
+  Passbird must let users pin an EggId to one of ten Favorite slots in its Nest and reuse that EggId from the same
+  Nest.
+rationale: >-
+  Users need stable shortcuts that remain distinct across separate credential groups.
+area: vault

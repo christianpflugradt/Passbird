@@ -23,6 +23,7 @@ class AddFavoriteCommandTest {
     private val addFavoriteCommandHandler = AddFavoriteCommandHandler(passwordService, userInterfaceAdapterPort, commandExecutionTracker)
     private val inputHandler = createInputHandlerFor(addFavoriteCommandHandler, commandExecutionTracker)
 
+    // @verifies REQ-0018
     @Test
     fun `should handle add favorite command`() {
         fakePasswordService(instance = passwordService)

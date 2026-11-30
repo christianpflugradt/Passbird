@@ -42,6 +42,7 @@ class GetCommandTest {
         every { clipboardAdapterPort.post(any()) } returns success(Unit)
     }
 
+    // @verifies REQ-0016
     @Test
     fun `should handle get command`() {
         // given

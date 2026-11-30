@@ -1,0 +1,8 @@
+id: REQ-0013
+name: Organize credentials in Nests
+description: >-
+  Passbird must provide one default Nest and up to nine custom Nest slots. Users must be able to select a deployed
+  Nest and relocate a custom Nest to a free custom slot together with its entries.
+rationale: >-
+  Separate Nest contexts organize credentials and prevent relocation from detaching them from their group.
+area: vault

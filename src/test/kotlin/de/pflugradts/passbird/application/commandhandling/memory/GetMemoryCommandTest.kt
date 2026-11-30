@@ -58,6 +58,7 @@ class GetMemoryCommandTest {
         every { clipboardAdapterPort.post(any()) } returns success(Unit)
     }
 
+    // @verifies REQ-0019
     @ParameterizedTest
     @MethodSource("providedMemory")
     fun `should handle get memory command`(slot: Slot, eggId: String) {
