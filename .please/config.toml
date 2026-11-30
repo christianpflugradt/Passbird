@@ -40,7 +40,7 @@ target = "LICENSE"
 [[imports]]
 git = "https://github.com/christianpflugradt/repository-catalog.git"
 path = "rulesets/releasable-open-source-software"
-ref = "247434c51b05ace2163a53887595dd1eaa701fdf"
+ref = "690f75c72c064425ab52e9a1454dc9839b2cf7d9"
 
 [[imports]]
 git = "https://github.com/christianpflugradt/repository-catalog.git"
@@ -51,10 +51,10 @@ ref = "c8bb0583946c7303362f3e33a0ad9569c9fe3443"
 id = "gemini-flash-lite"
 git = "https://github.com/christianpflugradt/repository-catalog.git"
 path = "adapters/gemini-flash-lite"
-ref = "29b8b072e41158ab12cadafbda35e868642b224e"
+ref = "c0cbfed8dad6f6b611506786ed7d0b887faa7bbb"
 
 [[adapter_imports]]
 id = "gemini-flash"
 git = "https://github.com/christianpflugradt/repository-catalog.git"
 path = "adapters/gemini-flash"
-ref = "29b8b072e41158ab12cadafbda35e868642b224e"
+ref = "c0cbfed8dad6f6b611506786ed7d0b887faa7bbb"
