@@ -8,6 +8,12 @@ Repository entrypoint for Passbird, an offline terminal password manager.
 - Treat Why as the agreed product specification. Use `specs/manifest.yaml` and `specs/project.yaml` to find detailed agent guidance and workflows. If Why and another source disagree, resolve the discrepancy with the maintainer before changing the intended behavior.
 - Update affected artifacts and test citations in the same change. Use `mise exec -- please run --at pre-commit --checks-only` for early conformance feedback and `mise run verify` for the deterministic pre-push gate.
 
+## GitHub issues
+
+- Start every product change and every fix for a discrepancy between Why and the implementation from an open Passbird GitHub issue. Use the issue to agree on intended behavior and acceptance criteria before implementation.
+- Link the relevant Why artifacts in the issue using IDs and repository links. When an obligation is missing, link the affected component or contract and describe the gap. Include the Why links in the issue body for review findings.
+- Add or refine requirements and record significant decisions as the product changes. Update their contracts, component references and test citations as applicable, even when the issue does not list Why updates separately.
+
 ## Read first
 
 - `specs/interaction.yaml` before touching prompts, confirmations, CLI input parsing, blank-line layout or user-interaction defaults.

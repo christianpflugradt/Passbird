@@ -27,6 +27,11 @@ assignees: ''
 -  
 -  
 
+### Why references
+
+Link the related requirements, decisions, components and contracts. Identify
+the product obligations or significant choices this change would add or revise.
+
 ### **5. Implementation Notes** (Optional)
 - Technical hints, implementation ideas, or relevant code paths.  
   _e.g., “Use an existing OTP library. OTP secrets could be stored alongside passwords in the encrypted storage. Add a command to display generated OTPs for a specified account.”_

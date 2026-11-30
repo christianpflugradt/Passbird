@@ -9,7 +9,7 @@
 - `.agent/scripts/agent-validate.sh`: run or preview the local validation sequence for a change type.
 - `.agent/scripts/agent-ship.sh`: stage exact paths, commit, rebase-pull, and push.
 - `.agent/scripts/agent-review-preflight.sh`: gather deterministic review-area context and GitHub triage state.
-- `.agent/scripts/agent-review-finding.sh`: create or update a GitHub issue for a review finding.
+- `.agent/scripts/agent-review-finding.sh`: create or update a GitHub issue for a review finding. Pass links to the relevant Why artifacts as `--evidence` entries.
 - `.agent/scripts/check-agent-specs.sh`: verify agent instruction and script wiring consistency.
 - `.agent/scripts/agent-release-artifact-check.sh`: verify the manifest of an existing release JAR without rebuilding.
 

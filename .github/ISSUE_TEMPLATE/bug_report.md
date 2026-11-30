@@ -23,6 +23,12 @@ assignees: ''
 - What should happen instead?  
   _e.g., "The retrieved password should be copied to the clipboard automatically upon running the get command."_
 
+### Why references
+
+Link the requirements or contracts that define the expected behavior and the
+affected components or decisions. If the obligation is missing, link its
+component or contract and describe the gap.
+
 ### **4. Actual Behavior**
 - What happens instead of the expected behavior?  
   _e.g., "Passbird logs the successful get action in the terminal, but the password is not copied to the clipboard."_

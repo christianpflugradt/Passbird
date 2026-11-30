@@ -61,6 +61,7 @@ github_issue_tracking:
     - priority in the title and body
     - concise problem statement
     - evidence with file, command, workflow, or issue references
+    - links to relevant Why artifacts in the issue body, or a link to the affected component and a description of the specification gap
     - impact and risk explanation
     - proposed fix
     - acceptance criteria

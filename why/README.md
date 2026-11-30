@@ -28,7 +28,15 @@ their assertions exercise using `@verifies`.
 
 ## Maintain Why
 
-Read the relevant artifacts before changing behavior. If code, tests, or
-documentation differ from the agreed specification, resolve the discrepancy
-with the maintainer and update the affected sources together. Use
-`mise exec -- please run --at pre-commit --checks-only` for the local Why checks.
+Use an open [Passbird GitHub issue](https://github.com/christianpflugradt/Passbird/issues)
+for every product change, including fixes when the implementation differs
+from Why. Link the affected requirements, decisions, components and contracts
+in the issue. If an obligation is missing, link its component or contract
+and describe the gap. Agree on the intended behavior with the maintainer
+through the issue before implementing it.
+
+State independently testable product obligations in separate requirements.
+Add or refine the relevant requirements and record significant decisions with
+their rationale as the product evolves. Update affected Why artifacts, tests,
+test citations and user documentation together. Use
+`mise exec -- please run --at pre-commit --checks-only` for local conformance.

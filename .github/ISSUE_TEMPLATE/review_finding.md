@@ -45,6 +45,12 @@ assignees: ''
 - Why this priority fits:  
   _Justify the chosen `P0` to `P3` severity._
 
+### Why references
+
+Link the requirements or contracts that establish the expected behavior and any
+affected components or decisions. If the specification is incomplete, link the
+affected component and describe the missing obligation.
+
 ### **5. Proposed Fix**
 - Recommended change:  
   _Describe the preferred fix._
