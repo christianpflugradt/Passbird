@@ -1,0 +1,8 @@
+id: REQ-0076
+name: Keep the live Yolk code current
+description: >-
+  While the Yolk of an Egg is shown, Passbird must display the current code and refresh it as the validity period
+  advances, copying each new code to the clipboard when copying is enabled.
+rationale: >-
+  Users can paste a valid code at any time while the view is open.
+area: vault

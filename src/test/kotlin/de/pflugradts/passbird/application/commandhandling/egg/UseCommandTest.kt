@@ -71,7 +71,7 @@ class UseCommandTest {
         userInterfaceAdapterPort.reset()
     }
 
-    // @verifies REQ-0022
+    // @verifies REQ-0022, REQ-0077
     @Test
     fun `should guide through login password and yolk with hotkey and enter`() {
         val registeredHotkey = mockk<RegisteredGlobalHotkey>(relaxed = true)
@@ -117,6 +117,7 @@ class UseCommandTest {
         expectThat(commandExecutionTracker.lastCompletedOutcome()) isEqualTo CommandExecutionOutcome.SUCCESS
     }
 
+    // @verifies REQ-0077
     @Test
     fun `should return immediately for password only flow`() {
         fakePasswordService(
@@ -195,6 +196,7 @@ class UseCommandTest {
         expectThat(commandExecutionTracker.lastCompletedOutcome()) isEqualTo CommandExecutionOutcome.SUCCESS
     }
 
+    // @verifies REQ-0078
     @Test
     fun `should abort when clipboard copy fails`() {
         every { clipboardAdapterPort.post(any()) } returns failure(IllegalStateException("clipboard unavailable"))
@@ -226,6 +228,7 @@ class UseCommandTest {
         expectThat(commandExecutionTracker.lastCompletedOutcome()) isEqualTo CommandExecutionOutcome.ABORTED
     }
 
+    // @verifies REQ-0078
     @Test
     fun `should abort when yolk display fails`() {
         fakeConfiguration(instance = configuration, withFlowGlobalHotkeyEnabled = false)
@@ -259,6 +262,7 @@ class UseCommandTest {
         expectThat(commandExecutionTracker.lastCompletedOutcome()) isEqualTo CommandExecutionOutcome.ABORTED
     }
 
+    // @verifies REQ-0077
     @Test
     fun `should abort and release hotkey on unexpected error`() {
         val registeredHotkey = mockk<RegisteredGlobalHotkey>(relaxed = true)

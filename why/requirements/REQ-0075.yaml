@@ -1,0 +1,8 @@
+id: REQ-0075
+name: Confirm Yolk replacement and removal
+description: >-
+  When the user replaces or discards an existing Yolk, Passbird must require explicit confirmation and must leave the
+  stored Yolk unchanged unless it is given.
+rationale: >-
+  Losing a second-factor secret cannot be undone.
+area: vault

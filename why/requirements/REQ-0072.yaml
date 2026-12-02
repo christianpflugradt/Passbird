@@ -1,0 +1,8 @@
+id: REQ-0072
+name: Read Protein entries
+description: >-
+  When the user reads a Protein of an Egg, Passbird must copy the Protein structure of the chosen slot, or show the
+  types and structures of the Egg's Proteins, and must report a missing Egg or Protein without copying anything.
+rationale: >-
+  Users retrieve supplemental fields on demand and need a clear answer when the entry does not exist.
+area: vault

@@ -1,0 +1,8 @@
+id: REQ-0077
+name: Release the guided-flow hotkey
+description: >-
+  Passbird must unregister any temporary hotkey of a guided login flow when the flow completes, aborts or fails, and
+  must complete a one-step flow without registering one.
+rationale: >-
+  No system-wide key registration may outlive the flow that needed it.
+area: vault

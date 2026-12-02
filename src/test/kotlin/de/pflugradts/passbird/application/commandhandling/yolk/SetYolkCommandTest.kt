@@ -62,6 +62,7 @@ class SetYolkCommandTest {
         }
     }
 
+    // @verifies REQ-0075
     @Test
     fun `should handle set yolk command with existing yolk and confirmation`() {
         fakeConfiguration(instance = configuration)
@@ -85,6 +86,7 @@ class SetYolkCommandTest {
         verify(exactly = 1) { passwordService.putYolk(eq(shellOf("EggId")), any(), eq("SHA1"), eq(6), eq(30)) }
     }
 
+    // @verifies REQ-0075
     @Test
     fun `should abort set yolk command when overwrite confirmation is denied`() {
         fakeConfiguration(instance = configuration)

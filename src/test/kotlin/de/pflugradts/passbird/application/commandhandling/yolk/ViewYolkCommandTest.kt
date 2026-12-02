@@ -104,6 +104,7 @@ class ViewYolkCommandTest {
         verify(exactly = 0) { systemOperation.sleep(any()) }
     }
 
+    // @verifies REQ-0076
     @Test
     fun `should sync clipboard again when yolk code rolls over while view stays open`() {
         fakeConfiguration(instance = configuration)

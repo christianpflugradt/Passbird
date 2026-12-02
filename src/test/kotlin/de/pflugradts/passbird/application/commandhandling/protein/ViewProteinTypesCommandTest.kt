@@ -67,6 +67,7 @@ class ViewProteinTypesCommandTest {
         expectThat(command) isNotEqualTo reference
     }
 
+    // @verifies REQ-0072
     @Test
     fun `should handle view protein types command for egg with protein`() {
         // given
@@ -97,6 +98,7 @@ class ViewProteinTypesCommandTest {
         expectThat(command) isNotEqualTo reference
     }
 
+    // @verifies REQ-0072
     @Test
     fun `should handle view protein types command for non existing egg`() {
         // given

@@ -1,0 +1,8 @@
+id: REQ-0073
+name: Keep Protein values on partial guided edits
+description: >-
+  When a guided Protein edit leaves a field empty for an occupied slot, Passbird must keep the existing value of that
+  field and must write nothing for a slot without new input.
+rationale: >-
+  A partial edit must not erase credential data the user did not intend to change.
+area: vault

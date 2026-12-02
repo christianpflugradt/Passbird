@@ -1,0 +1,8 @@
+id: REQ-0078
+name: Stop the guided flow on failure
+description: >-
+  When copying the login or password to the clipboard fails, or the Yolk cannot be displayed, Passbird must abort the
+  guided flow, skip the remaining steps and report the failure.
+rationale: >-
+  Users must not continue a login with a missing or stale clipboard value.
+area: vault

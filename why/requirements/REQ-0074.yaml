@@ -1,0 +1,8 @@
+id: REQ-0074
+name: Limit guided Protein templates to their slots
+description: >-
+  When the user selects a Protein template, Passbird must prompt for and store only the slots configured in that
+  template.
+rationale: >-
+  A template fixes which fields a credential gets.
+area: vault

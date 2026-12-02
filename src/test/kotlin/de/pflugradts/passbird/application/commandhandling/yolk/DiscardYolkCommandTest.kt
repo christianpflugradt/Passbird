@@ -37,6 +37,7 @@ class DiscardYolkCommandTest {
         verify(exactly = 1) { userInterfaceAdapterPort.send(outputOf(shellOf("Yolk not found - Operation aborted."), OPERATION_ABORTED)) }
     }
 
+    // @verifies REQ-0075
     @Test
     fun `should abort discard yolk command when confirmation is denied`() {
         fakePasswordService(
@@ -51,6 +52,7 @@ class DiscardYolkCommandTest {
         verify(exactly = 0) { passwordService.discardYolk(any()) }
     }
 
+    // @verifies REQ-0075
     @Test
     fun `should discard yolk command when confirmation is granted`() {
         fakePasswordService(

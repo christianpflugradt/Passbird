@@ -178,6 +178,7 @@ class GuidedSetProteinCommandTest {
             "No Proteins were updated for egg 'EggId'."
     }
 
+    // @verifies REQ-0073
     @Test
     fun `should keep existing structure when type changes and structure is empty in none mode`() {
         val egg = createEggForTesting(
@@ -218,6 +219,7 @@ class GuidedSetProteinCommandTest {
         expectThat(proteinEntries.first().second) isEqualTo "secret"
     }
 
+    // @verifies REQ-0073
     @Test
     fun `should keep existing type when entering only a new structure in none mode`() {
         val egg = createEggForTesting(
@@ -391,6 +393,7 @@ class GuidedSetProteinCommandTest {
         verify(exactly = 1) { passwordService.putProteins(any(), any()) }
     }
 
+    // @verifies REQ-0073
     @Test
     fun `should keep existing templated protein when matching type and empty structure are entered`() {
         val egg = createEggForTesting(
@@ -419,6 +422,7 @@ class GuidedSetProteinCommandTest {
             "No Proteins were updated for egg 'EggId'."
     }
 
+    // @verifies REQ-0073
     @Test
     fun `should keep existing templated protein when type differs and structure is empty`() {
         val egg = createEggForTesting(
@@ -477,6 +481,7 @@ class GuidedSetProteinCommandTest {
         expectThat(proteinEntries.first().third) isEqualTo "bob"
     }
 
+    // @verifies REQ-0074
     @Test
     fun `should process only configured template slots`() {
         val egg = createEggForTesting(withEggIdShell = shellOf("EggId"))
@@ -520,6 +525,7 @@ class GuidedSetProteinCommandTest {
         expectThat(outputs.map { it.shell.asString() }.joinToString("\n")) contains "Operation aborted."
     }
 
+    // @verifies REQ-0073
     @Test
     fun `should not write templated proteins when every structure is empty`() {
         val egg = createEggForTesting(withEggIdShell = shellOf("EggId"))

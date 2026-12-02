@@ -47,6 +47,7 @@ class GetProteinCommandTest {
         every { clipboardAdapterPort.post(any()) } returns success(Unit)
     }
 
+    // @verifies REQ-0072
     @ParameterizedTest
     @EnumSource(value = Slot::class)
     fun `should handle get protein command`(slot: Slot) {
@@ -81,6 +82,7 @@ class GetProteinCommandTest {
         expectThat(command) isNotEqualTo reference
     }
 
+    // @verifies REQ-0072
     @Test
     fun `should handle get protein command with non existing egg`() {
         // given
@@ -102,6 +104,7 @@ class GetProteinCommandTest {
         expectThat(command) isNotEqualTo reference
     }
 
+    // @verifies REQ-0072
     @Test
     fun `should handle get protein command with non-existing protein`() {
         // given
@@ -132,6 +135,7 @@ class GetProteinCommandTest {
         expectThat(command) isNotEqualTo reference
     }
 
+    // @verifies REQ-0072
     @Test
     fun `should not report successful clipboard copy when protein clipboard update fails`() {
         // given

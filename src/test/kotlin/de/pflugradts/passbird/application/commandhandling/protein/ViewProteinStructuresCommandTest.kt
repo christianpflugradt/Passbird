@@ -67,6 +67,7 @@ class ViewProteinStructuresCommandTest {
         expectThat(command) isNotEqualTo reference
     }
 
+    // @verifies REQ-0072
     @Test
     fun `should handle view protein structures command for egg with protein`() {
         // given
@@ -97,6 +98,7 @@ class ViewProteinStructuresCommandTest {
         expectThat(command) isNotEqualTo reference
     }
 
+    // @verifies REQ-0072
     @Test
     fun `should handle view protein structures command for non existing egg`() {
         // given
