@@ -1,0 +1,9 @@
+id: REQ-0045
+name: Roll back a replacement keystore
+description: >-
+  When setup creates a replacement keystore and then fails to save the repaired keystore location to the
+  configuration, Passbird must delete the newly created keystore and end setup without reporting success.
+rationale: >-
+  A keystore that no configuration refers to is unusable, and a leftover file could be mistaken for the vault key
+  later.
+area: session

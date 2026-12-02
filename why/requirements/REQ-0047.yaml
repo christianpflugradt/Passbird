@@ -1,0 +1,9 @@
+id: REQ-0047
+name: End the session when terminal input closes
+description: >-
+  When terminal input reaches end of input while Passbird waits for a command or inside a prompt of a running
+  command, Passbird must end the session cleanly without treating it as inactivity.
+rationale: >-
+  Closing the input stream, for example by a script or terminal, must neither leave a session waiting forever nor
+  be misreported as an inactivity timeout.
+area: session

@@ -1,0 +1,9 @@
+id: REQ-0044
+name: Stop setup after failed configuration creation
+description: >-
+  When creating the configuration file fails during setup, Passbird must stop setup without proceeding to keystore
+  creation or reporting that a restart is possible.
+rationale: >-
+  A vault must not be initialized on top of a configuration that could not be saved, since the next start would
+  not find the chosen storage locations.
+area: session

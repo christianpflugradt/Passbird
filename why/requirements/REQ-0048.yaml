@@ -1,0 +1,8 @@
+id: REQ-0048
+name: Finalize on every quit
+description: >-
+  Passbird must run all registered shutdown finalizers before exiting, both for an explicit quit command and for an
+  inactivity-triggered quit.
+rationale: >-
+  Shutdown work such as local backups must not depend on how the user's session ended.
+area: session

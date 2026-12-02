@@ -43,6 +43,7 @@ class QuitCommandTest {
     inner class UserTest {
         private val inputHandler = createInputHandlerFor(quitCommandHandler)
 
+        // @verifies REQ-0048
         @Test
         fun `should handle quit command`() {
             // given
@@ -83,6 +84,7 @@ class QuitCommandTest {
     inner class InactivityTest {
         private val commandBus = CommandHandlerBus(setOf(quitCommandHandler))
 
+        // @verifies REQ-0048
         @Test
         fun `should output inactivity hint if quit reason is inactivity`() {
             // given
@@ -92,6 +94,7 @@ class QuitCommandTest {
             captureSystemOut.during { commandBus.post(QuitCommand(quitReason = INACTIVITY)) }
 
             // then
+            verify(exactly = 1) { backupManager.run() }
             verify(exactly = 1) { systemOperation.exit() }
             expectThat(captureSystemOut.capture) contains "Terminating Passbird due to inactivity"
         }

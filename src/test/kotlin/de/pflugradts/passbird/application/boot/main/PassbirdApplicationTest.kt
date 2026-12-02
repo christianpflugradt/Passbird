@@ -171,6 +171,7 @@ class PassbirdApplicationTest {
         verify { inputHandler wasNot Called }
     }
 
+    // @verifies REQ-0047
     @Test
     fun `should stop cleanly when stdin terminates while waiting for the next command`() {
         // given
@@ -203,6 +204,7 @@ class PassbirdApplicationTest {
         verify(exactly = 1) { inactivityHandler.handlePendingTermination() }
     }
 
+    // @verifies REQ-0047
     @Test
     fun `should stop cleanly when stdin termination is raised from a nested prompt`() {
         // given

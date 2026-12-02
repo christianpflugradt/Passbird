@@ -117,6 +117,7 @@ class PassbirdSetupTest {
         verify { keyStoreAdapterPort wasNot Called }
     }
 
+    // @verifies REQ-0044
     @Test
     fun `should abort config template route after failed configuration sync`() {
         // given
@@ -199,6 +200,7 @@ class PassbirdSetupTest {
         verify(exactly = 1) { systemOperation.exit() }
     }
 
+    // @verifies REQ-0045
     @Test
     fun `should abort config key store route after failed repaired location sync`() {
         // given

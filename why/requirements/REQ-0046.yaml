@@ -1,0 +1,9 @@
+id: REQ-0046
+name: Distinguish missing from unreadable configuration
+description: >-
+  Passbird must treat only an absent passbird.yml as a missing configuration that leads to the setup route. When
+  the file exists but cannot be read or parsed, Passbird must report the failure and terminate instead.
+rationale: >-
+  A configuration that exists must never be replaced by a template because of a transient read problem, as this
+  could redirect the session to different storage locations.
+area: session
