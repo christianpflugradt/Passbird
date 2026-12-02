@@ -27,6 +27,14 @@ class EggIdMemory : Slots<EncryptedShell>() {
         }
     }
 
+    fun rename(from: EncryptedShell, to: EncryptedShell) {
+        forEach { item ->
+            if (item.map { it == from }.orElse(false)) {
+                item.set(to.copy())
+            }
+        }
+    }
+
     private fun firstIndexOrNull(predicate: (MutableOption<EncryptedShell>) -> Boolean) = indexOfFirst(predicate).takeIf { it != -1 }
 
     fun copy() = EggIdMemory().apply { this@EggIdMemory.forEachIndexed { index, item -> this[index] = item.map(EncryptedShell::copy) } }

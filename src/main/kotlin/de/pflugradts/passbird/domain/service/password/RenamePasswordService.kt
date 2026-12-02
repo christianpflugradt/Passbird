@@ -21,6 +21,7 @@ class RenamePasswordService(
                 val oldEggId = egg.viewEggId().copy()
                 encrypted(newEggIdShell).let { encryptedEggId ->
                     eggRepository.renameFavorites(egg.associatedNest(), oldEggId, encryptedEggId)
+                    eggRepository.renameMemory(egg.associatedNest(), oldEggId, encryptedEggId)
                     egg.rename(encryptedEggId)
                 }
                 return processEventsAndSync()

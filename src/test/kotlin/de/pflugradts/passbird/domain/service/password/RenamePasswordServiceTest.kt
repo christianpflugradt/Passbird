@@ -36,6 +36,7 @@ class RenamePasswordServiceTest {
         )
 
     // @verifies REQ-0011
+    // @verifies REQ-0056
     @Test
     fun `should rename egg`() {
         // given
@@ -51,6 +52,7 @@ class RenamePasswordServiceTest {
         // then
         expectThat(givenEgg.viewEggId().fakeDec()) isEqualTo newEggId isNotEqualTo oldEggId
         verify(exactly = 1) { eggRepository.renameFavorites(any(), any(), any()) }
+        verify(exactly = 1) { eggRepository.renameMemory(any(), any(), any()) }
     }
 
     // @verifies REQ-0011
@@ -75,6 +77,7 @@ class RenamePasswordServiceTest {
         expectThat(actual.failure).isTrue()
         expectThat(actual.exceptionOrNull()).isA<EggIdAlreadyExistsException>()
         verify(exactly = 0) { eggRepository.renameFavorites(any(), any(), any()) }
+        verify(exactly = 0) { eggRepository.renameMemory(any(), any(), any()) }
     }
 
     @Test

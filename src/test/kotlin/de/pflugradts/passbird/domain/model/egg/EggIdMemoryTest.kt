@@ -28,4 +28,23 @@ class EggIdMemoryTest {
         ).containsExactly("third", "first", "")
         expectThat(eggIdMemory[2].isPresent).isFalse()
     }
+
+    // @verifies REQ-0056
+    @Test
+    fun `should keep position and point matching entry to the new eggId on rename`() {
+        // given
+        val eggIdMemory = EggIdMemory().apply {
+            memorize(shellOf("first").fakeEnc(), null)
+            memorize(shellOf("second").fakeEnc(), null)
+            memorize(shellOf("third").fakeEnc(), null)
+        }
+
+        // when
+        eggIdMemory.rename(shellOf("second").fakeEnc(), shellOf("renamed").fakeEnc())
+
+        // then
+        expectThat(
+            eggIdMemory.take(4).map { it.map { shell -> shell.fakeDec().asString() }.orElse("") },
+        ).containsExactly("third", "renamed", "first", "")
+    }
 }

@@ -100,6 +100,9 @@ class NestingGround(
     override fun renameFavorites(nestSlot: Slot, from: EncryptedShell, to: EncryptedShell) {
         favorites[nestSlot].get().rename(from, to)
     }
+    override fun renameMemory(nestSlot: Slot, from: EncryptedShell, to: EncryptedShell) {
+        memory[nestSlot].get().rename(from, to)
+    }
     override fun updateMemory(mostRecentEgg: Egg, duplicate: EncryptedShell?, sync: Boolean) {
         if (eggIdMemoryEnabled) {
             memory[currentNestSlot].get().memorize(mostRecentEgg.viewEggId(), duplicate)

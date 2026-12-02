@@ -36,5 +36,6 @@ interface FavoriteStore {
 interface MemoryStore {
     fun memory(): EggIdMemory
     fun discardMemory(nestSlot: Slot, encryptedShell: EncryptedShell)
+    fun renameMemory(nestSlot: Slot, from: EncryptedShell, to: EncryptedShell)
     fun updateMemory(mostRecentEgg: Egg, duplicate: EncryptedShell? = null, sync: Boolean = true)
 }
