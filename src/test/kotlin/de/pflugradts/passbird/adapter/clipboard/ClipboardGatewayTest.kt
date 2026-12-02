@@ -24,6 +24,7 @@ class ClipboardGatewayTest {
         verify(exactly = 0) { awtClipboardGateway.copy(any()) }
     }
 
+    // @verifies REQ-0089
     @Test
     fun `should fall back to awt clipboard when native clipboard tooling fails`() {
         every { nativeClipboardGateway.copy("secret") } throws IllegalStateException("native unavailable")
@@ -45,6 +46,7 @@ class ClipboardGatewayTest {
         verify(exactly = 1) { awtClipboardGateway.copy("secret") }
     }
 
+    // @verifies REQ-0089
     @Test
     fun `should fail when fallback to awt clipboard also fails`() {
         every { nativeClipboardGateway.copy("secret") } throws IllegalStateException("native unavailable")

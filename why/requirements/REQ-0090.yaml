@@ -1,0 +1,9 @@
+id: REQ-0090
+name: Resolve hotkey backends by platform
+description: >-
+  When the global hotkey is enabled, Passbird must use only a backend that its platform supports, and when the Quartz
+  backend is selected without the required permission it must show the permission instruction and terminate with a
+  failure status.
+rationale: >-
+  Users get a clear result instead of a hotkey that silently does nothing.
+area: security

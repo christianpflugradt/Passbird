@@ -1,0 +1,8 @@
+id: REQ-0089
+name: Fall back to the Java clipboard
+description: >-
+  When the configured native clipboard tooling fails to copy, Passbird must retry through the Java clipboard and must
+  report a failure if that also fails.
+rationale: >-
+  A missing platform clipboard tool must not block copying, and a failed copy must never look like success.
+area: security

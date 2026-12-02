@@ -1,0 +1,8 @@
+id: REQ-0087
+name: Require exact confirmation answers
+description: >-
+  When a prompt asks for confirmation, Passbird must treat only the exact documented single-letter affirmative answer
+  as confirmation, so that empty, longer or padded input leaves the action unconfirmed.
+rationale: >-
+  A stray or ambiguous keystroke must never authorize a destructive or overwriting action.
+area: interaction

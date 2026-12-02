@@ -1,0 +1,9 @@
+id: REQ-0088
+name: Read terminal input line by line
+description: >-
+  When the user submits a line ending in a line feed or a carriage return with line feed, or the input ends after
+  buffered characters, Passbird must deliver exactly that line without its terminator and without consuming later
+  input.
+rationale: >-
+  Commands and answers must read the same on every terminal's line-ending convention.
+area: interaction

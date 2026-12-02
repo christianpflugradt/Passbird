@@ -21,6 +21,7 @@ class GlobalHotkeyStartupCheckerTest {
     private val systemOperation = mockk<SystemOperation>()
     private val userInterfaceAdapterPort = mockk<UserInterfaceAdapterPort>()
 
+    // @verifies REQ-0035
     @Test
     fun `should do nothing when hotkey is disabled`() {
         fakeConfiguration(instance = configuration, withFlowGlobalHotkeyEnabled = false)
@@ -50,6 +51,7 @@ class GlobalHotkeyStartupCheckerTest {
         verify(exactly = 0) { systemOperation.exit(any()) }
     }
 
+    // @verifies REQ-0090
     @Test
     fun `should print approved message with blank lines and terminate when startup preparation fails`() {
         val output = slot<de.pflugradts.passbird.domain.model.transfer.Output>()

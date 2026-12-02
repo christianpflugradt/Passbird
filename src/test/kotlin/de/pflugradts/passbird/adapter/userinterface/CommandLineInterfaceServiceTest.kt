@@ -138,6 +138,7 @@ class CommandLineInterfaceServiceTest {
             expectThat(actual.shell.asString()) isEqualTo givenInput
         }
 
+        // @verifies REQ-0088
         @ParameterizedTest
         @ValueSource(
             strings = [
@@ -171,6 +172,7 @@ class CommandLineInterfaceServiceTest {
             expectThat(captureSystemOut.capture) isEqualTo givenMessage
         }
 
+        // @verifies REQ-0088
         @Test
         fun `should not consume input beyond the submitted line`() {
             // given
@@ -233,6 +235,7 @@ class CommandLineInterfaceServiceTest {
             assertThrows<StdinTerminationRequestedException> { commandLineInterfaceService.receive() }
         }
 
+        // @verifies REQ-0088
         @Test
         fun `should return buffered input when stdin is exhausted without a trailing newline`() {
             // given
@@ -530,6 +533,7 @@ class CommandLineInterfaceServiceTest {
 
     @Nested
     inner class ReceiveConfirmationTest {
+        // @verifies REQ-0087
         @Test
         fun `should return true on input c`() {
             // given
@@ -542,6 +546,7 @@ class CommandLineInterfaceServiceTest {
             expectThat(actual).isTrue()
         }
 
+        // @verifies REQ-0087
         @Test
         fun `should return true on input c with windows line ending`() {
             // given
@@ -554,6 +559,7 @@ class CommandLineInterfaceServiceTest {
             expectThat(actual).isTrue()
         }
 
+        // @verifies REQ-0087
         @ParameterizedTest
         @ValueSource(
             strings = [
@@ -577,6 +583,7 @@ class CommandLineInterfaceServiceTest {
 
     @Nested
     inner class ReceiveYesTest {
+        // @verifies REQ-0087
         @ParameterizedTest
         @ValueSource(
             strings = [
@@ -592,6 +599,7 @@ class CommandLineInterfaceServiceTest {
             expectThat(actual).isTrue()
         }
 
+        // @verifies REQ-0087
         @ParameterizedTest
         @ValueSource(
             strings = [
@@ -607,6 +615,7 @@ class CommandLineInterfaceServiceTest {
             expectThat(actual).isTrue()
         }
 
+        // @verifies REQ-0087
         @ParameterizedTest
         @ValueSource(
             strings = [
@@ -630,6 +639,7 @@ class CommandLineInterfaceServiceTest {
 
     @Nested
     inner class BellTest {
+        // @verifies REQ-0091
         @Test
         fun `should send bell character on warning sound if enabled`() {
             // given
@@ -643,6 +653,7 @@ class CommandLineInterfaceServiceTest {
             expectThat(captureSystemOut.capture) isEqualTo "\u0007"
         }
 
+        // @verifies REQ-0091
         @Test
         fun `should not send bell character on warning sound if disabled`() {
             // given
@@ -656,6 +667,7 @@ class CommandLineInterfaceServiceTest {
             expectThat(captureSystemOut.capture) isEqualTo ""
         }
 
+        // @verifies REQ-0091
         @Test
         fun `should send bell character on output formatting set to abort operation`() {
             // given
@@ -670,6 +682,7 @@ class CommandLineInterfaceServiceTest {
             expectThat(captureSystemOut.capture) contains "\u0007"
         }
 
+        // @verifies REQ-0091
         @Test
         fun `should not send bell character on abort output formatting when disabled`() {
             // given
@@ -685,6 +698,7 @@ class CommandLineInterfaceServiceTest {
         }
     }
 
+    // @verifies REQ-0091
     @ParameterizedTest
     @MethodSource("providedMapping")
     fun `should send output with escape codes`(outputFormatting: OutputFormatting, code: Int) {
@@ -700,6 +714,7 @@ class CommandLineInterfaceServiceTest {
         expectThat(captureSystemOut.capture) isEqualTo "\u001B[38;5;${code}m$givenMessage\u001B[0m\n"
     }
 
+    // @verifies REQ-0091
     @Test
     fun `should send formatted output without escape codes when disabled`() {
         // given

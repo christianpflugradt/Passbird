@@ -43,6 +43,7 @@ class ClipboardServiceTest {
         verify(exactly = 1) { clipboardGateway.copy(message, true) }
     }
 
+    // @verifies REQ-0089
     @Test
     fun `should report error on copy to clipboard`() {
         // given

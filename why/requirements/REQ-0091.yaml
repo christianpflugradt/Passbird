@@ -1,0 +1,8 @@
+id: REQ-0091
+name: Apply terminal formatting settings
+description: >-
+  Passbird must apply the configured ANSI escape code and audible bell settings to its output and must print the
+  complete message text whether they are enabled or disabled.
+rationale: >-
+  Plain terminals and logs must show the same information as styled ones.
+area: interaction

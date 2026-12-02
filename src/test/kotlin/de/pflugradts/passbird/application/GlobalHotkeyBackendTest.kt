@@ -12,6 +12,7 @@ class GlobalHotkeyBackendTest {
             .containsExactly("auto", "win32", "carbon", "quartz", "x11")
     }
 
+    // @verifies REQ-0090
     @Test
     fun `should resolve auto backend policies from runtime`() {
         expectThat(GlobalHotkeyBackend.AUTO.resolvePolicy(osName = "Windows 11").registrarBackend)
@@ -24,6 +25,7 @@ class GlobalHotkeyBackendTest {
             .isEqualTo(false)
     }
 
+    // @verifies REQ-0090
     @Test
     fun `should resolve explicit backend lifecycle requirements from one policy`() {
         val win32Policy = GlobalHotkeyBackend.WIN32.resolvePolicy(osName = "Windows 11")
