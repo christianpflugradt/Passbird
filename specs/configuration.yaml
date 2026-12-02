@@ -173,7 +173,7 @@ areas:
       - when enabled, Passbird tries OS-native clipboard utilities first and silently falls back to Java clipboard integration if the native path is unavailable or fails
       - when disabled, Passbird skips native clipboard utilities and uses Java clipboard integration directly
       - when enabled, clipboard copies are cleared automatically after the configured delay
-      - adapter.clipboard.reset.delaySeconds must be zero or positive for automatic clearing to be schedulable
+      - startup rejects a negative adapter.clipboard.reset.delaySeconds even when clipboard reset is disabled
       - if the reset delay cannot be scheduled or the automatic clear operation fails, Passbird reports the clipboard failure through stderr
       - posting a newer clipboard value resets the pending clear timer so only the latest generation is cleared
       - when disabled, clipboard content is not auto-cleared by Passbird

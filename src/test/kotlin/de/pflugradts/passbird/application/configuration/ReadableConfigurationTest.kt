@@ -17,6 +17,9 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
+import org.junit.jupiter.params.provider.ValueSource
 import strikt.api.expectThat
 import strikt.assertions.contains
 import strikt.assertions.hasSize
@@ -244,6 +247,50 @@ class ReadableConfigurationTest {
         expectThat(actual.failure).isTrue()
         expectThat(captureSystemErr.capture) contains "Configuration could not be loaded: Yolk digits are invalid"
         verify(exactly = 1) { systemOperation.exit(FAILURE_EXIT_STATUS) }
+    }
+
+    // @verifies REQ-0003
+    @ParameterizedTest
+    @ValueSource(booleans = [true, false])
+    fun `should terminate when clipboard reset delay is negative`(resetEnabled: Boolean) {
+        every { systemOperation.exit(any()) } returns Unit
+        File(configurationFile).writeText(
+            """
+            adapter:
+              clipboard:
+                reset:
+                  enabled: $resetEnabled
+                  delaySeconds: -1
+            """.trimIndent(),
+        )
+        val captureSystemErr = CapturedOutputPrintStream.captureSystemErr()
+
+        val actual = captureSystemErr.during {
+            tryCatching { configurationFactory.loadConfiguration() }
+        }
+
+        expectThat(actual.failure).isTrue()
+        expectThat(captureSystemErr.capture) contains
+            "Configuration could not be loaded: adapter.clipboard.reset.delaySeconds must be zero or positive"
+        verify(exactly = 1) { systemOperation.exit(FAILURE_EXIT_STATUS) }
+    }
+
+    // @verifies REQ-0003
+    @ParameterizedTest
+    @CsvSource("{delaySeconds: 0}|0", "{delaySeconds: 25}|25", "{}|10", delimiter = '|')
+    fun `should load explicit and default clipboard reset delays`(resetSettings: String, expectedDelay: Int) {
+        File(configurationFile).writeText(
+            """
+            adapter:
+              clipboard:
+                reset: $resetSettings
+            """.trimIndent(),
+        )
+
+        val actual = configurationFactory.loadConfiguration()
+
+        expectThat(actual.template).isFalse()
+        expectThat(actual.adapter.clipboard.reset.delaySeconds) isEqualTo expectedDelay
     }
 
     @Test

@@ -167,6 +167,7 @@ internal fun Configuration.validate(): Configuration {
     require(application.yolk.digits == 6 || application.yolk.digits == 8) { "Yolk digits are invalid" }
     require(application.yolk.periodSeconds > 0) { "Yolk period is invalid" }
     require(application.trash.retentionDays >= 0) { "Trash retention is invalid" }
+    require(adapter.clipboard.reset.delaySeconds >= 0) { "adapter.clipboard.reset.delaySeconds must be zero or positive" }
     val names = domain.protein.templates.map { it.name }
     require(names.none { it.isBlank() }) { "Protein template name is invalid" }
     require(names.distinct().size == names.size) { "Protein template names must be unique" }
