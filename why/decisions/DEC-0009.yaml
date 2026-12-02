@@ -1,0 +1,12 @@
+id: DEC-0009
+name: Single writer per home is an operator obligation
+context: >-
+  Two Passbird instances on one home directory can overwrite each other's tree changes. A lock that refuses a second
+  writer would need a new persistence artifact and cannot be guaranteed on network filesystems, which conflicts with
+  the offline-first posture.
+decision: >-
+  Do not lock the home directory. Passbird documents that each home directory must have a single writer and leaves
+  separate instances to separate home directories.
+rationale: >-
+  The obligation is cheap, needs no persistence change and holds on every filesystem. A lock can be reconsidered
+  when a concrete failure justifies the new persistence artifact.

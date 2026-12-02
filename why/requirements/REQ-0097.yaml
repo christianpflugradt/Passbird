@@ -1,0 +1,14 @@
+id: REQ-0097
+name: Document single-writer use of a home directory
+description: >-
+  Passbird must document that several instances are supported only with separate home directories and that running
+  more than one instance against the same home directory is not recommended because concurrent changes can overwrite
+  each other.
+rationale: >-
+  Passbird does not lock the home directory, so users must know that avoiding concurrent writers is their obligation.
+area: storage
+decisions:
+  - DEC-0009
+test_exemption: >-
+  The obligation is documentation only and has no observable runtime behavior, so no product test can verify it. It
+  is stated in the README section on running multiple instances.
