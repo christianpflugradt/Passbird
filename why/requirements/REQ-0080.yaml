@@ -2,7 +2,8 @@ id: REQ-0080
 name: Report a failed keystore replacement
 description: >-
   When replacing the keystore during a master password change fails, Passbird must report the failure and must not
-  report that the keystore was updated.
+  report that the keystore was updated. The previous keystore must remain intact and unlock with the previous master
+  password, and the password tree must remain unchanged.
 rationale: >-
-  The user must not rely on a new master password that was never stored.
+  The user must not rely on a new master password that was never stored or lose access to the vault through a failed replacement.
 area: storage

@@ -6,6 +6,8 @@ import de.pflugradts.passbird.application.configuration.ReadableConfiguration
 import de.pflugradts.passbird.application.util.SystemOperation
 import de.pflugradts.passbird.application.util.posixPermissionsIfSupported
 import de.pflugradts.passbird.domain.model.shell.PlainShell.Companion.plainShellOf
+import io.mockk.every
+import io.mockk.spyk
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Tag
@@ -17,6 +19,9 @@ import strikt.assertions.isNotEqualTo
 import strikt.assertions.isTrue
 import strikt.java.exists
 import java.io.File
+import java.io.IOException
+import java.io.OutputStream
+import java.nio.file.Files
 import java.nio.file.Paths
 import java.nio.file.attribute.PosixFilePermission.OWNER_READ
 import java.nio.file.attribute.PosixFilePermission.OWNER_WRITE
@@ -116,5 +121,46 @@ class KeyStoreServiceIntegrationTest {
         expectThat(oldPasswordForFailingLoad.toCharArray()) isNotEqualTo oldPassword.toCharArray()
         expectThat(newPasswordForStore.toCharArray()) isNotEqualTo newPassword.toCharArray()
         expectThat(newPasswordForLoad.toCharArray()) isNotEqualTo newPassword.toCharArray()
+    }
+
+    // @verifies REQ-0080
+    @Test
+    fun `should keep old key store and password tree intact when replacing the key store fails`() {
+        // given
+        val oldPassword = "p4s5wrD"
+        val path = Paths.get(keyStoreFile!!)
+        val treePath = Paths.get(tempKeyStoreDirectory!!, "passbird.db")
+        val treeBytes = byteArrayOf(1, 2, 3, 4, 5)
+        Files.write(treePath, treeBytes)
+        expectThat(tryCatching { keyStoreService!!.storeKey(plainShellOf(oldPassword.toCharArray()), path) }.success).isTrue()
+        val originalSecret = keyStoreService!!.loadKey(plainShellOf(oldPassword.toCharArray()), path).getOrNull()!!
+        val keyStoreBytes = Files.readAllBytes(path)
+        val failingSystemOperation = spyk(SystemOperation())
+        every { failingSystemOperation.newOutputStream(any()) } answers {
+            val delegate = callOriginal()
+            object : OutputStream() {
+                override fun write(b: Int) {
+                    delegate.write(b)
+                    throw IOException("disk full")
+                }
+            }
+        }
+        val failingKeyStoreService = KeyStoreService(failingSystemOperation, KeyStoreFactory())
+
+        // when
+        val actualStoreResult = tryCatching {
+            failingKeyStoreService.storeExistingKey(originalSecret.copy(), plainShellOf("n3wp4s5".toCharArray()), path)
+        }
+        val actualLoadResult = keyStoreService!!.loadKey(plainShellOf(oldPassword.toCharArray()), path)
+        val newPasswordLoad = keyStoreService!!.loadKey(plainShellOf("n3wp4s5".toCharArray()), path)
+
+        // then
+        expectThat(actualStoreResult.success).isFalse()
+        expectThat(Files.readAllBytes(path).toList()) isEqualTo keyStoreBytes.toList()
+        expectThat(actualLoadResult.getOrNull()) isEqualTo originalSecret
+        expectThat(newPasswordLoad.success).isFalse()
+        expectThat(Files.readAllBytes(treePath).toList()) isEqualTo treeBytes.toList()
+        expectThat(File(tempKeyStoreDirectory!!).list()!!.toSet()) isEqualTo setOf(path.fileName.toString(), treePath.fileName.toString())
+        Files.delete(treePath)
     }
 }
