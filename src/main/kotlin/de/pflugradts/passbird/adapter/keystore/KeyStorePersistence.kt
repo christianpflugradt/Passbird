@@ -25,9 +25,9 @@ internal class KeyStorePersistence(private val systemOperation: SystemOperation)
     fun loadKey(openKeyStore: () -> KeyStore, password: PlainShell, path: Path) = tryCatching {
         val passwordChars = password.toCharArray()
         try {
-            systemOperation.newInputStream(path).use {
+            systemOperation.newInputStream(path).use { stream ->
                 val keyStore = openKeyStore()
-                keyStore.load(it, passwordChars)
+                keyStore.load(stream, passwordChars)
                 val secret = keyStore.getKey(SECRET_ALIAS, passwordChars)
                 withScrambledBytes(secret.encoded) { shellOf(it) }
             }
@@ -42,7 +42,7 @@ internal class KeyStorePersistence(private val systemOperation: SystemOperation)
         try {
             val keyGenerator = KeyGenerator.getInstance(ALGORITHM)
             keyGenerator.init(KEYSTORE_KEY_BITS)
-            persistKey(openKeyStore, keyGenerator.generateKey(), passwordChars, path)
+            persistKey(openKeyStore = openKeyStore, secretKey = keyGenerator.generateKey(), passwordChars = passwordChars, path = path)
         } finally {
             passwordChars.scramble()
             password.scramble()
@@ -53,7 +53,12 @@ internal class KeyStorePersistence(private val systemOperation: SystemOperation)
         val keyBytes = key.toByteArray()
         val passwordChars = password.toCharArray()
         try {
-            persistKey(openKeyStore, SecretKeySpec(keyBytes, ALGORITHM), passwordChars, path)
+            persistKey(
+                openKeyStore = openKeyStore,
+                secretKey = SecretKeySpec(keyBytes, ALGORITHM),
+                passwordChars = passwordChars,
+                path = path,
+            )
         } finally {
             keyBytes.scramble()
             key.scramble()

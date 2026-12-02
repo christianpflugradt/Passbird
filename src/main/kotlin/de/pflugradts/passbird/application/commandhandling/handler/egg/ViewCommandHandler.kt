@@ -6,7 +6,7 @@ import de.pflugradts.passbird.application.commandhandling.handler.TypedCommandHa
 import de.pflugradts.passbird.application.useScrambled
 import de.pflugradts.passbird.domain.model.transfer.Output.Companion.outputOf
 import de.pflugradts.passbird.domain.service.password.PasswordService
-class ViewCommandHandler constructor(
+class ViewCommandHandler(
     private val passwordService: PasswordService,
     private val userInterfaceAdapterPort: UserInterfaceAdapterPort,
     private val commandExecutionTracker: CommandExecutionTracker,

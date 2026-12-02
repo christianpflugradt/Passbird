@@ -11,14 +11,14 @@ import de.pflugradts.passbird.domain.model.egg.Yolk
 import de.pflugradts.passbird.domain.model.shell.EncryptedShell
 import de.pflugradts.passbird.domain.model.shell.Shell
 import de.pflugradts.passbird.domain.model.shell.Shell.Companion.shellOf
-class PasswordTreePayloadWriter constructor() {
+class PasswordTreePayloadWriter {
     fun write(snapshot: PasswordTreeSnapshot): Shell {
         val contentSize = calcRequiredContentSize(snapshot)
-        val bytes = ByteArray(signatureSize() + contentSize + checksumBytes())
+        val bytes = ByteArray(signatureSize() + contentSize + CHECKSUM_BYTES)
         try {
-            var offset = copyBytes(signature(), bytes, 0, signatureSize())
+            var offset = copyBytes(source = signature(), target = bytes, offset = 0, size = signatureSize())
             offset += copyInt(currentPasswordTreePayloadFormatMarker(), bytes, offset)
-            offset += copyInt(currentPasswordTreePayloadVersion(), bytes, offset)
+            offset += copyInt(CURRENT_PASSWORD_TREE_PAYLOAD_VERSION, bytes, offset)
             snapshot.memory.forEach { memoryListOption ->
                 memoryListOption.ifPresent { memoryList ->
                     memoryList.forEach { memoryEntry ->
@@ -41,7 +41,7 @@ class PasswordTreePayloadWriter constructor() {
             }
             val checksumBytes = byteArrayOf(if (contentSize > 0) bytes.contentChecksum(contentSize) else 0x0)
             try {
-                copyBytes(checksumBytes, bytes, offset, checksumBytes())
+                copyBytes(source = checksumBytes, target = bytes, offset = offset, size = CHECKSUM_BYTES)
             } finally {
                 checksumBytes.scramble()
             }
@@ -92,7 +92,14 @@ class PasswordTreePayloadWriter constructor() {
         val bytes = ByteArray(Integer.BYTES + eggIdSize + passwordSize + metaSize + proteinDataSize + yolkDataSize)
         var completed = false
         try {
-            var offset = writeEggMetadata(bytes, eggIdShell, eggIdSize, passwordShell, passwordSize)
+            var offset =
+                writeEggMetadata(
+                    bytes = bytes,
+                    eggIdShell = eggIdShell,
+                    eggIdSize = eggIdSize,
+                    passwordShell = passwordShell,
+                    passwordSize = passwordSize,
+                )
             offset = writeProteinBytes(bytes, offset)
             writeYolkBytes(bytes, offset)
             completed = true
@@ -136,10 +143,7 @@ class PasswordTreePayloadWriter constructor() {
         return if (yolk != null) {
             yolk.toByteArray(bytes, offset)
         } else {
-            copyInt(0, bytes, offset) +
-                copyInt(0, bytes, offset + Integer.BYTES) +
-                copyInt(0, bytes, offset + 2 * Integer.BYTES) +
-                copyInt(0, bytes, offset + 3 * Integer.BYTES)
+            (0 until YOLK_INT_FIELDS).sumOf { copyInt(0, bytes, offset + it * Integer.BYTES) }
         }
     }
     private fun Protein.toByteArray(bytes: ByteArray, offset: Int): Int {
@@ -200,7 +204,7 @@ class PasswordTreePayloadWriter constructor() {
         }
     }
     private fun ByteArray.copyToAndScramble(target: ByteArray, offset: Int) = try {
-        copyBytes(this, target, offset, size)
+        copyBytes(source = this, target = target, offset = offset, size = size)
     } finally {
         scramble()
     }

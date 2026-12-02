@@ -1,4 +1,5 @@
 package de.pflugradts.passbird.application.commandhandling.handler.egg
+import de.pflugradts.kotlinextensions.orNullText
 import de.pflugradts.passbird.application.UserInterfaceAdapterPort
 import de.pflugradts.passbird.application.commandhandling.CommandExecutionTracker
 import de.pflugradts.passbird.application.commandhandling.command.RenameCommand
@@ -9,7 +10,7 @@ import de.pflugradts.passbird.domain.model.transfer.Output.Companion.outputOf
 import de.pflugradts.passbird.domain.model.transfer.OutputFormatting.OPERATION_ABORTED
 import de.pflugradts.passbird.domain.service.password.PasswordService
 import de.pflugradts.passbird.domain.service.password.PasswordService.EggNotExistsAction.CREATE_ENTRY_NOT_EXISTS_EVENT
-class RenameCommandHandler constructor(
+class RenameCommandHandler(
     private val passwordService: PasswordService,
     private val userInterfaceAdapterPort: UserInterfaceAdapterPort,
     private val commandExecutionTracker: CommandExecutionTracker,
@@ -27,7 +28,7 @@ class RenameCommandHandler constructor(
                     }
                 } catch (ex: EggIdException) {
                     commandExecutionTracker.markAborted()
-                    userInterfaceAdapterPort.send(outputOf(shellOf("${ex.message} - Operation aborted."), OPERATION_ABORTED))
+                    userInterfaceAdapterPort.send(outputOf(shellOf("${ex.message.orNullText()} - Operation aborted."), OPERATION_ABORTED))
                 }
             }
             secureInput.invalidate()

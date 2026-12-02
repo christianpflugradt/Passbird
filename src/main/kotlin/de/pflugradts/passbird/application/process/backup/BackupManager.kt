@@ -20,8 +20,8 @@ import java.nio.file.Path
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 private val backupTimestampFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss")
-private const val BACKUP_TIMESTAMP_PATTERN = "\\d{4}-\\d{2}-\\d{2}_\\d{2}-\\d{2}-\\d{2}(?:_\\d+)?"
-class BackupManager constructor(
+private const val BACKUP_TIMESTAMP_PATTERN = """\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}(?:_\d+)?"""
+class BackupManager(
     private val configuration: ReadableConfiguration,
     private val runContext: RunContext,
     private val systemOperation: SystemOperation,
@@ -37,33 +37,79 @@ class BackupManager constructor(
             Triple(backupConfiguration.keyStore, configuration.adapter.keyStore.location.toDirectory(), KEYSTORE_FILENAME),
         ).forEach { (settings, directory, fileName) ->
             if (settings.enabled && numberOfBackups(settings) > 0) {
-                val current = systemOperation.resolvePath(directory, fileName.toFileName())
-                ensurePasswordTreeExists(current, fileName)
-                if (!systemOperation.exists(current)) return@forEach
-                val limit = numberOfBackups(settings)
-                val backupDirectory = systemOperation.getPath(runContext.homeDirectory)
-                    .resolve(settings.location ?: backupConfiguration.location)
-                    .toString().toDirectory()
-                if (!systemOperation.exists(backupDirectory)) systemOperation.createDirectory(backupDirectory)
-                val backups = systemOperation.getFileNames(backupDirectory).filter {
-                    it.value.matches("${fileName.stem()}_$BACKUP_TIMESTAMP_PATTERN\\.${fileName.extension()}".toRegex())
-                }.sortedBy { it.value }
-                val backupWasCreated = if (fileName == PASSWORD_TREE_FILENAME) {
-                    backupPasswordTreeIfChanged(current, directory, fileName, backupDirectory, backups)
-                } else if (backups.isNotEmpty()) {
-                    backupIfFileContentHasChanged(current, directory, fileName, backupDirectory, backups)
-                } else {
-                    backup(directory, fileName, backupDirectory)
-                    true
-                }
-                if (backupWasCreated) {
-                    backups.take(0.coerceAtLeast((backups.size + 1) - limit)).forEach {
-                        systemOperation.delete(systemOperation.resolvePath(backupDirectory, it))
-                    }
+                backupFile(settings, directory, fileName)
+            }
+        }
+    }
+
+    private fun backupFile(settings: ReadableConfiguration.BackupSettings, directory: Directory, fileName: String) {
+        val current = systemOperation.resolvePath(directory, fileName.toFileName())
+        ensurePasswordTreeExists(current, fileName)
+        if (systemOperation.exists(current)) {
+            val backupDirectory = backupDirectory(settings)
+            val backups = existingBackups(backupDirectory, fileName)
+            if (createBackup(
+                    current = current,
+                    directory = directory,
+                    fileName = fileName,
+                    backupDirectory = backupDirectory,
+                    backups = backups,
+                )
+            ) {
+                backups.take(0.coerceAtLeast(backups.size + 1 - numberOfBackups(settings))).forEach {
+                    systemOperation.delete(systemOperation.resolvePath(backupDirectory, it))
                 }
             }
         }
     }
+
+    private fun backupDirectory(settings: ReadableConfiguration.BackupSettings): Directory {
+        val backupDirectory = systemOperation.getPath(runContext.homeDirectory)
+            .resolve(settings.location ?: backupConfiguration.location)
+            .toString()
+            .toDirectory()
+        if (!systemOperation.exists(backupDirectory)) systemOperation.createDirectory(backupDirectory)
+        return backupDirectory
+    }
+
+    private fun existingBackups(backupDirectory: Directory, fileName: String): List<FileName> {
+        val backupPattern = """${fileName.stem()}_$BACKUP_TIMESTAMP_PATTERN\.${fileName.extension()}""".toRegex()
+        return systemOperation.getFileNames(backupDirectory).filter { it.value.matches(backupPattern) }.sortedBy { it.value }
+    }
+
+    private fun createBackup(
+        current: Path,
+        directory: Directory,
+        fileName: String,
+        backupDirectory: Directory,
+        backups: List<FileName>,
+    ): Boolean = when {
+        fileName == PASSWORD_TREE_FILENAME -> {
+            backupPasswordTreeIfChanged(
+                current = current,
+                directory = directory,
+                fileName = fileName,
+                backupDirectory = backupDirectory,
+                backups = backups,
+            )
+        }
+
+        backups.isNotEmpty() -> {
+            backupIfFileContentHasChanged(
+                current = current,
+                directory = directory,
+                fileName = fileName,
+                backupDirectory = backupDirectory,
+                backups = backups,
+            )
+        }
+
+        else -> {
+            backup(directory, fileName, backupDirectory)
+            true
+        }
+    }
+
     private fun ensurePasswordTreeExists(current: Path, fileName: String) {
         if (fileName == PASSWORD_TREE_FILENAME && !systemOperation.exists(current)) {
             passwordTreeAdapterPort.sync(passwordTreeAdapterPort.restore())
@@ -119,13 +165,14 @@ class BackupManager constructor(
         }
     }
     private fun readComparablePasswordTreeShellOrNull(path: Path): Shell? = tryCatching {
-        systemOperation.readBytesFromFile(path).let {
-            if (!passwordTreeEnvelope.isCurrent(it)) return@tryCatching null
-            cryptoProvider.decrypt(
-                encryptedShellOf(passwordTreeEnvelope.unwrap(it)),
-            )
+        val storedBytes = systemOperation.readBytesFromFile(path)
+        if (passwordTreeEnvelope.isCurrent(storedBytes)) {
+            cryptoProvider.decrypt(encryptedShellOf(passwordTreeEnvelope.unwrap(storedBytes)))
+        } else {
+            null
         }
     }.getOrNull()
+
     private fun backup(directory: Directory, fileName: String, backupDirectory: Directory) {
         val timestamp = LocalDateTime.now(systemOperation.clock).format(backupTimestampFormatter)
         val backupName = backupName(fileName, backupDirectory, timestamp)

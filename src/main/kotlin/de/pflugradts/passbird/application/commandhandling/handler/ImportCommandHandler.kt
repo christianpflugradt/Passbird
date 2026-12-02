@@ -17,7 +17,7 @@ import de.pflugradts.passbird.domain.model.transfer.OutputFormatting.OPERATION_A
 import de.pflugradts.passbird.domain.service.nest.NestService
 import de.pflugradts.passbird.domain.service.password.PasswordService
 import java.util.Arrays
-class ImportCommandHandler constructor(
+class ImportCommandHandler(
     private val configuration: ReadableConfiguration,
     private val importExportService: ImportExportService,
     private val nestService: NestService,
@@ -25,17 +25,20 @@ class ImportCommandHandler constructor(
     private val userInterfaceAdapterPort: UserInterfaceAdapterPort,
     private val commandExecutionTracker: CommandExecutionTracker,
 ) : TypedCommandHandler<ImportCommand>(ImportCommand::class.java) {
+    private var selectedNest: SelectedNest? = null
     override fun handleCommand(command: ImportCommand) {
         val password = userInterfaceAdapterPort.receiveSecurely(
             outputOf(shellOf("Input the password for the export file.\nYour input: ")),
         ).shell.toChars()
         try {
             when (if (command.selective) selectiveCommandConfirmed(password) else commandConfirmed(password)) {
-                ImportCommandConfirmation.CONFIRMED -> if (command.selective) {
-                    val selectedNest = selectedNest ?: return
-                    importExportService.importEggs(selectedNest.slot, selectedNest.targetSlot, password)
-                } else {
-                    importExportService.importEggs(password)
+                ImportCommandConfirmation.CONFIRMED -> {
+                    if (command.selective) {
+                        val selectedNest = selectedNest ?: return
+                        importExportService.importEggs(selectedNest.slot, selectedNest.targetSlot, password)
+                    } else {
+                        importExportService.importEggs(password)
+                    }
                 }
 
                 ImportCommandConfirmation.ABORTED -> {
@@ -43,27 +46,32 @@ class ImportCommandHandler constructor(
                     userInterfaceAdapterPort.send(outputOf(shellOf("Operation aborted."), OPERATION_ABORTED))
                 }
 
-                ImportCommandConfirmation.FAILED -> commandExecutionTracker.markFailure()
+                ImportCommandConfirmation.FAILED -> {
+                    commandExecutionTracker.markFailure()
+                }
             }
         } finally {
             Arrays.fill(password, '\u0000')
         }
         userInterfaceAdapterPort.sendLineBreak()
     }
-    private var selectedNest: SelectedNest? = null
     private fun commandConfirmed(password: CharArray): ImportCommandConfirmation {
         selectedNest = null
-        if (configuration.application.password.promptOnRemoval) {
-            val importedEggIds = importExportService.peekImportEggIdShells(password)
-            if (importedEggIds.failure) {
-                return ImportCommandConfirmation.FAILED
-            }
-            return importedEggIds.getOrNull()!!.useScrambled {
-                val overlaps = it
-                    .map { (nestSlot, eggIdShell) -> eggIdShell.map { Triple(nestSlot, it, passwordService.eggExists(it, nestSlot)) } }
-                    .flatten()
-                    .filter { it.third }
-                    .map { Pair(it.first, it.second) }
+        return if (configuration.application.password.promptOnRemoval) {
+            confirmOverwrites(password)
+        } else {
+            ImportCommandConfirmation.CONFIRMED
+        }
+    }
+    private fun confirmOverwrites(password: CharArray): ImportCommandConfirmation {
+        val importedEggIds = importExportService.peekImportEggIdShells(password)
+        return if (importedEggIds.failure) {
+            ImportCommandConfirmation.FAILED
+        } else {
+            importedEggIds.getOrThrow().useScrambled { importedShells ->
+                val overlaps = importedShells.flatMap { (nestSlot, eggIdShells) ->
+                    eggIdShells.filter { passwordService.eggExists(it, nestSlot) }.map { Pair(nestSlot, it) }
+                }
                 if (overlaps.isNotEmpty()) {
                     confirmImport(overlaps)
                 } else {
@@ -71,49 +79,55 @@ class ImportCommandHandler constructor(
                 }
             }
         }
-        return ImportCommandConfirmation.CONFIRMED
     }
     private fun selectiveCommandConfirmed(password: CharArray): ImportCommandConfirmation {
         selectedNest = null
         val importedNests = importExportService.peekImportNests(password)
-        if (importedNests.failure) {
-            return ImportCommandConfirmation.FAILED
+        return if (importedNests.failure) {
+            ImportCommandConfirmation.FAILED
+        } else {
+            importedNests.getOrThrow().takeIf(List<ImportNestPreview>::isNotEmpty)
+                ?.useScrambled { importPreviews -> confirmSelectedNest(importPreviews) }
+                ?: ImportCommandConfirmation.ABORTED
         }
-        val previews = importedNests.getOrNull()!!.takeIf(List<ImportNestPreview>::isNotEmpty)
-            ?: return ImportCommandConfirmation.ABORTED
-        return previews.useScrambled {
-            userInterfaceAdapterPort.send(outputOf(shellOf("\nAvailable Nests in import file:\n"), HIGHLIGHT))
-            userInterfaceAdapterPort.send(
-                outputOf(
-                    shellOf(
-                        it.joinToString("\n") { preview ->
-                            labeledValueLine("${preview.slot.index()}:", preview.nestId.asString())
-                        },
-                    ),
+    }
+    private fun confirmSelectedNest(importPreviews: List<ImportNestPreview>): ImportCommandConfirmation {
+        userInterfaceAdapterPort.send(outputOf(shellOf("\nAvailable Nests in import file:\n"), HIGHLIGHT))
+        userInterfaceAdapterPort.send(
+            outputOf(
+                shellOf(
+                    importPreviews.joinToString("\n") { preview ->
+                        labeledValueLine("${preview.slot.index()}:", preview.nestId.asString())
+                    },
                 ),
-            )
-            val sourceSlot = receiveSourceSlot(it) ?: return@useScrambled ImportCommandConfirmation.ABORTED
-            val targetSlot = receiveTargetSlot() ?: return@useScrambled ImportCommandConfirmation.ABORTED
-            val preview = it.first { it.slot == sourceSlot }
-            if (targetSlot == DEFAULT && sourceSlot != DEFAULT) {
-                return@useScrambled ImportCommandConfirmation.ABORTED
-            }
-            val targetNest = nestService.atNestSlot(targetSlot)
-            if (targetNest.isPresent && targetNest.get().viewNestId() != preview.nestId) {
-                return@useScrambled ImportCommandConfirmation.ABORTED
-            }
-            val overlaps = preview.eggIds
-                .filter { eggId -> passwordService.eggExists(eggId, targetSlot) }
-                .map { eggId -> Pair(targetSlot, eggId) }
-            if (overlaps.isNotEmpty()) {
-                val confirmation = confirmImport(overlaps)
-                if (confirmation != ImportCommandConfirmation.CONFIRMED) {
-                    return@useScrambled confirmation
-                }
-            }
-            selectedNest = SelectedNest(sourceSlot, targetSlot)
-            ImportCommandConfirmation.CONFIRMED
+            ),
+        )
+        val sourceSlot = receiveSourceSlot(importPreviews)
+        val targetSlot = sourceSlot?.let { receiveTargetSlot() }
+        return if (sourceSlot == null || targetSlot == null) {
+            ImportCommandConfirmation.ABORTED
+        } else {
+            confirmSelection(importPreviews.first { it.slot == sourceSlot }, sourceSlot, targetSlot)
         }
+    }
+    private fun confirmSelection(preview: ImportNestPreview, sourceSlot: Slot, targetSlot: Slot): ImportCommandConfirmation {
+        val overwritesDefaultNest = targetSlot == DEFAULT && sourceSlot != DEFAULT
+        val replacesOtherNest = nestService.atNestSlot(targetSlot).map { it.viewNestId() != preview.nestId }.orElse(false)
+        return if (overwritesDefaultNest || replacesOtherNest) {
+            ImportCommandConfirmation.ABORTED
+        } else {
+            confirmEggOverwrites(preview, sourceSlot, targetSlot)
+        }
+    }
+    private fun confirmEggOverwrites(preview: ImportNestPreview, sourceSlot: Slot, targetSlot: Slot): ImportCommandConfirmation {
+        val overlaps = preview.eggIds
+            .filter { eggId -> passwordService.eggExists(eggId, targetSlot) }
+            .map { eggId -> Pair(targetSlot, eggId) }
+        val confirmation = if (overlaps.isNotEmpty()) confirmImport(overlaps) else ImportCommandConfirmation.CONFIRMED
+        if (confirmation == ImportCommandConfirmation.CONFIRMED) {
+            selectedNest = SelectedNest(sourceSlot, targetSlot)
+        }
+        return confirmation
     }
     private fun receiveSourceSlot(previews: List<ImportNestPreview>) = receiveNestSlot(
         prompt = "\nSpecify a Nest Slot 0-9 to import or anything else to abort: ",
@@ -123,21 +137,20 @@ class ImportCommandHandler constructor(
         prompt = "Specify a target Nest Slot 0-9 or anything else to abort: ",
         availableSlots = Slot.entries.toSet(),
     )
-    private fun receiveNestSlot(prompt: String, availableSlots: Set<Slot>) = userInterfaceAdapterPort.receive(
-        outputOf(shellOf(prompt)),
-    ).shell.asString()
-        .takeIf { input -> input.length == 1 && input[0].isDigit() }
-        ?.let(::slotAt)
-        ?.takeIf(availableSlots::contains)
+    private fun receiveNestSlot(prompt: String, availableSlots: Set<Slot>): Slot? {
+        val input = userInterfaceAdapterPort.receive(outputOf(shellOf(prompt))).shell.asString()
+        return if (input.length == 1 && input[0].isDigit()) slotAt(input).takeIf(availableSlots::contains) else null
+    }
     private fun confirmImport(overlaps: List<Pair<Slot, Shell>>) = if (
         userInterfaceAdapterPort.receiveConfirmation(
             outputOf(
                 shellOf(
-                    "By importing this file ${overlaps.size} existing Passwords " +
-                        "will be irrevocably overwritten.\n" +
-                        "The following Eggs will be affected: " +
-                        "${overlaps.joinToString { "${it.second.asString()} (${it.first})" }}\n" +
-                        "Input 'c' to confirm or anything else to abort.\nYour input: ",
+                    listOf(
+                        "By importing this file ${overlaps.size} existing Passwords will be irrevocably overwritten.",
+                        "The following Eggs will be affected: ${overlaps.joinToString { "${it.second.asString()} (${it.first})" }}",
+                        "Input 'c' to confirm or anything else to abort.",
+                        "Your input: ",
+                    ).joinToString(NEW_LINE),
                 ),
             ),
         )
@@ -158,9 +171,11 @@ private inline fun <T> ShellMap.useScrambled(block: (ShellMap) -> T): T = try {
 private inline fun <T> List<ImportNestPreview>.useScrambled(block: (List<ImportNestPreview>) -> T): T = try {
     block(this)
 } finally {
-    forEach {
-        it.nestId.scramble()
-        it.eggIds.scrambleShells()
+    forEach { preview ->
+        preview.nestId.scramble()
+        preview.eggIds.scrambleShells()
     }
 }
 private fun Iterable<Shell>.scrambleShells() = forEach(Shell::scramble)
+
+private val NEW_LINE = '\n'.toString()

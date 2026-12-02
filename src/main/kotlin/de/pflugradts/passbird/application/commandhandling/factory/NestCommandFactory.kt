@@ -16,15 +16,15 @@ class NestCommandFactory : SpecialCommandFactory() {
     private fun constructWithoutData(command: Shell) = when (command.size) {
         1 -> ViewNestCommand()
         2 -> command.takeIf { it.isSlotted() }?.let { SwitchNestCommand(it.getSlot()) }
-        3 -> constructVariant(command)
+        SIZE_THREE -> constructVariant(command)
         else -> null
     }
     private fun constructWithData(input: Input) = input.command.takeIf { it.size1() }?.let { MoveToNestCommand(input) }
-    private fun constructVariant(command: Shell) = command.takeIf { it.isSlotted() }?.let {
+    private fun constructVariant(command: Shell) = command.takeIf { it.isSlotted() }?.let { slottedCommand ->
         when {
-            it.isAddVariant() -> AddNestCommand(it.getSlot())
-            it.isDiscardVariant() -> DiscardNestCommand(it.getSlot())
-            it.isMoveVariant() -> MoveNestCommand(it.getSlot())
+            slottedCommand.isAddVariant() -> AddNestCommand(slottedCommand.getSlot())
+            slottedCommand.isDiscardVariant() -> DiscardNestCommand(slottedCommand.getSlot())
+            slottedCommand.isMoveVariant() -> MoveNestCommand(slottedCommand.getSlot())
             else -> null
         }
     }

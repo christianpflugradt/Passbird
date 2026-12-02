@@ -19,7 +19,7 @@ import de.pflugradts.passbird.domain.service.password.PasswordService
 import de.pflugradts.passbird.domain.service.password.PasswordService.EggNotExistsAction.CREATE_ENTRY_NOT_EXISTS_EVENT
 import de.pflugradts.passbird.domain.service.password.ProteinEntry
 
-class GuidedSetProteinCommandHandler constructor(
+class GuidedSetProteinCommandHandler(
     private val configuration: ReadableConfiguration,
     private val passwordService: PasswordService,
     private val userInterfaceAdapterPort: UserInterfaceAdapterPort,
@@ -27,53 +27,72 @@ class GuidedSetProteinCommandHandler constructor(
     private val commandExecutionTracker: CommandExecutionTracker,
 ) : TypedCommandHandler<GuidedSetProteinCommand>(GuidedSetProteinCommand::class.java) {
     override fun handleCommand(command: GuidedSetProteinCommand) {
-        val eggIdShell = command.argument
-        if (!passwordService.eggExists(eggIdShell, CREATE_ENTRY_NOT_EXISTS_EVENT)) {
+        if (passwordService.eggExists(command.argument, CREATE_ENTRY_NOT_EXISTS_EVENT)) {
+            runGuidedSet(command)
+        } else {
             commandExecutionTracker.markFailure()
             finish(command)
-            return
         }
-        val selection = receiveTemplateSelection() ?: run {
+    }
+
+    private fun runGuidedSet(command: GuidedSetProteinCommand) {
+        val selection = receiveTemplateSelection()
+        if (selection == null) {
             abort(command, "Operation aborted.")
-            return
+        } else {
+            applySelection(command, selection)
         }
+    }
+
+    private fun applySelection(command: GuidedSetProteinCommand, selection: Int) {
         val template = if (selection == 0) {
             null
         } else {
             configuration.domain.protein.templates.getOrNull(selection - 1)
         }
-        if (selection != 0 && template == null) {
-            abort(command, "Specified template does not exist - Operation aborted.")
-            return
+        val rejection = when {
+            selection != 0 && template == null -> "Specified template does not exist - Operation aborted."
+            template != null && template.slots.isEmpty() -> "Specified template is empty - Operation aborted."
+            else -> null
         }
-        if (template != null && template.slots.isEmpty()) {
-            abort(command, "Specified template is empty - Operation aborted.")
-            return
+        if (rejection != null) {
+            abort(command, rejection)
+        } else {
+            collectAndPersist(command, template)
         }
-        val proteinEntries = try {
-            if (template == null) {
-                collectUntemplatedProteinEntries(command)
-            } else {
-                collectTemplatedProteinEntries(command, template)
-            }
-        } catch (_: SecureInputUnavailableException) {
-            abort(command, "Operation aborted.")
-            return
-        }
-        try {
-            if (proteinEntries.isEmpty()) {
-                sendNoProteinUpdatesMessage(eggIdShell)
+    }
+
+    private fun collectAndPersist(command: GuidedSetProteinCommand, template: ReadableConfiguration.ProteinTemplate?) {
+        val proteinEntries = collectProteinEntries(command, template)
+        if (proteinEntries != null) {
+            try {
+                if (proteinEntries.isEmpty()) {
+                    sendNoProteinUpdatesMessage(command.argument)
+                } else {
+                    persistProteinEntries(command.argument, proteinEntries)
+                }
                 finish(command)
-                return
-            }
-            persistProteinEntries(eggIdShell, proteinEntries)
-            finish(command)
-        } finally {
-            proteinEntries.forEach {
-                it.typeShell.scramble()
-                it.structureShell.scramble()
+            } finally {
+                proteinEntries.forEach { entry ->
+                    entry.typeShell.scramble()
+                    entry.structureShell.scramble()
+                }
             }
         }
+    }
+
+    private fun collectProteinEntries(
+        command: GuidedSetProteinCommand,
+        template: ReadableConfiguration.ProteinTemplate?,
+    ): List<ProteinEntry>? = try {
+        if (template == null) {
+            collectUntemplatedProteinEntries(command)
+        } else {
+            collectTemplatedProteinEntries(command, template)
+        }
+    } catch (_: SecureInputUnavailableException) {
+        abort(command, "Operation aborted.")
+        null
     }
 
     private fun receiveTemplateSelection(): Int? {
@@ -85,7 +104,7 @@ class GuidedSetProteinCommandHandler constructor(
         }
         val selectionInput = userInterfaceAdapterPort.receive(outputOf(shellOf("Enter template index or just press enter to abort: ")))
         return try {
-            selectionInput.takeUnless { it.isEmpty }?.shell?.asString()?.takeIf(::isExactIndex)?.toIntOrNull()
+            if (selectionInput.isEmpty) null else selectionInput.shell.asString().takeIf(::isExactIndex)?.toIntOrNull()
         } finally {
             selectionInput.invalidate()
         }
@@ -102,12 +121,12 @@ class GuidedSetProteinCommandHandler constructor(
         proteinEventOutputControl.suppress {
             if (passwordService.putProteins(eggIdShell, proteinEntries).failure) {
                 commandExecutionTracker.markFailure()
-                return@suppress
+            } else {
+                userInterfaceAdapterPort.sendLineBreak()
+                userInterfaceAdapterPort.send(
+                    outputOf(shellOf("Proteins for egg '${eggIdShell.asString()}' successfully updated."), EVENT_HANDLED),
+                )
             }
-            userInterfaceAdapterPort.sendLineBreak()
-            userInterfaceAdapterPort.send(
-                outputOf(shellOf("Proteins for egg '${eggIdShell.asString()}' successfully updated."), EVENT_HANDLED),
-            )
         }
     }
 
@@ -122,25 +141,34 @@ class GuidedSetProteinCommandHandler constructor(
         val currentStructure = currentStructure(command, slot)
         return try {
             val typeInput = receiveUntemplatedTypeInput(currentType)
-            val nextType = when {
-                currentType.isEmpty && typeInput.isEmpty -> return null
-                typeInput.isEmpty -> currentType.copy()
-                else -> typeInput.shell.copy()
-            }
-            try {
-                val structureInput = receiveUntemplatedStructureInput(currentType, currentStructure, typeInput)
-                val nextStructure = when {
-                    currentType.isEmpty && structureInput.isEmpty -> return null
-                    structureInput.isEmpty -> currentStructure.copy()
-                    else -> structureInput.shell.copy()
-                }
-                ProteinEntry(slot, nextType, nextStructure)
-            } finally {
-                typeInput.invalidate()
+            if (currentType.isEmpty && typeInput.isEmpty) {
+                null
+            } else {
+                completeUntemplatedProteinEntry(
+                    slot = slot,
+                    currentType = currentType,
+                    currentStructure = currentStructure,
+                    typeInput = typeInput,
+                )
             }
         } finally {
             currentType.scramble()
             currentStructure.scramble()
+        }
+    }
+
+    private fun completeUntemplatedProteinEntry(slot: Slot, currentType: Shell, currentStructure: Shell, typeInput: Input): ProteinEntry? {
+        val nextType = if (typeInput.isEmpty) currentType.copy() else typeInput.shell.copy()
+        return try {
+            val structureInput = receiveUntemplatedStructureInput(currentType, typeInput)
+            if (currentType.isEmpty && structureInput.isEmpty) {
+                null
+            } else {
+                val nextStructure = if (structureInput.isEmpty) currentStructure.copy() else structureInput.shell.copy()
+                ProteinEntry(slot, nextType, nextStructure)
+            }
+        } finally {
+            typeInput.invalidate()
         }
     }
 
@@ -153,7 +181,7 @@ class GuidedSetProteinCommandHandler constructor(
         return userInterfaceAdapterPort.receive(outputOf(shellOf(prompt)))
     }
 
-    private fun receiveUntemplatedStructureInput(currentType: Shell, currentStructure: Shell, typeInput: Input): Input {
+    private fun receiveUntemplatedStructureInput(currentType: Shell, typeInput: Input): Input {
         val prompt = when {
             currentType.isEmpty -> "Enter Protein Structure or just press enter to continue: "
             typeInput.isEmpty -> "Enter new Protein Structure to replace existing value or just press enter to keep it: "

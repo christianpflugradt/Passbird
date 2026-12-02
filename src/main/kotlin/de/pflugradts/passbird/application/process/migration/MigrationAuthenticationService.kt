@@ -29,7 +29,7 @@ class MigrationCredentials private constructor(
         fun migrationCredentialsOf(key: Shell, password: PlainShell) = MigrationCredentials(key, password)
     }
 }
-class MigrationAuthenticationService constructor(
+class MigrationAuthenticationService(
     private val configuration: ReadableConfiguration,
     private val keyStoreAdapterPort: KeyStoreAdapterPort,
     private val userInterfaceAdapterPort: UserInterfaceAdapterPort,

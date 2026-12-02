@@ -16,7 +16,7 @@ import de.pflugradts.passbird.domain.service.password.encryption.CryptoProvider
 import de.pflugradts.passbird.domain.service.password.tree.EggRepository
 import java.util.stream.Stream
 
-abstract class CommonPasswordServiceCapabilities(
+open class CommonPasswordServiceCapabilities(
     private val cryptoProvider: CryptoProvider,
     protected val eggRepository: EggRepository,
     protected val eventRegistry: EventRegistry,
@@ -24,9 +24,9 @@ abstract class CommonPasswordServiceCapabilities(
 ) {
     fun find(eggIdShell: Shell, slot: Slot): Option<Egg> = eggRepository.findAll(slot).findDecrypted(eggIdShell)
     fun find(eggIdShell: Shell): Option<Egg> = eggRepository.findAll().findDecrypted(eggIdShell).apply {
-        ifPresent {
+        ifPresent { egg ->
             if (memoryUpdateControl.updatesEnabled()) {
-                updateMemory(it)
+                updateMemory(egg)
             }
         }
     }
@@ -65,7 +65,9 @@ abstract class CommonPasswordServiceCapabilities(
         }
     }
 
-    fun updateMemory(egg: Egg, sync: Boolean = true) = eggRepository.updateMemory(egg, eggRepository.memory().findDuplicate(egg), sync)
+    fun updateMemory(egg: Egg, sync: Boolean = true) {
+        eggRepository.updateMemory(egg, eggRepository.memory().findDuplicate(egg), sync)
+    }
 
     fun encrypted(shell: Shell) = cryptoProvider.encrypt(shell)
     fun decrypted(encryptedShell: EncryptedShell) = cryptoProvider.decrypt(encryptedShell)
@@ -78,14 +80,16 @@ abstract class CommonPasswordServiceCapabilities(
         eventRegistry.processEvents()
     }
 
-    fun challengeEggId(shell: Shell) = requireValidEggId(shell)
+    fun challengeEggId(shell: Shell) {
+        requireValidEggId(shell)
+    }
 
     fun eggExists(eggIdShell: Shell, slot: Slot) = find(eggIdShell, slot).isPresent
-    fun eggExists(eggIdShell: Shell, eggNotExistsAction: EggNotExistsAction) = find(eggIdShell).let {
-        if (it.isEmpty && eggNotExistsAction == EggNotExistsAction.CREATE_ENTRY_NOT_EXISTS_EVENT) {
+    fun eggExists(eggIdShell: Shell, eggNotExistsAction: EggNotExistsAction) = find(eggIdShell).let { eggOption ->
+        if (eggOption.isEmpty && eggNotExistsAction == EggNotExistsAction.CREATE_ENTRY_NOT_EXISTS_EVENT) {
             eventRegistry.register(EggNotFound(eggIdShell))
             eventRegistry.processEvents()
         }
-        it.isPresent
+        eggOption.isPresent
     }
 }

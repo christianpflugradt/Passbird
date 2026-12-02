@@ -15,7 +15,6 @@ import de.pflugradts.passbird.application.util.SystemOperation
 import de.pflugradts.passbird.application.util.withScrambledBytes
 import de.pflugradts.passbird.application.yolk.normalizeTotpAlgorithm
 import de.pflugradts.passbird.domain.model.egg.requireValidEggId
-import de.pflugradts.passbird.domain.model.nest.Nest
 import de.pflugradts.passbird.domain.model.nest.Nest.Companion.createNest
 import de.pflugradts.passbird.domain.model.shell.Shell
 import de.pflugradts.passbird.domain.model.shell.Shell.Companion.emptyShell
@@ -41,8 +40,7 @@ class FilePasswordExchange(
         systemOperation.writeToSensitiveFile(path()) { output ->
             ZipOutputStream(output, password).use { it.writeEntries(data) }
         }
-        Unit
-    }.onFailure { reportFailure(ExportFailure(it)) }
+    }.map {}.onFailure { reportFailure(ExportFailure(it)) }
 
     override fun receive(password: CharArray) = tryCatching {
         require(password.isNotEmpty()) { "Import password must not be empty" }
@@ -202,7 +200,7 @@ private fun Map<String, CsvDocument>.records(name: String, header: List<String>)
 }
 
 private fun List<List<Shell>>?.toProteins(): List<ShellPair> {
-    val records = this ?: emptyList()
+    val records = this.orEmpty()
     val presentRecords = records.map { row ->
         val slot = row[2].metadataInt().also { require(it in Slot.entries.indices) { "Invalid protein slot" } }
         require(row[3].isEmpty == row[4].isEmpty) { "Partial protein record" }
@@ -214,10 +212,10 @@ private fun List<List<Shell>>?.toProteins(): List<ShellPair> {
 }
 
 private fun List<Shell>.toYolk() = PasswordYolkInfo(
-    decodeCanonicalBase32(this[2]),
-    normalizeTotpAlgorithm(this[3].metadataString()),
-    this[4].metadataInt(),
-    this[5].metadataInt(),
+    secret = decodeCanonicalBase32(this[2]),
+    algorithm = normalizeTotpAlgorithm(this[YOLK_ALGORITHM_COLUMN].metadataString()),
+    digits = this[4].metadataInt(),
+    periodSeconds = this[5].metadataInt(),
 )
 
 private fun Int.toSlot(): Slot = Slot.entries.getOrNull(this) ?: error("Invalid nest slot")
@@ -303,7 +301,7 @@ private object Csv {
     }
 
     private class Parser {
-        private var rows = mutableListOf<List<Shell>>()
+        private val rows = mutableListOf<List<Shell>>()
         private val fields = mutableListOf<Shell>()
         private var field = ByteBuffer()
         private var quoted = false
@@ -311,16 +309,24 @@ private object Csv {
 
         fun consume(char: Char) {
             if (quotePending) {
-                if (char == '\"') {
-                    field.append(char)
-                    quotePending = false
-                    return
-                }
+                resolvePendingQuote(char)
+            } else {
+                consumeCharacter(char)
+            }
+        }
+
+        private fun resolvePendingQuote(char: Char) {
+            if (char == '\"') {
+                field.append(char)
+                quotePending = false
+            } else {
                 quoted = false
                 quotePending = false
                 consume(char)
-                return
             }
+        }
+
+        private fun consumeCharacter(char: Char) {
             when (char) {
                 '\"' -> if (quoted) quotePending = true else quoted = true
                 ',' -> if (quoted) field.append(char) else addField()
@@ -334,7 +340,7 @@ private object Csv {
             if (quotePending) quoted = false
             require(!quoted) { "Unterminated CSV field" }
             if (fields.isNotEmpty() || field.isNotEmpty) addRow()
-            return CsvDocument(rows).also { rows = mutableListOf() }
+            return CsvDocument(rows.toList()).also { rows.clear() }
         }
 
         fun scramble() {
@@ -360,7 +366,7 @@ private class ByteBuffer(initialCapacity: Int = 32) {
     private var size = 0
     val isNotEmpty get() = size > 0
     fun append(char: Char) {
-        require(char.code <= 0xff) { "Unsupported CSV character" }
+        require(char.code <= MAX_CSV_CHAR_CODE) { "Unsupported CSV character" }
         if (size == bytes.size) grow()
         bytes[size++] = char.code.toByte()
     }
@@ -386,60 +392,23 @@ private fun Shell.matchesAscii(text: String) = size == text.length && text.indic
 private fun Shell.metadataString() = CharArray(size) { getChar(it) }.concatToString()
 private fun Shell.metadataInt() = metadataString().toInt()
 
-private fun canonicalBase32(secret: Shell): Shell = withScrambledBytes(ByteArray((secret.size * 8 + 4) / 5)) { encoded ->
-    var buffer = 0
-    var bits = 0
-    var size = 0
-    for (byte in secret) {
-        buffer = (buffer shl 8) or (byte.toInt() and 0xff)
-        bits += 8
-        while (bits >= 5) {
-            bits -= 5
-            encoded[size++] = BASE32[(buffer shr bits) and 31]
-        }
-    }
-    if (bits > 0) encoded[size++] = BASE32[(buffer shl (5 - bits)) and 31]
-    withScrambledBytes(encoded.copyOf(size)) { shellOf(it) }
-}
-
-private fun decodeCanonicalBase32(encoded: Shell): Shell {
-    require(encoded.isNotEmpty) { "Empty Base32 secret" }
-    require(encoded.size % 8 !in setOf(1, 3, 6)) { "Invalid Base32 secret" }
-    return withScrambledBytes(ByteArray(encoded.size * 5 / 8)) { decoded ->
-        var buffer = 0
-        var bits = 0
-        var size = 0
-        for (byte in encoded) {
-            val value = byte.base32Value()
-            require(value >= 0) { "Invalid Base32 secret" }
-            buffer = (buffer shl 5) or value
-            bits += 5
-            while (bits >= 8) {
-                bits -= 8
-                decoded[size++] = (buffer shr bits).toByte()
-            }
-        }
-        require(bits == 0 || (buffer and ((1 shl bits) - 1)) == 0) { "Invalid Base32 secret" }
-        withScrambledBytes(decoded.copyOf(size)) { shellOf(it) }
-    }
-}
-
-private fun Byte.base32Value(): Int = when (val code = toInt() and 0xff) {
-    in 'A'.code..'Z'.code -> code - 'A'.code
-    in '2'.code..'7'.code -> code - '2'.code + 26
-    else -> -1
-}
-
-private val BASE32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567".encodeToByteArray()
 private const val MANIFEST = "manifest.txt"
 private const val NESTS = "nests.csv"
 private const val EGGS = "eggs.csv"
 private const val PROTEINS = "proteins.csv"
 private const val YOLKS = "yolks.csv"
-private const val MANIFEST_CONTENT =
-    "format=passbird-export\nversion=1\nencryption=zip-aes-256\n" +
-        "files=nests.csv,eggs.csv,proteins.csv,yolks.csv\n"
-private val NEST_HEADER = listOf("nest_slot", "nest_name")
-private val EGG_HEADER = listOf("egg_id", "nest_slot", "password")
-private val PROTEIN_HEADER = listOf("egg_id", "nest_slot", "slot", "type", "structure")
-private val YOLK_HEADER = listOf("egg_id", "nest_slot", "secret", "algorithm", "digits", "period")
+private val NEW_LINE = '\n'.toString()
+private val MANIFEST_CONTENT = listOf(
+    "format=passbird-export",
+    "version=1",
+    "encryption=zip-aes-256",
+    "files=nests.csv,eggs.csv,proteins.csv,yolks.csv",
+).joinToString(separator = NEW_LINE, postfix = NEW_LINE)
+private const val EGG_ID_COLUMN = "egg_id"
+private const val NEST_SLOT_COLUMN = "nest_slot"
+private val NEST_HEADER = listOf(NEST_SLOT_COLUMN, "nest_name")
+private val EGG_HEADER = listOf(EGG_ID_COLUMN, NEST_SLOT_COLUMN, "password")
+private val PROTEIN_HEADER = listOf(EGG_ID_COLUMN, NEST_SLOT_COLUMN, "slot", "type", "structure")
+private val YOLK_HEADER = listOf(EGG_ID_COLUMN, NEST_SLOT_COLUMN, "secret", "algorithm", "digits", "period")
+private const val YOLK_ALGORITHM_COLUMN = 3
+private const val MAX_CSV_CHAR_CODE = 0xff

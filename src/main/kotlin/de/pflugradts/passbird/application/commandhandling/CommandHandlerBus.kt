@@ -7,7 +7,7 @@ import de.pflugradts.passbird.application.commandhandling.handler.CommandHandler
 import java.util.logging.Level
 import java.util.logging.Logger
 
-class CommandHandlerBus constructor(commandHandlers: Set<CommandHandler>) : CommandBus {
+class CommandHandlerBus(commandHandlers: Set<CommandHandler>) : CommandBus {
     private val commandHandlersByType = commandHandlers.groupBy { it.commandType }
 
     override fun post(command: Command) {
@@ -26,7 +26,9 @@ class CommandHandlerBus constructor(commandHandlers: Set<CommandHandler>) : Comm
                 when (exception) {
                     is InactivityTerminationRequestedException,
                     is StdinTerminationRequestedException,
-                    -> previousException ?: exception
+                    -> {
+                        previousException ?: exception
+                    }
 
                     else -> {
                         LOGGER.log(Level.SEVERE, "Exception thrown by command handler", exception)
@@ -44,5 +46,5 @@ class CommandHandlerBus constructor(commandHandlers: Set<CommandHandler>) : Comm
 private fun Throwable.asRuntimeException() = this as? RuntimeException ?: RuntimeException(this)
 
 private fun Throwable.throwIfFatal() {
-    if (this is VirtualMachineError || this is ThreadDeath || this is LinkageError) throw this
+    if (this is VirtualMachineError || this is LinkageError) throw this
 }

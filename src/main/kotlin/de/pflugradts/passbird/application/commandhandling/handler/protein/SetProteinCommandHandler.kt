@@ -15,49 +15,61 @@ import de.pflugradts.passbird.domain.model.transfer.Output.Companion.outputOf
 import de.pflugradts.passbird.domain.model.transfer.OutputFormatting.OPERATION_ABORTED
 import de.pflugradts.passbird.domain.service.password.PasswordService
 import de.pflugradts.passbird.domain.service.password.PasswordService.EggNotExistsAction.CREATE_ENTRY_NOT_EXISTS_EVENT
-class SetProteinCommandHandler constructor(
+class SetProteinCommandHandler(
     private val configuration: ReadableConfiguration,
     private val passwordService: PasswordService,
     private val userInterfaceAdapterPort: UserInterfaceAdapterPort,
     private val commandExecutionTracker: CommandExecutionTracker,
 ) : TypedCommandHandler<SetProteinCommand>(SetProteinCommand::class.java) {
     override fun handleCommand(command: SetProteinCommand) {
-        val eggIdShell = command.argument
-        val slot = command.slot
-        if (!passwordService.eggExists(eggIdShell, CREATE_ENTRY_NOT_EXISTS_EVENT)) {
+        if (passwordService.eggExists(command.argument, CREATE_ENTRY_NOT_EXISTS_EVENT)) {
+            setProtein(command)
+        } else {
             commandExecutionTracker.markFailure()
             finish(command)
-            return
         }
-        if (passwordService.proteinExists(eggIdShell, slot) && !commandConfirmed(command)) {
+    }
+
+    private fun setProtein(command: SetProteinCommand) {
+        val confirmed = !passwordService.proteinExists(command.argument, command.slot) || commandConfirmed(command)
+        val typeInput = if (confirmed) receiveTypeInput(command) else null
+        if (typeInput == null) {
             abort(command)
-            return
+        } else {
+            storeProtein(command, typeInput)
         }
-        val typeInput = receiveTypeInput(command) ?: run {
-            abort(command)
-            return
-        }
-        try {
-            val structureInput = try {
-                structureInputReceived(secureInputDetermined())
-            } catch (_: SecureInputUnavailableException) {
-                abort(command)
-                return
-            }
-            try {
-                if (structureInput.isEmpty) {
-                    abort(command)
-                    return
-                }
-                putProtein(eggIdShell, slot, typeInput, structureInput)
-            } finally {
-                structureInput.invalidate()
-            }
+    }
+
+    private fun storeProtein(command: SetProteinCommand, typeInput: Input) {
+        val stored = try {
+            putStructure(command, typeInput).also { if (!it) abort(command) }
         } finally {
             typeInput.invalidate()
         }
-        finish(command)
+        if (stored) {
+            finish(command)
+        }
     }
+
+    private fun putStructure(command: SetProteinCommand, typeInput: Input): Boolean {
+        val structureInput = receiveStructureInput() ?: return false
+        return try {
+            val present = !structureInput.isEmpty
+            if (present) {
+                putProtein(eggIdShell = command.argument, slot = command.slot, typeInput = typeInput, structureInput = structureInput)
+            }
+            present
+        } finally {
+            structureInput.invalidate()
+        }
+    }
+
+    private fun receiveStructureInput(): Input? = try {
+        structureInputReceived(secureInputDetermined())
+    } catch (_: SecureInputUnavailableException) {
+        null
+    }
+
     private fun commandConfirmed(command: SetProteinCommand) = if (configuration.application.password.promptOnRemoval &&
         passwordService.eggExists(command.argument, PasswordService.EggNotExistsAction.DO_NOTHING)
     ) {

@@ -52,10 +52,11 @@ private fun randomByte(passwordRequirements: PasswordRequirements): Byte {
 private fun Byte.matches(property: KProperty1<PlainValue, Boolean>) = property.get(plainValueOf(this))
 
 private fun Byte.satisfies(passwordRequirements: PasswordRequirements): Boolean {
-    if (passwordRequirements.hasSpecialCharacters && this.toInt().toChar() in passwordRequirements.unusedSpecialCharacters) return false
-    if (!passwordRequirements.hasSpecialCharacters && matches(PlainValue::isSymbol)) return false
-    if (!passwordRequirements.hasNumbers && passwordRequirements.isValid() && matches(PlainValue::isDigit)) return false
-    if (!passwordRequirements.hasLowercaseLetters && matches(PlainValue::isLowercaseCharacter)) return false
-    if (!passwordRequirements.hasUppercaseLetters && matches(PlainValue::isUppercaseCharacter)) return false
-    return true
+    val usesUnusedSpecialCharacter = passwordRequirements.hasSpecialCharacters &&
+        this.toInt().toChar() in passwordRequirements.unusedSpecialCharacters
+    val usesForbiddenSymbol = !passwordRequirements.hasSpecialCharacters && matches(PlainValue::isSymbol)
+    val usesForbiddenDigit = !passwordRequirements.hasNumbers && passwordRequirements.isValid() && matches(PlainValue::isDigit)
+    val usesForbiddenLowercase = !passwordRequirements.hasLowercaseLetters && matches(PlainValue::isLowercaseCharacter)
+    val usesForbiddenUppercase = !passwordRequirements.hasUppercaseLetters && matches(PlainValue::isUppercaseCharacter)
+    return !(usesUnusedSpecialCharacter || usesForbiddenSymbol || usesForbiddenDigit || usesForbiddenLowercase || usesForbiddenUppercase)
 }

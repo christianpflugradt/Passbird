@@ -36,9 +36,9 @@ class GlobalHotkeyBackendPolicy(
     val registrarBackend: GlobalHotkeyRegistrarBackend?,
     val preparesOnStartup: Boolean = false,
 ) {
-    fun requiresMacOsApplicationLoop() = registrarBackend == GlobalHotkeyRegistrarBackend.CARBON
-
     val isSupported get() = registrarBackend != null
+
+    fun requiresMacOsApplicationLoop() = registrarBackend == GlobalHotkeyRegistrarBackend.CARBON
 
     companion object {
         val Unsupported = GlobalHotkeyBackendPolicy(registrarBackend = null)

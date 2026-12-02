@@ -4,6 +4,9 @@ import de.pflugradts.passbird.application.Directory
 import de.pflugradts.passbird.application.GlobalHotkeyBackend
 import de.pflugradts.passbird.application.yolk.normalizeTotpAlgorithm
 import de.pflugradts.passbird.domain.model.egg.PasswordRequirements
+import de.pflugradts.passbird.domain.model.egg.YOLK_LONG_DIGITS
+import de.pflugradts.passbird.domain.model.egg.YOLK_SHORT_DIGITS
+import de.pflugradts.passbird.domain.model.slot.Slot
 
 private const val DEFAULT_BACKUP_DIRECTORY = "backups"
 private const val DEFAULT_CLIPBOARD_RESET_DELAY_SECONDS = 10
@@ -150,21 +153,21 @@ data class Configuration(
         override val name: String = "",
         private val definedSlots: MutableMap<Int, String> = linkedMapOf(),
     ) : ReadableConfiguration.ProteinTemplate {
+        override val slots: Map<Int, String> get() = definedSlots.toMap()
+
         fun putSlot(key: String, value: String) {
             definedSlots[key.toIntOrNull() ?: Int.MIN_VALUE] = value
         }
-
-        override val slots: Map<Int, String> get() = definedSlots.toMap()
     }
 }
 
 internal fun Configuration.validate(): Configuration {
-    require(application.flow.loginProteinSlot in 0..9) { "Login Protein Slot is invalid" }
+    require(application.flow.loginProteinSlot in Slot.entries.indices) { "Login Protein Slot is invalid" }
     require(application.flow.globalHotkey.key.length == 1 && application.flow.globalHotkey.key[0].uppercaseChar() in 'A'..'Z') {
         "Global hotkey key is invalid"
     }
     normalizeTotpAlgorithm(application.yolk.algorithm)
-    require(application.yolk.digits == 6 || application.yolk.digits == 8) { "Yolk digits are invalid" }
+    require(application.yolk.digits == YOLK_SHORT_DIGITS || application.yolk.digits == YOLK_LONG_DIGITS) { "Yolk digits are invalid" }
     require(application.yolk.periodSeconds > 0) { "Yolk period is invalid" }
     require(application.trash.retentionDays >= 0) { "Trash retention is invalid" }
     require(adapter.clipboard.reset.delaySeconds >= 0) { "adapter.clipboard.reset.delaySeconds must be zero or positive" }
@@ -172,7 +175,7 @@ internal fun Configuration.validate(): Configuration {
     require(names.none { it.isBlank() }) { "Protein template name is invalid" }
     require(names.distinct().size == names.size) { "Protein template names must be unique" }
     domain.protein.templates.forEach { template ->
-        require(template.slots.keys.all { it in 0..9 }) { "Protein template '${template.name}' contains invalid slot" }
+        require(template.slots.keys.all { it in Slot.entries.indices }) { "Protein template '${template.name}' contains invalid slot" }
     }
     return this
 }

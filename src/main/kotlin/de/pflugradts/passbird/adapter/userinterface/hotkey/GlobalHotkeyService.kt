@@ -1,5 +1,3 @@
-@file:Suppress("ktlint:standard:function-naming")
-
 package de.pflugradts.passbird.adapter.userinterface.hotkey
 
 import com.sun.jna.Callback
@@ -14,6 +12,7 @@ import de.pflugradts.passbird.application.GlobalHotkeyBackendPolicy
 import de.pflugradts.passbird.application.GlobalHotkeyRegistrarBackend
 import de.pflugradts.passbird.application.RegisteredGlobalHotkey
 import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Semaphore
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -57,11 +56,7 @@ internal class GlobalHotkeyService(
 data class RuntimeEnvironment(
     val osName: String = System.getProperty("os.name").orEmpty(),
     val display: String? = System.getenv("DISPLAY"),
-) {
-    fun isWindows() = osName.lowercase().contains("win")
-    fun isMacOs() = osName.lowercase().contains("mac")
-    fun hasX11Display() = !display.isNullOrBlank()
-}
+)
 
 internal interface PlatformHotkeyRegistrar {
     fun prepareOnStartup(): Boolean = true
@@ -72,12 +67,12 @@ internal class UnsupportedGlobalHotkeyRegistrar : PlatformHotkeyRegistrar {
     override fun register(key: Char) = null
 }
 
-internal abstract class BackgroundHotkeyRegistration : RegisteredGlobalHotkey {
-    private val nextActions = java.util.concurrent.Semaphore(0)
+internal open class BackgroundHotkeyRegistration : RegisteredGlobalHotkey {
+    private val nextActions = Semaphore(0)
     private val started = CountDownLatch(1)
     protected val running = AtomicBoolean(true)
     private val registered = AtomicBoolean(false)
-    private lateinit var worker: Thread
+    private var worker: Thread? = null
 
     protected fun start(name: String, run: () -> Unit) {
         worker = Thread({
@@ -104,13 +99,11 @@ internal abstract class BackgroundHotkeyRegistration : RegisteredGlobalHotkey {
     override fun release() {
         if (running.getAndSet(false)) {
             onRelease()
-            if (::worker.isInitialized) {
-                worker.join(JOIN_TIMEOUT_MILLISECONDS)
-            }
+            worker?.join(JOIN_TIMEOUT_MILLISECONDS)
         }
     }
 
-    protected open fun onRelease() = Unit
+    protected open fun onRelease() {}
 
     companion object {
         private const val JOIN_TIMEOUT_MILLISECONDS = 500L
@@ -126,31 +119,48 @@ internal class WindowsGlobalHotkeyRegistrar(
         WindowsRegistration(key, user32Factory(), sleeper).takeIf(WindowsRegistration::awaitRegistration)
 
     internal class WindowsRegistration(
-        key: Char,
+        private val key: Char,
         private val user32: Win32User32,
         private val sleeper: (Long) -> Unit,
     ) : BackgroundHotkeyRegistration() {
         init {
-            start("passbird-hotkey-windows") {
-                val msg = Win32Message()
-                user32.PeekMessage(msg, Pointer.NULL, 0, 0, WIN32_PM_NOREMOVE)
-                if (!user32.RegisterHotKey(Pointer.NULL, HOTKEY_ID, WIN32_MOD_CONTROL or WIN32_MOD_SHIFT, key.code)) {
-                    markRegistered(false)
-                    return@start
-                }
-                markRegistered(true)
+            start("passbird-hotkey-windows", ::runMessageLoop)
+        }
+
+        private fun runMessageLoop() {
+            val msg = Win32Message()
+            user32.peekMessage(message = msg, window = Pointer.NULL, minFilter = 0, maxFilter = 0, removeMessage = WIN32_PM_NOREMOVE)
+            val hotkeyRegistered = user32.registerHotKey(
+                window = Pointer.NULL,
+                id = HOTKEY_ID,
+                fsModifiers = WIN32_MOD_CONTROL or WIN32_MOD_SHIFT,
+                virtualKey = key.code,
+            )
+            markRegistered(hotkeyRegistered)
+            if (hotkeyRegistered) {
                 try {
-                    while (running.get()) {
-                        while (user32.PeekMessage(msg, Pointer.NULL, 0, 0, WIN32_PM_REMOVE)) {
-                            if (msg.message == WIN32_WM_HOTKEY) {
-                                signalNextAction()
-                            }
-                        }
-                        sleeper(POLL_INTERVAL_MILLISECONDS)
-                    }
+                    pollMessages(msg)
                 } finally {
-                    user32.UnregisterHotKey(Pointer.NULL, HOTKEY_ID)
+                    user32.unregisterHotKey(Pointer.NULL, HOTKEY_ID)
                 }
+            }
+        }
+
+        private fun pollMessages(msg: Win32Message) {
+            while (running.get()) {
+                while (user32.peekMessage(
+                        message = msg,
+                        window = Pointer.NULL,
+                        minFilter = 0,
+                        maxFilter = 0,
+                        removeMessage = WIN32_PM_REMOVE,
+                    )
+                ) {
+                    if (msg.message == WIN32_WM_HOTKEY) {
+                        signalNextAction()
+                    }
+                }
+                sleeper(POLL_INTERVAL_MILLISECONDS)
             }
         }
     }
@@ -160,18 +170,17 @@ internal class QuartzMacOsGlobalHotkeyRegistrar(
     private val keyCodeResolver: (Char) -> Int? = ::macOsKeyCode,
     private val runtimeFactory: () -> MacOsHotkeyRuntime = ::QuartzMacOsHotkeyRuntime,
 ) : PlatformHotkeyRegistrar {
-    override fun prepareOnStartup() = runtimeFactory().let { runtime ->
-        runtime.canListenGlobally().also { canListenGlobally ->
-            if (!canListenGlobally) {
-                runtime.openPermissionSettings()
-            }
+    override fun prepareOnStartup(): Boolean {
+        val runtime = runtimeFactory()
+        val canListenGlobally = runtime.canListenGlobally()
+        if (!canListenGlobally) {
+            runtime.openPermissionSettings()
         }
+        return canListenGlobally
     }
 
     override fun register(key: Char): RegisteredGlobalHotkey? = runCatching {
-        keyCodeResolver(key)
-            ?.let { QuartzMacOsRegistration(it, runtimeFactory()) }
-            ?.takeIf(QuartzMacOsRegistration::awaitRegistration)
+        keyCodeResolver(key)?.let { QuartzMacOsRegistration(it, runtimeFactory()).takeIf(QuartzMacOsRegistration::awaitRegistration) }
     }.getOrNull()
 
     internal class QuartzMacOsRegistration(
@@ -179,13 +188,13 @@ internal class QuartzMacOsGlobalHotkeyRegistrar(
         private val runtime: MacOsHotkeyRuntime,
     ) : BackgroundHotkeyRegistration() {
         init {
-            start("passbird-hotkey-macos-quartz") {
-                val hotkeyLoop = runtime.open(keyCode, ::signalNextAction)
-                if (hotkeyLoop == null) {
-                    markRegistered(false)
-                    return@start
-                }
-                markRegistered(true)
+            start("passbird-hotkey-macos-quartz", ::runHotkeyLoop)
+        }
+
+        private fun runHotkeyLoop() {
+            val hotkeyLoop = runtime.open(keyCode, ::signalNextAction)
+            markRegistered(hotkeyLoop != null)
+            if (hotkeyLoop != null) {
                 try {
                     while (running.get()) {
                         hotkeyLoop.poll(POLL_INTERVAL_MILLISECONDS)
@@ -213,50 +222,64 @@ internal class X11GlobalHotkeyRegistrar(
         private val keyName = key.uppercaseChar().toString()
 
         init {
-            start("passbird-hotkey-x11") {
-                val display = x11.XOpenDisplay(null)
-                if (display == null) {
-                    markRegistered(false)
-                    return@start
-                }
-                val keySym = x11.XStringToKeysym(keyName)
-                val keyCode = x11.XKeysymToKeycode(display, keySym)
-                if (keySym == 0L || keyCode == 0) {
-                    x11.XCloseDisplay(display)
-                    markRegistered(false)
-                    return@start
-                }
-                val rootWindow = x11.XDefaultRootWindow(display)
-                val modifierMasks = modifierMasks(display)
-                if (!grabHotkey(display, keyCode, rootWindow, modifierMasks)) {
-                    modifierMasks.forEach { modifierMask ->
-                        x11.XUngrabKey(display, keyCode, modifierMask, rootWindow)
-                    }
-                    x11.XSync(display, false)
-                    x11.XCloseDisplay(display)
-                    markRegistered(false)
-                    return@start
-                }
+            start("passbird-hotkey-x11", ::runEventLoop)
+        }
+
+        private fun runEventLoop() {
+            val display = x11.xOpenDisplay(null)
+            if (display == null) {
+                markRegistered(false)
+            } else {
+                runEventLoop(display)
+            }
+        }
+
+        private fun runEventLoop(display: Pointer) {
+            val keySym = x11.xStringToKeysym(keyName)
+            val keyCode = x11.xKeysymToKeycode(display, keySym)
+            if (keySym == 0L || keyCode == 0) {
+                x11.xCloseDisplay(display)
+                markRegistered(false)
+            } else {
+                grabAndPoll(display, keyCode)
+            }
+        }
+
+        private fun grabAndPoll(display: Pointer, keyCode: Int) {
+            val rootWindow = x11.xDefaultRootWindow(display)
+            val modifierMasks = modifierMasks(display)
+            if (grabHotkey(display = display, keyCode = keyCode, rootWindow = rootWindow, modifierMasks = modifierMasks)) {
                 markRegistered(true)
                 try {
-                    val event = XEvent()
-                    while (running.get()) {
-                        while (x11.XPending(display) > 0) {
-                            x11.XNextEvent(display, event)
-                            if (event.type == X11_KEY_PRESS) {
-                                signalNextAction()
-                            }
-                        }
-                        sleeper(POLL_INTERVAL_MILLISECONDS)
-                    }
+                    pollEvents(display)
                 } finally {
-                    modifierMasks.forEach { modifierMask ->
-                        x11.XUngrabKey(display, keyCode, modifierMask, rootWindow)
-                    }
-                    x11.XSync(display, false)
-                    x11.XCloseDisplay(display)
+                    releaseGrab(display = display, keyCode = keyCode, rootWindow = rootWindow, modifierMasks = modifierMasks)
                 }
+            } else {
+                releaseGrab(display = display, keyCode = keyCode, rootWindow = rootWindow, modifierMasks = modifierMasks)
+                markRegistered(false)
             }
+        }
+
+        private fun pollEvents(display: Pointer) {
+            val event = XEvent()
+            while (running.get()) {
+                while (x11.xPending(display) > 0) {
+                    x11.xNextEvent(display, event)
+                    if (event.type == X11_KEY_PRESS) {
+                        signalNextAction()
+                    }
+                }
+                sleeper(POLL_INTERVAL_MILLISECONDS)
+            }
+        }
+
+        private fun releaseGrab(display: Pointer, keyCode: Int, rootWindow: Long, modifierMasks: Set<Int>) {
+            modifierMasks.forEach { modifierMask ->
+                x11.xUngrabKey(display = display, keycode = keyCode, modifiers = modifierMask, grabWindow = rootWindow)
+            }
+            x11.xSync(display, false)
+            x11.xCloseDisplay(display)
         }
 
         private fun modifierMasks(display: Pointer): Set<Int> {
@@ -272,49 +295,54 @@ internal class X11GlobalHotkeyRegistrar(
         }
 
         private fun detectNumLockMask(display: Pointer): Int {
-            val numLockKeySym = x11.XStringToKeysym(X11_NUM_LOCK_KEY)
-            val numLockKeyCode = x11.XKeysymToKeycode(display, numLockKeySym)
-            if (numLockKeySym == 0L || numLockKeyCode == 0) {
-                return 0
+            val numLockKeySym = x11.xStringToKeysym(X11_NUM_LOCK_KEY)
+            val numLockKeyCode = x11.xKeysymToKeycode(display, numLockKeySym)
+            val modifierKeymap = if (numLockKeySym == 0L || numLockKeyCode == 0) null else x11.xGetModifierMapping(display)
+            return if (modifierKeymap == null) {
+                0
+            } else {
+                try {
+                    (0 until X11_MODIFIER_COUNT).firstOrNull { modifierIndex ->
+                        (0 until modifierKeymap.maxKeysPerModifier).any { keyIndex ->
+                            modifierKeymap.modifierMap?.let { map ->
+                                map.getByte((modifierIndex * modifierKeymap.maxKeysPerModifier + keyIndex).toLong()).toInt() and BYTE_MASK
+                            } == numLockKeyCode
+                        }
+                    }?.let { 1 shl it } ?: 0
+                } finally {
+                    freeModifierMapping(modifierKeymap)
+                }
             }
-            val modifierKeymap = x11.XGetModifierMapping(display) ?: return 0
-            return try {
-                (0 until X11_MODIFIER_COUNT).firstOrNull { modifierIndex ->
-                    (0 until modifierKeymap.maxKeysPerModifier).any { keyIndex ->
-                        modifierKeymap.modifierMap?.getByte((modifierIndex * modifierKeymap.maxKeysPerModifier + keyIndex).toLong())
-                            ?.toInt()
-                            ?.and(0xFF) == numLockKeyCode
-                    }
-                }?.let { 1 shl it } ?: 0
-            } finally {
-                x11.XFreeModifiermap(modifierKeymap)
-            }
+        }
+
+        private fun freeModifierMapping(modifierKeymap: XModifierKeymap) {
+            x11.xFreeModifiermap(modifierKeymap)
         }
 
         private fun grabHotkey(display: Pointer, keyCode: Int, rootWindow: Long, modifierMasks: Set<Int>): Boolean {
             var badAccessDetected = false
             val errorHandler = XLib.XErrorHandler { _, errorEvent ->
-                if (errorEvent?.errorCode?.toInt() == X11_BAD_ACCESS) {
+                if (errorEvent != null && errorEvent.errorCode.toInt() == X11_BAD_ACCESS) {
                     badAccessDetected = true
                 }
                 0
             }
-            val previousErrorHandler = x11.XSetErrorHandler(errorHandler)
+            val previousErrorHandler = x11.xSetErrorHandler(errorHandler)
             try {
                 modifierMasks.forEach { modifierMask ->
-                    x11.XGrabKey(
-                        display,
-                        keyCode,
-                        modifierMask,
-                        rootWindow,
-                        true,
-                        X11_GRAB_MODE_ASYNC,
-                        X11_GRAB_MODE_ASYNC,
+                    x11.xGrabKey(
+                        display = display,
+                        keycode = keyCode,
+                        modifiers = modifierMask,
+                        grabWindow = rootWindow,
+                        ownerEvents = true,
+                        pointerMode = X11_GRAB_MODE_ASYNC,
+                        keyboardMode = X11_GRAB_MODE_ASYNC,
                     )
                 }
-                x11.XSync(display, false)
+                x11.xSync(display, false)
             } finally {
-                x11.XSetErrorHandler(previousErrorHandler)
+                x11.xSetErrorHandler(previousErrorHandler)
             }
             return !badAccessDetected
         }
@@ -322,12 +350,16 @@ internal class X11GlobalHotkeyRegistrar(
 }
 
 internal interface Win32User32 : Library {
-    fun RegisterHotKey(window: Pointer?, id: Int, fsModifiers: Int, virtualKey: Int): Boolean
-    fun UnregisterHotKey(window: Pointer?, id: Int): Boolean
-    fun PeekMessage(message: Win32Message, window: Pointer?, minFilter: Int, maxFilter: Int, removeMessage: Int): Boolean
+    fun registerHotKey(window: Pointer?, id: Int, fsModifiers: Int, virtualKey: Int): Boolean
+    fun unregisterHotKey(window: Pointer?, id: Int): Boolean
+    fun peekMessage(message: Win32Message, window: Pointer?, minFilter: Int, maxFilter: Int, removeMessage: Int): Boolean
 
     companion object {
-        fun instance(): Win32User32 = Native.load("user32", Win32User32::class.java)
+        fun instance(): Win32User32 = Native.load(
+            "user32",
+            Win32User32::class.java,
+            nativeLibraryOptions(listOf("RegisterHotKey", "UnregisterHotKey", "PeekMessage")),
+        )
     }
 }
 
@@ -348,50 +380,75 @@ internal class QuartzMacOsHotkeyRuntime(
     private val processStarter: (Array<String>) -> Process = { Runtime.getRuntime().exec(it) },
 ) : MacOsHotkeyRuntime {
     override fun canListenGlobally(): Boolean {
-        val tap = quartz.CGEventTapCreate(
-            CG_SESSION_EVENT_TAP,
-            CG_HEAD_INSERT_EVENT_TAP,
-            CG_EVENT_TAP_LISTEN_ONLY,
-            1L shl CG_EVENT_KEY_DOWN,
-            Quartz.noopCallback,
-            Pointer.NULL,
+        val tap = quartz.cgEventTapCreate(
+            tap = CG_SESSION_EVENT_TAP,
+            place = CG_HEAD_INSERT_EVENT_TAP,
+            options = CG_EVENT_TAP_LISTEN_ONLY,
+            eventsOfInterest = 1L shl CG_EVENT_KEY_DOWN,
+            callback = Quartz.noopCallback,
+            userInfo = Pointer.NULL,
         ) ?: return false
-        coreFoundation.CFRelease(tap)
+        coreFoundation.cfRelease(tap)
         return true
     }
 
     override fun open(keyCode: Int, onNextAction: () -> Unit): MacOsHotkeyLoop? {
         val callback = Quartz.EventTapCallback { _, type, event, _ ->
             if (type == CG_EVENT_KEY_DOWN && event != null) {
-                val actualKeyCode = quartz.CGEventGetIntegerValueField(event, CG_KEYBOARD_EVENT_KEYCODE_FIELD).toInt()
-                val flags = quartz.CGEventGetFlags(event)
+                val actualKeyCode = quartz.cgEventGetIntegerValueField(event, CG_KEYBOARD_EVENT_KEYCODE_FIELD).toInt()
+                val flags = quartz.cgEventGetFlags(event)
                 if (actualKeyCode == keyCode && hasRequiredModifiers(flags)) {
                     onNextAction()
                 }
             }
             event
         }
-        val tap = quartz.CGEventTapCreate(
-            CG_SESSION_EVENT_TAP,
-            CG_HEAD_INSERT_EVENT_TAP,
-            CG_EVENT_TAP_LISTEN_ONLY,
-            1L shl CG_EVENT_KEY_DOWN,
-            callback,
-            Pointer.NULL,
-        ) ?: return null
-        val source = coreFoundation.CFMachPortCreateRunLoopSource(Pointer.NULL, tap, 0) ?: run {
-            coreFoundation.CFRelease(tap)
-            return null
+        val tap = quartz.cgEventTapCreate(
+            tap = CG_SESSION_EVENT_TAP,
+            place = CG_HEAD_INSERT_EVENT_TAP,
+            options = CG_EVENT_TAP_LISTEN_ONLY,
+            eventsOfInterest = 1L shl CG_EVENT_KEY_DOWN,
+            callback = callback,
+            userInfo = Pointer.NULL,
+        )
+        return tap?.let { openLoop(it, callback) }
+    }
+
+    private fun openLoop(tap: Pointer, callback: Quartz.EventTapCallback): MacOsHotkeyLoop? {
+        val source = coreFoundation.cfMachPortCreateRunLoopSource(Pointer.NULL, tap, 0)
+        val mode = source?.let {
+            coreFoundation.cfStringCreateWithCString(Pointer.NULL, CF_RUN_LOOP_DEFAULT_MODE, CF_STRING_ENCODING_UTF8)
         }
-        val mode = coreFoundation.CFStringCreateWithCString(Pointer.NULL, CF_RUN_LOOP_DEFAULT_MODE, CF_STRING_ENCODING_UTF8) ?: run {
-            coreFoundation.CFRelease(source)
-            coreFoundation.CFRelease(tap)
-            return null
+        return when {
+            source == null -> {
+                coreFoundation.cfRelease(tap)
+                null
+            }
+
+            mode == null -> {
+                coreFoundation.cfRelease(source)
+                coreFoundation.cfRelease(tap)
+                null
+            }
+
+            else -> {
+                activate(tap = tap, source = source, mode = mode, callback = callback)
+            }
         }
-        val runLoop = coreFoundation.CFRunLoopGetCurrent()
-        coreFoundation.CFRunLoopAddSource(runLoop, source, mode)
-        quartz.CGEventTapEnable(tap, true)
-        return QuartzMacOsHotkeyLoop(runLoop, mode, source, tap, callback, coreFoundation)
+    }
+
+    private fun activate(tap: Pointer, source: Pointer, mode: Pointer, callback: Quartz.EventTapCallback): MacOsHotkeyLoop {
+        val runLoop = coreFoundation.cfRunLoopGetCurrent()
+        coreFoundation.cfRunLoopAddSource(runLoop, source, mode)
+        quartz.cgEventTapEnable(tap, true)
+        return QuartzMacOsHotkeyLoop(
+            runLoop = runLoop,
+            mode = mode,
+            source = source,
+            tap = tap,
+            callback = callback,
+            coreFoundation = coreFoundation,
+        )
     }
 
     override fun openPermissionSettings() {
@@ -409,18 +466,18 @@ internal class QuartzMacOsHotkeyLoop(
     private val mode: Pointer,
     private val source: Pointer,
     private val tap: Pointer,
-    @Suppress("UNUSED_PARAMETER") private val callback: Quartz.EventTapCallback,
+    val callback: Quartz.EventTapCallback,
     private val coreFoundation: CoreFoundation,
 ) : MacOsHotkeyLoop {
     override fun poll(milliseconds: Long) {
-        coreFoundation.CFRunLoopRunInMode(mode, milliseconds.toDouble() / MILLISECONDS_PER_SECOND, true)
+        coreFoundation.cfRunLoopRunInMode(mode, milliseconds.toDouble() / MILLISECONDS_PER_SECOND, true)
     }
 
     override fun close() {
-        coreFoundation.CFRunLoopStop(runLoop)
-        coreFoundation.CFRelease(source)
-        coreFoundation.CFRelease(tap)
-        coreFoundation.CFRelease(mode)
+        coreFoundation.cfRunLoopStop(runLoop)
+        coreFoundation.cfRelease(source)
+        coreFoundation.cfRelease(tap)
+        coreFoundation.cfRelease(mode)
     }
 
     companion object {
@@ -429,7 +486,7 @@ internal class QuartzMacOsHotkeyLoop(
 }
 
 internal interface Quartz : Library {
-    fun CGEventTapCreate(
+    fun cgEventTapCreate(
         tap: Int,
         place: Int,
         options: Int,
@@ -438,40 +495,59 @@ internal interface Quartz : Library {
         userInfo: Pointer?,
     ): Pointer?
 
-    fun CGEventTapEnable(tap: Pointer, enable: Boolean)
-    fun CGEventGetIntegerValueField(event: Pointer, field: Int): Long
-    fun CGEventGetFlags(event: Pointer): Long
+    fun cgEventTapEnable(tap: Pointer, enable: Boolean)
+    fun cgEventGetIntegerValueField(event: Pointer, field: Int): Long
+    fun cgEventGetFlags(event: Pointer): Long
 
     fun interface EventTapCallback : Callback {
         fun callback(proxy: Pointer?, type: Int, event: Pointer?, userData: Pointer?): Pointer?
     }
 
     companion object {
-        fun instance(): Quartz = Native.load("ApplicationServices", Quartz::class.java)
         val noopCallback = EventTapCallback { _, _, event, _ -> event }
+
+        fun instance(): Quartz = Native.load(
+            "ApplicationServices",
+            Quartz::class.java,
+            nativeLibraryOptions(listOf("CGEventTapCreate", "CGEventTapEnable", "CGEventGetIntegerValueField", "CGEventGetFlags")),
+        )
     }
 }
 
 internal interface CoreFoundation : Library {
-    fun CFMachPortCreateRunLoopSource(allocator: Pointer?, port: Pointer, order: Int): Pointer?
-    fun CFRunLoopGetCurrent(): Pointer
-    fun CFRunLoopAddSource(runLoop: Pointer, source: Pointer, mode: Pointer)
-    fun CFRunLoopRunInMode(mode: Pointer, seconds: Double, returnAfterSourceHandled: Boolean): Int
-    fun CFRunLoopStop(runLoop: Pointer)
-    fun CFStringCreateWithCString(allocator: Pointer?, value: String, encoding: Int): Pointer?
-    fun CFRelease(reference: Pointer?)
+    fun cfMachPortCreateRunLoopSource(allocator: Pointer?, port: Pointer, order: Int): Pointer?
+    fun cfRunLoopGetCurrent(): Pointer
+    fun cfRunLoopAddSource(runLoop: Pointer, source: Pointer, mode: Pointer)
+    fun cfRunLoopRunInMode(mode: Pointer, seconds: Double, returnAfterSourceHandled: Boolean): Int
+    fun cfRunLoopStop(runLoop: Pointer)
+    fun cfStringCreateWithCString(allocator: Pointer?, value: String, encoding: Int): Pointer?
+    fun cfRelease(reference: Pointer?)
 
     companion object {
-        fun instance(): CoreFoundation = Native.load("CoreFoundation", CoreFoundation::class.java)
+        fun instance(): CoreFoundation = Native.load(
+            "CoreFoundation",
+            CoreFoundation::class.java,
+            nativeLibraryOptions(
+                listOf(
+                    "CFMachPortCreateRunLoopSource",
+                    "CFRunLoopGetCurrent",
+                    "CFRunLoopAddSource",
+                    "CFRunLoopRunInMode",
+                    "CFRunLoopStop",
+                    "CFStringCreateWithCString",
+                    "CFRelease",
+                ),
+            ),
+        )
     }
 }
 
 internal interface XLib : Library {
-    fun XOpenDisplay(displayName: String?): Pointer?
-    fun XDefaultRootWindow(display: Pointer): Long
-    fun XStringToKeysym(string: String): Long
-    fun XKeysymToKeycode(display: Pointer, keySym: Long): Int
-    fun XGrabKey(
+    fun xOpenDisplay(displayName: String?): Pointer?
+    fun xDefaultRootWindow(display: Pointer): Long
+    fun xStringToKeysym(string: String): Long
+    fun xKeysymToKeycode(display: Pointer, keySym: Long): Int
+    fun xGrabKey(
         display: Pointer,
         keycode: Int,
         modifiers: Int,
@@ -481,21 +557,41 @@ internal interface XLib : Library {
         keyboardMode: Int,
     )
 
-    fun XUngrabKey(display: Pointer, keycode: Int, modifiers: Int, grabWindow: Long)
-    fun XPending(display: Pointer): Int
-    fun XNextEvent(display: Pointer, event: XEvent)
-    fun XSetErrorHandler(handler: XErrorHandler?): XErrorHandler?
-    fun XSync(display: Pointer, discard: Boolean): Int
-    fun XCloseDisplay(display: Pointer): Int
-    fun XGetModifierMapping(display: Pointer): XModifierKeymap?
-    fun XFreeModifiermap(modifiermap: XModifierKeymap): Int
+    fun xUngrabKey(display: Pointer, keycode: Int, modifiers: Int, grabWindow: Long)
+    fun xPending(display: Pointer): Int
+    fun xNextEvent(display: Pointer, event: XEvent)
+    fun xSetErrorHandler(handler: XErrorHandler?): XErrorHandler?
+    fun xSync(display: Pointer, discard: Boolean): Int
+    fun xCloseDisplay(display: Pointer): Int
+    fun xGetModifierMapping(display: Pointer): XModifierKeymap?
+    fun xFreeModifiermap(modifiermap: XModifierKeymap): Int
 
     fun interface XErrorHandler : Callback {
         fun callback(display: Pointer?, errorEvent: XErrorEvent?): Int
     }
 
     companion object {
-        fun instance(): XLib = Native.load("X11", XLib::class.java)
+        fun instance(): XLib = Native.load(
+            "X11",
+            XLib::class.java,
+            nativeLibraryOptions(
+                listOf(
+                    "XOpenDisplay",
+                    "XDefaultRootWindow",
+                    "XStringToKeysym",
+                    "XKeysymToKeycode",
+                    "XGrabKey",
+                    "XUngrabKey",
+                    "XPending",
+                    "XNextEvent",
+                    "XSetErrorHandler",
+                    "XSync",
+                    "XCloseDisplay",
+                    "XGetModifierMapping",
+                    "XFreeModifiermap",
+                ),
+            ),
+        )
     }
 }
 
@@ -576,7 +672,9 @@ internal class XModifierKeymap : Structure() {
     override fun getFieldOrder() = listOf("maxKeysPerModifier", "modifierMap")
 }
 
-internal fun macOsKeyCode(key: Char) = mapOf(
+internal fun macOsKeyCode(key: Char) = MACOS_KEY_CODES[key]
+
+private val MACOS_KEY_CODES = mapOf(
     'A' to 0x00,
     'B' to 0x0B,
     'C' to 0x08,
@@ -603,8 +701,9 @@ internal fun macOsKeyCode(key: Char) = mapOf(
     'X' to 0x07,
     'Y' to 0x10,
     'Z' to 0x06,
-)[key]
+)
 
+private const val BYTE_MASK = 0xFF
 private const val CF_RUN_LOOP_DEFAULT_MODE = "kCFRunLoopDefaultMode"
 private const val CF_STRING_ENCODING_UTF8 = 0x08000100.toInt()
 private const val CG_EVENT_FLAG_MASK_CONTROL = 1L shl 18

@@ -4,7 +4,7 @@ import de.pflugradts.passbird.application.commandhandling.handler.labeledValueLi
 import de.pflugradts.passbird.domain.model.nest.Nest.Companion.DEFAULT
 import de.pflugradts.passbird.domain.service.nest.NestService
 
-class CanListAvailableNests constructor(private val nestService: NestService) {
+class CanListAvailableNests(private val nestService: NestService) {
     fun hasCustomNests() = nestService.all().anyMatch { it.isPresent }
     fun getAvailableNests(includeCurrent: Boolean) = (
         if (includeCurrent ||
@@ -20,5 +20,6 @@ class CanListAvailableNests constructor(private val nestService: NestService) {
             .map { it.get() }
             .filter { includeCurrent || it != nestService.currentNest() }
             .map { labeledValueLine("${it.slot.index()}:", it.viewNestId().asString(), labelColumnWidth = 5) }
-            .toList().joinToString("\n")
+            .toList()
+            .joinToString("\n")
 }

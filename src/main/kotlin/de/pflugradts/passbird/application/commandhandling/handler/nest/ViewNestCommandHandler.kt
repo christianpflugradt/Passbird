@@ -6,21 +6,25 @@ import de.pflugradts.passbird.application.commandhandling.command.ViewNestComman
 import de.pflugradts.passbird.application.commandhandling.handler.TypedCommandHandler
 import de.pflugradts.passbird.application.commandhandling.handler.commandInfoOutputs
 import de.pflugradts.passbird.domain.service.nest.NestService
-class ViewNestCommandHandler constructor(
+class ViewNestCommandHandler(
     private val canPrintInfo: CanPrintInfo,
     private val canListAvailableNests: CanListAvailableNests,
     private val nestService: NestService,
     private val userInterfaceAdapterPort: UserInterfaceAdapterPort,
 ) : TypedCommandHandler<ViewNestCommand>(ViewNestCommand::class.java) {
-    override fun handleCommand(@Suppress("UNUSED_PARAMETER") command: ViewNestCommand) {
+    private val currentNest get() = nestService.currentNest().viewNestId().asString()
+    private val availableNests get() = canListAvailableNests.getAvailableNests(includeCurrent = true).let {
+        if (canListAvailableNests.hasCustomNests()) it else "$it$NL$NL    (use the n+ command to create custom Nests)$NL"
+    }
+    override fun handleCommand(command: ViewNestCommand) {
         with(canPrintInfo) {
             userInterfaceAdapterPort.send(
-                *buildList {
+                buildList {
                     add(outBold("\nCurrent Nest: "))
                     add(out(currentNest))
-                    add(outBold("\n\nAvailable Nests:\n"))
+                    add(outBold("$NL${NL}Available Nests:$NL"))
                     add(out(availableNests))
-                    add(outBold("\n\nAvailable Nest commands:\n"))
+                    add(outBold("$NL${NL}Available Nest commands:$NL"))
                     addAll(
                         commandInfoOutputs("n", "(view)", "Displays the current Nest, available Nests, and related commands.").toList(),
                     )
@@ -43,12 +47,10 @@ class ViewNestCommandHandler constructor(
                     )
                     addAll(commandInfoOutputs("n-[1-9]", "(discard)", "Deletes the Nest in the specified Nest Slot.").toList())
                     add(out("\n"))
-                }.toTypedArray(),
+                },
             )
         }
     }
-    private val currentNest get() = nestService.currentNest().viewNestId().asString()
-    private val availableNests get() = canListAvailableNests.getAvailableNests(includeCurrent = true).let {
-        if (canListAvailableNests.hasCustomNests()) it else "$it\n\n    (use the n+ command to create custom Nests)\n"
-    }
 }
+
+private const val NL = "\n"

@@ -1,4 +1,5 @@
 package de.pflugradts.passbird.application.commandhandling.handler.egg
+import de.pflugradts.kotlinextensions.orNullText
 import de.pflugradts.passbird.application.SecureInputUnavailableException
 import de.pflugradts.passbird.application.UserInterfaceAdapterPort
 import de.pflugradts.passbird.application.commandhandling.CommandExecutionTracker
@@ -12,7 +13,7 @@ import de.pflugradts.passbird.domain.model.transfer.Output.Companion.outputOf
 import de.pflugradts.passbird.domain.model.transfer.OutputFormatting.OPERATION_ABORTED
 import de.pflugradts.passbird.domain.service.password.PasswordService
 import de.pflugradts.passbird.domain.service.password.PasswordService.EggNotExistsAction.DO_NOTHING
-class CustomSetCommandHandler constructor(
+class CustomSetCommandHandler(
     private val configuration: ReadableConfiguration,
     private val passwordService: PasswordService,
     private val userInterfaceAdapterPort: UserInterfaceAdapterPort,
@@ -45,7 +46,7 @@ class CustomSetCommandHandler constructor(
             }
         } catch (ex: InvalidEggIdException) {
             commandExecutionTracker.markAborted()
-            userInterfaceAdapterPort.send(outputOf(shellOf("${ex.message} - Operation aborted."), OPERATION_ABORTED))
+            userInterfaceAdapterPort.send(outputOf(shellOf("${ex.message.orNullText()} - Operation aborted."), OPERATION_ABORTED))
         }
     }
     private fun receiveCustomPassword(): Input? = try {

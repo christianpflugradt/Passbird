@@ -8,7 +8,7 @@ import de.pflugradts.passbird.application.useScrambled
 import de.pflugradts.passbird.domain.model.shell.Shell.Companion.shellOf
 import de.pflugradts.passbird.domain.model.transfer.Output.Companion.outputOf
 import de.pflugradts.passbird.domain.service.password.PasswordService
-class GetMemoryCommandHandler constructor(
+class GetMemoryCommandHandler(
     private val passwordService: PasswordService,
     private val clipboardAdapterPort: ClipboardAdapterPort,
     private val userInterfaceAdapterPort: UserInterfaceAdapterPort,
@@ -17,8 +17,8 @@ class GetMemoryCommandHandler constructor(
     override fun handleCommand(command: GetMemoryCommand) {
         passwordService.viewMemoryEntry(command.slot).ifPresentOrElse(
             block = { memory ->
-                memory.useScrambled {
-                    val clipboardResult = clipboardAdapterPort.post(outputOf(it))
+                memory.useScrambled { shell ->
+                    val clipboardResult = clipboardAdapterPort.post(outputOf(shell))
                     if (clipboardResult.failure) {
                         commandExecutionTracker.markFailure()
                     }

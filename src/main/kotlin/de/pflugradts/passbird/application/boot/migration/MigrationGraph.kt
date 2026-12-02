@@ -22,23 +22,26 @@ class MigrationGraph(
     val runContext: RunContext,
     val migrationRequest: MigrationRequest = MigrationRequest.empty(),
 ) {
-    val bootable: Bootable get() = passbirdMigration
     val authenticatedMigrationDetectors: Set<AuthenticatedMigrationDetector> = emptySet()
+    private val authenticatedMigrationLocator by lazy { AuthenticatedMigrationLocator(authenticatedMigrationDetectors) }
+    private val systemOperation by lazy { SystemOperation() }
+    private val configurationFactory by lazy { ConfigurationFactory(systemOperation, runContext) }
     val configuration: ReadableConfiguration by lazy { configurationFactory.loadConfiguration() }
+    private val keyStoreFactory by lazy { KeyStoreFactory() }
+    private val keyStoreService by lazy { KeyStoreService(systemOperation, keyStoreFactory) }
     val keyStoreAdapterPort: KeyStoreAdapterPort by lazy { keyStoreService }
-    val migrations: Set<Migration> = emptySet()
     val userInterfaceAdapterPort: UserInterfaceAdapterPort by lazy {
         CommandLineInterfaceService(TerminalInputGateway(), configuration)
     }
-
-    private val systemOperation by lazy { SystemOperation() }
-    private val configurationFactory by lazy { ConfigurationFactory(systemOperation, runContext) }
-    private val keyStoreFactory by lazy { KeyStoreFactory() }
-    private val keyStoreService by lazy { KeyStoreService(systemOperation, keyStoreFactory) }
-    private val authenticatedMigrationLocator by lazy { AuthenticatedMigrationLocator(authenticatedMigrationDetectors) }
     private val migrationAuthenticationService by lazy {
-        MigrationAuthenticationService(configuration, keyStoreAdapterPort, userInterfaceAdapterPort, systemOperation)
+        MigrationAuthenticationService(
+            configuration = configuration,
+            keyStoreAdapterPort = keyStoreAdapterPort,
+            userInterfaceAdapterPort = userInterfaceAdapterPort,
+            systemOperation = systemOperation,
+        )
     }
+    val migrations: Set<Migration> = emptySet()
     private val migrationRunner by lazy { MigrationRunner(migrations) }
     private val passbirdMigration by lazy {
         PassbirdMigration(
@@ -50,4 +53,5 @@ class MigrationGraph(
             systemOperation = systemOperation,
         )
     }
+    val bootable: Bootable get() = passbirdMigration
 }

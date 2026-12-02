@@ -7,7 +7,7 @@ import de.pflugradts.passbird.domain.service.eventhandling.EventRegistry
 import de.pflugradts.passbird.domain.service.password.PasswordService.EggNotExistsAction.CREATE_ENTRY_NOT_EXISTS_EVENT
 import de.pflugradts.passbird.domain.service.password.encryption.CryptoProvider
 import de.pflugradts.passbird.domain.service.password.tree.EggRepository
-class RenamePasswordService constructor(
+class RenamePasswordService(
     cryptoProvider: CryptoProvider,
     eggRepository: EggRepository,
     eventRegistry: EventRegistry,
@@ -19,9 +19,9 @@ class RenamePasswordService constructor(
             if (find(newEggIdShell).isEmpty) {
                 val egg = findWithoutUpdatingMemory(eggIdShell).get()
                 val oldEggId = egg.viewEggId().copy()
-                encrypted(newEggIdShell).let {
-                    eggRepository.renameFavorites(egg.associatedNest(), oldEggId, it)
-                    egg.rename(it)
+                encrypted(newEggIdShell).let { encryptedEggId ->
+                    eggRepository.renameFavorites(egg.associatedNest(), oldEggId, encryptedEggId)
+                    egg.rename(encryptedEggId)
                 }
                 return processEventsAndSync()
             } else {

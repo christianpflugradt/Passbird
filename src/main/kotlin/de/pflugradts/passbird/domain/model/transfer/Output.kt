@@ -8,8 +8,8 @@ import de.pflugradts.passbird.domain.model.transfer.OutputFormatting.DEFAULT
 class Output private constructor(val shell: Shell, val formatting: OutputFormatting?) {
 
     override fun equals(other: Any?): Boolean = when {
-        (this === other) -> true
-        (javaClass != other?.javaClass) -> false
+        this === other -> true
+        javaClass != other?.javaClass -> false
         else -> shell == (other as Output).shell
     }
     override fun hashCode() = shell.hashCode()

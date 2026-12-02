@@ -5,8 +5,10 @@ import java.security.SecureRandom
 
 class PlainShell private constructor(private val content: CharArray) {
 
-    fun scramble() = content.indices.forEach {
-        content[it] = randomAsciiCharExcept(content[it])
+    fun scramble() {
+        content.indices.forEach {
+            content[it] = randomAsciiCharExcept(content[it])
+        }
     }
 
     private fun randomAsciiCharExcept(char: Char): Char {
@@ -31,8 +33,8 @@ class PlainShell private constructor(private val content: CharArray) {
     fun toCharArray() = content.clone()
 
     override fun equals(other: Any?): Boolean = when {
-        (this === other) -> true
-        (javaClass != other?.javaClass) -> false
+        this === other -> true
+        javaClass != other?.javaClass -> false
         else -> content contentEquals (other as PlainShell).content
     }
 

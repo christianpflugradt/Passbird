@@ -15,15 +15,15 @@ class EncryptedShell(val payload: Shell, val iv: Shell) {
 
     fun toByteArray() = iv.toByteArray() + payload.toByteArray()
 
-    override fun equals(other: Any?) = (other as? EncryptedShell)?.let {
-        it.payload == payload && it.iv == iv
-    } ?: false
+    override fun equals(other: Any?) = other is EncryptedShell && other.payload == payload && other.iv == iv
     override fun hashCode() = payload.hashCode() + 31 * iv.hashCode()
 
     companion object {
         fun encryptedShellOf(byteArray: ByteArray) = EncryptedShell(
-            iv = shellOf(byteArray.copyOfRange(0, 12)),
-            payload = shellOf(byteArray.copyOfRange(12, byteArray.size)),
+            iv = shellOf(byteArray.copyOfRange(0, IV_SIZE)),
+            payload = shellOf(byteArray.copyOfRange(IV_SIZE, byteArray.size)),
         )
     }
 }
+
+private const val IV_SIZE = 12

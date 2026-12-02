@@ -1,4 +1,5 @@
 package de.pflugradts.passbird.application.commandhandling.handler.egg
+import de.pflugradts.kotlinextensions.orNullText
 import de.pflugradts.passbird.application.UserInterfaceAdapterPort
 import de.pflugradts.passbird.application.commandhandling.CommandExecutionTracker
 import de.pflugradts.passbird.application.commandhandling.command.OneTimeSetCommand
@@ -12,7 +13,7 @@ import de.pflugradts.passbird.domain.model.transfer.OutputFormatting.OPERATION_A
 import de.pflugradts.passbird.domain.service.password.PasswordService
 import de.pflugradts.passbird.domain.service.password.PasswordService.EggNotExistsAction.DO_NOTHING
 import de.pflugradts.passbird.domain.service.password.provider.PasswordProvider
-class OneTimeSetCommandHandler constructor(
+class OneTimeSetCommandHandler(
     private val configuration: ReadableConfiguration,
     private val passwordService: PasswordService,
     private val passwordProvider: PasswordProvider,
@@ -65,21 +66,21 @@ class OneTimeSetCommandHandler constructor(
             }
         } catch (ex: InvalidEggIdException) {
             commandExecutionTracker.markAborted()
-            userInterfaceAdapterPort.send(outputOf(shellOf("${ex.message} - Operation aborted."), OPERATION_ABORTED))
+            userInterfaceAdapterPort.send(outputOf(shellOf("${ex.message.orNullText()} - Operation aborted."), OPERATION_ABORTED))
         }
         command.invalidateInput()
         userInterfaceAdapterPort.sendLineBreak()
     }
     private fun receivePasswordLength() = userInterfaceAdapterPort.receive(
         outputOf(shellOf("Enter password length or just press enter to abort: ")),
-    ).let {
+    ).let { input ->
         try {
             PasswordLengthInput(
-                value = if (it.isEmpty) null else it.shell.asString().toIntOrNull(),
-                isAborted = it.isEmpty,
+                value = if (input.isEmpty) null else input.shell.asString().toIntOrNull(),
+                isAborted = input.isEmpty,
             )
         } finally {
-            it.invalidate()
+            input.invalidate()
         }
     }
     private fun receivePasswordRequirements(passwordLength: Int): PasswordRequirements {
@@ -98,11 +99,11 @@ class OneTimeSetCommandHandler constructor(
     }
     private fun receiveUnusedSpecialCharacters() = userInterfaceAdapterPort.receive(
         outputOf(shellOf("Enter unused special characters or just press enter to keep all: ")),
-    ).let {
+    ).let { input ->
         try {
-            it.shell.asString()
+            input.shell.asString()
         } finally {
-            it.invalidate()
+            input.invalidate()
         }
     }
     private fun commandConfirmed(command: OneTimeSetCommand) =

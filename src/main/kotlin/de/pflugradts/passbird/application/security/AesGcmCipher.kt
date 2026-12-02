@@ -25,9 +25,9 @@ private const val AES_KEY_LENGTH_BIT = 128
 private val SALT = "PassbirdSalt2024".toByteArray()
 
 class AesGcmCipher internal constructor(private val secretKeySpec: SecretKeySpec) : CryptoProvider {
-    constructor(keyShell: Shell) : this(createCurrentSecretKeySpec(keyShell))
-
     private val secureRandom = SecureRandom()
+
+    constructor(keyShell: Shell) : this(createCurrentSecretKeySpec(keyShell))
 
     override fun encrypt(shell: Shell) = requestSecureIv().let {
         EncryptedShell(payload = cipherize(ENCRYPT_MODE, shell, it.toByteArray()), iv = it)

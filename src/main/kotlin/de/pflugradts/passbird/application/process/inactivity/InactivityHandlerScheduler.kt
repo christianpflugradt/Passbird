@@ -2,7 +2,7 @@ package de.pflugradts.passbird.application.process.inactivity
 import de.pflugradts.passbird.application.configuration.ReadableConfiguration
 import de.pflugradts.passbird.application.process.Initializer
 import kotlin.concurrent.fixedRateTimer
-class InactivityHandlerScheduler constructor(
+class InactivityHandlerScheduler(
     private val configuration: ReadableConfiguration,
     private val inactivityHandler: InactivityHandler,
 ) : Initializer {

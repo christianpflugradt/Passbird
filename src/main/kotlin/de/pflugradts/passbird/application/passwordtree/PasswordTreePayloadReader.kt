@@ -26,64 +26,74 @@ import de.pflugradts.passbird.domain.model.shell.Shell.Companion.shellOf
 import de.pflugradts.passbird.domain.model.slot.Slot
 import de.pflugradts.passbird.domain.model.slot.Slots
 import de.pflugradts.passbird.domain.model.slot.Slots.Companion.slotIterator
-import de.pflugradts.passbird.domain.service.password.tree.emptyFavorites
 import de.pflugradts.passbird.domain.service.password.tree.emptyMemory
 import java.util.ArrayDeque
-class PasswordTreePayloadReader constructor(
+class PasswordTreePayloadReader(
     private val configuration: ReadableConfiguration,
     private val systemOperation: SystemOperation,
 ) {
+    private val eggIdMemoryEnabled get() = with(configuration.domain.eggIdMemory) { enabled && persisted }
     fun read(shell: Shell): PasswordTreeSnapshot {
         val byteArray = shell.toByteArray()
         try {
-            if (byteArray.isEmpty()) {
-                return PasswordTreeSnapshot()
-            }
-            validatePayloadEnvelope(byteArray)
-            if (!verifySignature(byteArray) || !verifyChecksum(byteArray)) {
-                return PasswordTreeSnapshot()
-            }
-            var offset = signatureSize()
-            val payloadVersion = readPayloadInt(byteArray, offset, payloadContentEnd(byteArray)).let {
-                if (it == currentPasswordTreePayloadFormatMarker()) {
-                    offset += Integer.BYTES
-                    readPayloadInt(byteArray, offset, payloadContentEnd(byteArray)).also { version ->
-                        offset += Integer.BYTES
-                        if (version != currentPasswordTreePayloadVersion()) {
-                            throwUnsupportedPasswordTreeFormat()
-                        }
-                    }
-                } else {
-                    0
-                }
-            }
-            val payloadEnd = payloadContentEnd(byteArray)
-            val memory = if (isPlaceholder(readPayloadBytes(byteArray, offset, placeHolder().size, payloadEnd))) {
-                validatePayloadRange(byteArray, offset, Slot.CAPACITY * placeHolder().size, payloadEnd)
-                repeat(Slot.CAPACITY) {
-                    offset += placeHolder().size
-                }
-                emptyMemory()
-            } else {
-                val (incrementedOffset, retrievedMemory) = retrieveMemory(byteArray, offset)
-                offset = incrementedOffset
-                if (eggIdMemoryEnabled) retrievedMemory else emptyMemory()
-            }
-            val (incrementedFavoriteOffset, favorites) = retrieveFavorites(byteArray, offset)
-            offset = incrementedFavoriteOffset
-            val (nests, incrementedNestOffset) = retrieveNests(byteArray, offset)
-            offset = incrementedNestOffset
-            val eggs = ArrayDeque<Egg>()
-            while (offset < payloadEnd) {
-                val (egg, newOffset) = byteArray.asEgg(offset, payloadVersion >= currentPasswordTreePayloadVersion())
-                eggs.add(egg)
-                offset = newOffset
-            }
-            validatePayloadEnd(offset, payloadEnd)
-            return PasswordTreeSnapshot(eggs = eggs.toList(), favorites = favorites, memory = memory, nests = nests)
+            return if (byteArray.isEmpty()) PasswordTreeSnapshot() else readPayload(byteArray)
         } finally {
             byteArray.scramble()
         }
+    }
+
+    private fun readPayload(byteArray: ByteArray): PasswordTreeSnapshot {
+        validatePayloadEnvelope(byteArray)
+        return if (!verifySignature(byteArray) || !verifyChecksum(byteArray)) PasswordTreeSnapshot() else parsePayload(byteArray)
+    }
+
+    private fun parsePayload(byteArray: ByteArray): PasswordTreeSnapshot {
+        var offset = signatureSize()
+        val payloadVersion = if (
+            readPayloadInt(byteArray, offset, payloadContentEnd(byteArray)) == currentPasswordTreePayloadFormatMarker()
+        ) {
+            offset += Integer.BYTES
+            readPayloadInt(byteArray, offset, payloadContentEnd(byteArray)).also { version ->
+                offset += Integer.BYTES
+                if (version != CURRENT_PASSWORD_TREE_PAYLOAD_VERSION) {
+                    throwUnsupportedPasswordTreeFormat()
+                }
+            }
+        } else {
+            0
+        }
+        val payloadEnd = payloadContentEnd(byteArray)
+        val memory = if (isPlaceholder(
+                readPayloadBytes(bytes = byteArray, offset = offset, size = placeHolder().size, limitExclusive = payloadEnd),
+            )
+        ) {
+            validatePayloadRange(
+                bytes = byteArray,
+                offset = offset,
+                size = Slot.CAPACITY * placeHolder().size,
+                limitExclusive = payloadEnd,
+            )
+            repeat(Slot.CAPACITY) {
+                offset += placeHolder().size
+            }
+            emptyMemory()
+        } else {
+            val (incrementedOffset, retrievedMemory) = retrieveMemory(byteArray, offset)
+            offset = incrementedOffset
+            if (eggIdMemoryEnabled) retrievedMemory else emptyMemory()
+        }
+        val (incrementedFavoriteOffset, favorites) = retrieveFavorites(byteArray, offset)
+        offset = incrementedFavoriteOffset
+        val (nests, incrementedNestOffset) = retrieveNests(byteArray, offset)
+        offset = incrementedNestOffset
+        val eggs = ArrayDeque<Egg>()
+        while (offset < payloadEnd) {
+            val (egg, newOffset) = byteArray.asEgg(offset, payloadVersion >= CURRENT_PASSWORD_TREE_PAYLOAD_VERSION)
+            eggs.add(egg)
+            offset = newOffset
+        }
+        validatePayloadEnd(offset, payloadEnd)
+        return PasswordTreeSnapshot(eggs = eggs.toList(), favorites = favorites, memory = memory, nests = nests)
     }
     private fun verifySignature(bytes: ByteArray): Boolean {
         val expectedSignature = signature()
@@ -110,7 +120,8 @@ class PasswordTreePayloadReader constructor(
     private fun verifyChecksum(bytes: ByteArray): Boolean {
         val contentSize = calcActualContentSize(bytes.size)
         val expectedChecksum = if (contentSize > 0) {
-            val checksumSource = readPayloadBytes(bytes, signatureSize(), contentSize, payloadContentEnd(bytes))
+            val checksumSource =
+                readPayloadBytes(bytes = bytes, offset = signatureSize(), size = contentSize, limitExclusive = payloadContentEnd(bytes))
             try {
                 checksum(checksumSource)
             } finally {
@@ -140,15 +151,14 @@ class PasswordTreePayloadReader constructor(
         }
         return Pair(nests, incrementedOffset)
     }
-    private val eggIdMemoryEnabled get() = with(configuration.domain.eggIdMemory) { enabled && persisted }
-    private fun calcActualContentSize(totalSize: Int) = totalSize - signatureSize() - checksumBytes()
+    private fun calcActualContentSize(totalSize: Int) = totalSize - signatureSize() - CHECKSUM_BYTES
     private fun ByteArray.asNestShell(offset: Int): Pair<Shell, Int> {
         val payloadEnd = payloadContentEnd(this)
         var incrementedOffset = offset
         val nestSize = readPayloadSize(this, incrementedOffset, payloadEnd)
         incrementedOffset += Integer.BYTES
         val result = if (nestSize > 0) {
-            val nestBytes = readPayloadBytes(this, incrementedOffset, nestSize, payloadEnd)
+            val nestBytes = readPayloadBytes(bytes = this, offset = incrementedOffset, size = nestSize, limitExclusive = payloadEnd)
             incrementedOffset += nestBytes.size
             nestBytes.toShellAndScramble()
         } else {
@@ -161,54 +171,86 @@ class PasswordTreePayloadReader constructor(
         var incrementedOffset = offset
         val nestSlot = storedEggNestSlot(readPayloadInt(this, incrementedOffset, payloadEnd))
         incrementedOffset += Integer.BYTES
-        val trashed = if (hasTrashMetadata) {
-            readPayloadInt(this, incrementedOffset, payloadEnd).let {
-                incrementedOffset += Integer.BYTES
-                storedTrashFlag(it)
-            }
+        val (trashed, deletionEpochDay, offsetAfterTrash) = if (hasTrashMetadata) {
+            asTrashMetadata(incrementedOffset, payloadEnd)
         } else {
-            false
+            Triple(false, 0, incrementedOffset)
         }
-        val deletionEpochDay = if (hasTrashMetadata) {
-            readPayloadInt(this, incrementedOffset, payloadEnd).also {
-                incrementedOffset += Integer.BYTES
-                require(it >= 0) { throwUnsupportedPasswordTreeFormat() }
-            }
-        } else {
-            0
-        }
+        incrementedOffset = offsetAfterTrash
         val eggIdSize = readPayloadSize(this, incrementedOffset, payloadEnd)
         incrementedOffset += Integer.BYTES
-        val eggIdShell = readPayloadBytes(this, incrementedOffset, eggIdSize, payloadEnd).toEncryptedShellAndScramble()
+        val eggIdShell = readPayloadBytes(
+            bytes = this,
+            offset = incrementedOffset,
+            size = eggIdSize,
+            limitExclusive = payloadEnd,
+        ).toEncryptedShellAndScramble()
         incrementedOffset += eggIdSize
         val passwordSize = readPayloadSize(this, incrementedOffset, payloadEnd)
         incrementedOffset += Integer.BYTES
-        val passwordShell = readPayloadBytes(this, incrementedOffset, passwordSize, payloadEnd).toEncryptedShellAndScramble()
+        val passwordShell = readPayloadBytes(
+            bytes = this,
+            offset = incrementedOffset,
+            size = passwordSize,
+            limitExclusive = payloadEnd,
+        ).toEncryptedShellAndScramble()
         incrementedOffset += passwordSize
         try {
             val proteins = (0..9).map {
-                val typeSize = readPayloadSize(this, incrementedOffset, payloadEnd)
-                incrementedOffset += Integer.BYTES
-                val typeBytes = if (typeSize > 0) readPayloadBytes(this, incrementedOffset, typeSize, payloadEnd) else byteArrayOf()
-                incrementedOffset += typeSize
-                val structureSize = readPayloadSize(this, incrementedOffset, payloadEnd)
-                incrementedOffset += Integer.BYTES
-                val structureBytes = if (structureSize > 0) {
-                    readPayloadBytes(this, incrementedOffset, structureSize, payloadEnd)
-                } else {
-                    byteArrayOf()
-                }
-                incrementedOffset += structureSize
-                proteinOption(typeBytes, structureBytes)
+                val (protein, offsetAfterProtein) = asProtein(incrementedOffset, payloadEnd)
+                incrementedOffset = offsetAfterProtein
+                protein
             }
             val yolk = yolkOption(this, incrementedOffset, payloadEnd)
             incrementedOffset = yolk.second
-            return Pair(createEgg(nestSlot, eggIdShell, passwordShell, proteins, yolk.first, trashed, deletionEpochDay), incrementedOffset)
+            return Pair(
+                createEgg(
+                    slot = nestSlot,
+                    eggIdShell = eggIdShell,
+                    passwordShell = passwordShell,
+                    proteins = proteins,
+                    yolk = yolk.first,
+                    trashed = trashed,
+                    deletionEpochDay = deletionEpochDay,
+                ),
+                incrementedOffset,
+            )
         } finally {
             eggIdShell.scramble()
             passwordShell.scramble()
         }
     }
+    private fun ByteArray.asTrashMetadata(offset: Int, payloadEnd: Int): Triple<Boolean, Int, Int> {
+        var incrementedOffset = offset
+        val flag = readPayloadInt(this, incrementedOffset, payloadEnd)
+        incrementedOffset += Integer.BYTES
+        val trashed = storedTrashFlag(flag)
+        val deletionEpochDay = readPayloadInt(this, incrementedOffset, payloadEnd).also { value ->
+            incrementedOffset += Integer.BYTES
+            require(value >= 0) { throwUnsupportedPasswordTreeFormat() }
+        }
+        return Triple(trashed, deletionEpochDay, incrementedOffset)
+    }
+
+    private fun ByteArray.asProtein(offset: Int, payloadEnd: Int): Pair<MutableOption<Protein>, Int> {
+        val (typeBytes, offsetAfterType) = asOptionalBytes(offset, payloadEnd)
+        val (structureBytes, offsetAfterStructure) = asOptionalBytes(offsetAfterType, payloadEnd)
+        return Pair(proteinOption(typeBytes, structureBytes), offsetAfterStructure)
+    }
+
+    private fun ByteArray.asOptionalBytes(offset: Int, payloadEnd: Int): Pair<ByteArray, Int> {
+        val size = readPayloadSize(this, offset, payloadEnd)
+        val start = offset + Integer.BYTES
+        val bytes = if (size >
+            0
+        ) {
+            readPayloadBytes(bytes = this, offset = start, size = size, limitExclusive = payloadEnd)
+        } else {
+            byteArrayOf()
+        }
+        return Pair(bytes, start + size)
+    }
+
     private fun proteinOption(typeBytes: ByteArray, structureBytes: ByteArray): MutableOption<Protein> {
         if (typeBytes.isEmpty() || structureBytes.isEmpty()) {
             typeBytes.scramble()
@@ -229,13 +271,18 @@ class PasswordTreePayloadReader constructor(
         val secretSize = readPayloadSize(bytes, incrementedOffset, payloadEnd)
         incrementedOffset += Integer.BYTES
         if (secretSize <= 0) {
-            repeat(3) {
+            repeat(YOLK_INT_FIELDS - 1) {
                 readPayloadInt(bytes, incrementedOffset, payloadEnd)
                 incrementedOffset += Integer.BYTES
             }
             return Pair(mutableOptionOf(), incrementedOffset)
         }
-        val secretShell = readPayloadBytes(bytes, incrementedOffset, secretSize, payloadEnd).toEncryptedShellAndScramble()
+        val secretShell = readPayloadBytes(
+            bytes = bytes,
+            offset = incrementedOffset,
+            size = secretSize,
+            limitExclusive = payloadEnd,
+        ).toEncryptedShellAndScramble()
         incrementedOffset += secretSize
         val algorithmOrdinal = readPayloadInt(bytes, incrementedOffset, payloadEnd)
         incrementedOffset += Integer.BYTES
@@ -245,7 +292,10 @@ class PasswordTreePayloadReader constructor(
         incrementedOffset += Integer.BYTES
         return try {
             val algorithm = totpAlgorithmAtOrdinal(algorithmOrdinal)
-            Pair(mutableOptionOf(createYolk(secretShell, algorithm, digits, periodSeconds)), incrementedOffset)
+            Pair(
+                mutableOptionOf(createYolk(secret = secretShell, algorithm = algorithm, digits = digits, periodSeconds = periodSeconds)),
+                incrementedOffset,
+            )
         } finally {
             secretShell.scramble()
         }
@@ -264,7 +314,7 @@ class PasswordTreePayloadReader constructor(
         val shellSize = readPayloadSize(this, incrementedOffset, payloadEnd)
         incrementedOffset += Integer.BYTES
         val encryptedShellOption = if (shellSize > 0) {
-            val shellBytes = readPayloadBytes(this, incrementedOffset, shellSize, payloadEnd)
+            val shellBytes = readPayloadBytes(bytes = this, offset = incrementedOffset, size = shellSize, limitExclusive = payloadEnd)
             incrementedOffset += shellSize
             mutableOptionOf(shellBytes.toEncryptedShellAndScramble())
         } else {
@@ -274,42 +324,40 @@ class PasswordTreePayloadReader constructor(
     }
     private fun retrieveFavorites(byteArray: ByteArray, offset: Int): Pair<Int, FavoriteMap> {
         var incrementedOffset = offset
-        return Slots<EggIdFavorites>().apply {
-            slotIterator().forEach { nestSlot ->
-                this[nestSlot].set(
-                    EggIdFavorites().apply {
-                        slotIterator().forEach { slot ->
-                            val (entry, newOffset) = byteArray.asMemoryEntry(incrementedOffset)
-                            entry.ifPresent {
-                                try {
-                                    assign(slot, it)
-                                } finally {
-                                    it.scramble()
-                                }
-                            }
-                            incrementedOffset = newOffset
-                        }
-                    },
-                )
+        val allFavorites = Slots<EggIdFavorites>()
+        slotIterator().forEach { nestSlot ->
+            val favorites = EggIdFavorites()
+            slotIterator().forEach { slot ->
+                val (entry, newOffset) = byteArray.asMemoryEntry(incrementedOffset)
+                entry.ifPresent { shell ->
+                    try {
+                        favorites.assign(slot, shell)
+                    } finally {
+                        shell.scramble()
+                    }
+                }
+                incrementedOffset = newOffset
             }
-        }.let { Pair(incrementedOffset, it) }
+            allFavorites[nestSlot].set(favorites)
+        }
+        return Pair(incrementedOffset, allFavorites)
     }
+
     private fun retrieveMemory(byteArray: ByteArray, offset: Int): Pair<Int, MemoryMap> {
         var incrementedOffset = offset
-        return Slots<EggIdMemory>().apply {
-            slotIterator().forEach { nestSlot ->
-                this[nestSlot].set(
-                    EggIdMemory().apply {
-                        slotIterator().forEach { slot ->
-                            val (entry, newOffset) = byteArray.asMemoryEntry(incrementedOffset)
-                            entry.ifPresent { this[slot].set(it) }
-                            incrementedOffset = newOffset
-                        }
-                    },
-                )
+        val allMemories = Slots<EggIdMemory>()
+        slotIterator().forEach { nestSlot ->
+            val memory = EggIdMemory()
+            slotIterator().forEach { slot ->
+                val (entry, newOffset) = byteArray.asMemoryEntry(incrementedOffset)
+                entry.ifPresent { memory[slot].set(it) }
+                incrementedOffset = newOffset
             }
-        }.let { Pair(incrementedOffset, it) }
+            allMemories[nestSlot].set(memory)
+        }
+        return Pair(incrementedOffset, allMemories)
     }
+
     private fun ByteArray.toShellAndScramble() = try {
         shellOf(this)
     } finally {

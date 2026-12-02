@@ -4,13 +4,13 @@ import de.pflugradts.passbird.application.commandhandling.capabilities.CanPrintI
 import de.pflugradts.passbird.application.commandhandling.command.ProteinInfoCommand
 import de.pflugradts.passbird.application.commandhandling.handler.TypedCommandHandler
 import de.pflugradts.passbird.application.commandhandling.handler.commandInfoOutputs
-class ProteinInfoCommandHandler constructor(
+class ProteinInfoCommandHandler(
     private val canPrintInfo: CanPrintInfo,
     private val userInterfaceAdapterPort: UserInterfaceAdapterPort,
 ) : TypedCommandHandler<ProteinInfoCommand>(ProteinInfoCommand::class.java) {
-    override fun handleCommand(@Suppress("UNUSED_PARAMETER") command: ProteinInfoCommand) {
+    override fun handleCommand(command: ProteinInfoCommand) {
         with(canPrintInfo) {
-            userInterfaceAdapterPort.send(*proteinCommandOutputs().toTypedArray())
+            userInterfaceAdapterPort.send(proteinCommandOutputs())
         }
     }
 
@@ -24,36 +24,36 @@ class ProteinInfoCommandHandler constructor(
     private fun CanPrintInfo.primaryProteinCommandOutputs() = buildList {
         addAll(
             commandInfoOutputs(
-                "p?",
-                "(help)",
-                "Displays this help menu for Protein commands.",
+                command = "p?",
+                action = "(help)",
+                description = "Displays this help menu for Protein commands.",
                 commandColumnWidth = 15,
                 actionColumnWidth = 13,
             ),
         )
         addAll(
             commandInfoOutputs(
-                "p[EggId]",
-                "(info)",
-                "Displays the Protein Types associated with the specified Egg.",
+                command = "p[EggId]",
+                action = "(info)",
+                description = "Displays the Protein Types associated with the specified Egg.",
                 commandColumnWidth = 15,
                 actionColumnWidth = 13,
             ),
         )
         addAll(
             commandInfoOutputs(
-                "p*[EggId]",
-                "(details)",
-                "Displays both the Protein Types and their Structures for the specified Egg.",
+                command = "p*[EggId]",
+                action = "(details)",
+                description = "Displays both the Protein Types and their Structures for the specified Egg.",
                 commandColumnWidth = 15,
                 actionColumnWidth = 13,
             ),
         )
         addAll(
             commandInfoOutputs(
-                "p[0-9][EggId]",
-                "(copy)",
-                "Copies the Protein Structure in the specified Slot (0–9) to the clipboard.",
+                command = "p[0-9][EggId]",
+                action = "(copy)",
+                description = "Copies the Protein Structure in the specified Slot (0–9) to the clipboard.",
                 commandColumnWidth = 15,
                 actionColumnWidth = 13,
             ),
@@ -63,27 +63,27 @@ class ProteinInfoCommandHandler constructor(
     private fun CanPrintInfo.secondaryProteinCommandOutputs() = buildList {
         addAll(
             commandInfoOutputs(
-                "p+[EggId]",
-                "(guided)",
-                "Guides through creating Proteins for the specified Egg.",
+                command = "p+[EggId]",
+                action = "(guided)",
+                description = "Guides through creating Proteins for the specified Egg.",
                 commandColumnWidth = 15,
                 actionColumnWidth = 13,
             ),
         )
         addAll(
             commandInfoOutputs(
-                "p+[0-9][EggId]",
-                "(update)",
-                "Updates the Protein Structure and optionally the Type in the specified Slot.",
+                command = "p+[0-9][EggId]",
+                action = "(update)",
+                description = "Updates the Protein Structure and optionally the Type in the specified Slot.",
                 commandColumnWidth = 15,
                 actionColumnWidth = 13,
             ),
         )
         addAll(
             commandInfoOutputs(
-                "p-[0-9][EggId]",
-                "(discard)",
-                "Deletes the Protein Structure and Type from the specified Slot.",
+                command = "p-[0-9][EggId]",
+                action = "(discard)",
+                description = "Deletes the Protein Structure and Type from the specified Slot.",
                 commandColumnWidth = 15,
                 actionColumnWidth = 13,
             ),

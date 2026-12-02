@@ -33,74 +33,92 @@ class UseCommandHandler(
     private val liveYolkView: LiveYolkView,
     private val commandExecutionTracker: CommandExecutionTracker,
 ) : TypedCommandHandler<UseCommand>(UseCommand::class.java) {
+    private val globalHotkey get() = configuration.application.flow.globalHotkey
+
     override fun handleCommand(command: UseCommand) {
-        if (!passwordService.eggExists(command.argument, CREATE_ENTRY_NOT_EXISTS_EVENT)) return finish(command)
-        val steps = flowSteps(command.argument)
-        if (steps.isEmpty()) {
-            abort("Guided flow could not be continued")
-            return finish(command)
-        }
-        val registeredHotkey = registerHotkeyIfNeeded(steps)
         try {
-            renderInstruction(steps, registeredHotkey != null)
-            steps.forEachIndexed { index, step ->
-                if (!execute(step, registeredHotkey, index < steps.lastIndex)) {
-                    return
-                }
-                if (step is Step.Yolk) {
-                    userInterfaceAdapterPort.sendLineBreak()
-                } else if (index < steps.lastIndex) {
-                    userInterfaceAdapterPort.sendLineBreak()
-                }
+            if (passwordService.eggExists(command.argument, CREATE_ENTRY_NOT_EXISTS_EVENT)) {
+                runFlow(command.argument)
             }
-        } catch (_: Exception) {
-            abort("Guided flow could not be completed")
         } finally {
-            runCatching { registeredHotkey?.release() }
             finish(command)
         }
     }
 
+    private fun runFlow(eggId: Shell) {
+        val steps = flowSteps(eggId)
+        if (steps.isEmpty()) {
+            abort("Guided flow could not be continued")
+        } else {
+            runSteps(steps)
+        }
+    }
+
+    private fun runSteps(steps: List<Step>) {
+        val registeredHotkey = registerHotkeyIfNeeded(steps)
+        try {
+            renderInstruction(steps, registeredHotkey != null)
+            executeAll(steps, registeredHotkey)
+        } catch (_: Exception) {
+            abort("Guided flow could not be completed")
+        } finally {
+            runCatching { registeredHotkey?.release() }
+        }
+    }
+
+    private fun executeAll(steps: List<Step>, registeredHotkey: RegisteredGlobalHotkey?) {
+        for ((index, step) in steps.withIndex()) {
+            val hasMoreSteps = index < steps.lastIndex
+            if (!execute(step, registeredHotkey, hasMoreSteps)) {
+                break
+            }
+            if (step is Step.Yolk || hasMoreSteps) {
+                userInterfaceAdapterPort.sendLineBreak()
+            }
+        }
+    }
+
     private fun flowSteps(eggId: Shell): List<Step> = buildList {
-        passwordService.viewProteinStructure(eggId, slotAt(configuration.application.flow.loginProteinSlot))
-            .takeIf { it.isPresent && it.get().isNotEmpty }
-            ?.orNull()
-            ?.copy()
-            ?.let { add(Step.Copy("Login", it)) }
-        passwordService.viewPassword(eggId)
-            .orNull()
-            ?.copy()
-            ?.let { add(Step.Copy("Password", it)) }
+        val loginStructure = passwordService.viewProteinStructure(eggId, slotAt(configuration.application.flow.loginProteinSlot))
+        if (loginStructure.isPresent && loginStructure.get().isNotEmpty) {
+            add(Step.Copy("Login", loginStructure.get().copy()))
+        }
+        val password = passwordService.viewPassword(eggId).orNull()
+        if (password != null) {
+            add(Step.Copy("Password", password.copy()))
+        }
         passwordService.viewYolk(eggId).orNull()?.let { add(Step.Yolk(it)) }
     }
 
     private fun renderInstruction(steps: List<Step>, hotkeyRegistered: Boolean) {
         if (steps.size <= 1) return
         userInterfaceAdapterPort.sendLineBreak()
-        if (!configuration.application.flow.globalHotkey.enabled) {
-            userInterfaceAdapterPort.send(outputOf(shellOf("Press Enter to continue.")))
-            userInterfaceAdapterPort.sendLineBreak()
-            return
+        when {
+            !globalHotkey.enabled -> {
+                userInterfaceAdapterPort.send(outputOf(shellOf("Press Enter to continue.")))
+            }
+
+            !hotkeyRegistered -> {
+                val key = hotkeyKey()
+                userInterfaceAdapterPort.send(outputOf(shellOf("Global hotkey Ctrl+Shift+$key could not be registered."), SPECIAL))
+                userInterfaceAdapterPort.send(outputOf(shellOf("Press Enter to continue."), DEFAULT))
+            }
+
+            else -> {
+                val key = hotkeyKey()
+                userInterfaceAdapterPort.send(
+                    outputOf(shellOf("Ctrl+Shift+$key"), HIGHLIGHT),
+                    outputOf(shellOf(" or "), DEFAULT),
+                    outputOf(shellOf("Enter"), HIGHLIGHT),
+                    outputOf(shellOf(" to continue"), DEFAULT),
+                )
+            }
         }
-        if (!hotkeyRegistered) {
-            val key = hotkeyKey()
-            userInterfaceAdapterPort.send(outputOf(shellOf("Global hotkey Ctrl+Shift+$key could not be registered."), SPECIAL))
-            userInterfaceAdapterPort.send(outputOf(shellOf("Press Enter to continue."), DEFAULT))
-            userInterfaceAdapterPort.sendLineBreak()
-            return
-        }
-        val key = hotkeyKey()
-        userInterfaceAdapterPort.send(
-            outputOf(shellOf("Ctrl+Shift+$key"), HIGHLIGHT),
-            outputOf(shellOf(" or "), DEFAULT),
-            outputOf(shellOf("Enter"), HIGHLIGHT),
-            outputOf(shellOf(" to continue"), DEFAULT),
-        )
         userInterfaceAdapterPort.sendLineBreak()
     }
 
     private fun registerHotkeyIfNeeded(steps: List<Step>): RegisteredGlobalHotkey? {
-        if (steps.size <= 1 || !configuration.application.flow.globalHotkey.enabled) {
+        if (steps.size <= 1 || !globalHotkey.enabled) {
             return null
         }
         return globalHotkeyAdapterPort.register(hotkeyKeyChar())
@@ -111,25 +129,23 @@ class UseCommandHandler(
         is Step.Yolk -> showYolk(step.yolkView, registeredHotkey)
     }
 
-    private fun copy(step: Step.Copy, registeredHotkey: RegisteredGlobalHotkey?, hasMoreSteps: Boolean): Boolean {
+    private fun copy(step: Step.Copy, registeredHotkey: RegisteredGlobalHotkey?, hasMoreSteps: Boolean): Boolean =
+        copyToClipboard(step) && (!hasMoreSteps || awaitNextAction(registeredHotkey, WAIT_FOREVER_MILLISECONDS))
+
+    private fun copyToClipboard(step: Step.Copy): Boolean {
         var copied = false
-        step.secret.useScrambled {
-            val clipboardResult = clipboardAdapterPort.post(outputOf(it))
-            if (clipboardResult.failure) {
+        step.secret.useScrambled { shell ->
+            if (clipboardAdapterPort.post(outputOf(shell)).failure) {
                 abort("${step.label} could not be copied to clipboard")
-                return false
+            } else {
+                copied = true
+                userInterfaceAdapterPort.send(
+                    outputOf(shellOf(step.label), HIGHLIGHT),
+                    outputOf(shellOf(" copied to clipboard."), DEFAULT),
+                )
             }
-            copied = true
-            userInterfaceAdapterPort.send(
-                outputOf(shellOf(step.label), HIGHLIGHT),
-                outputOf(shellOf(" copied to clipboard."), DEFAULT),
-            )
         }
-        if (!copied) return false
-        if (!hasMoreSteps) {
-            return true
-        }
-        return awaitNextAction(registeredHotkey, WAIT_FOREVER_MILLISECONDS)
+        return copied
     }
 
     private fun showYolk(yolkView: YolkView, registeredHotkey: RegisteredGlobalHotkey?): Boolean {
@@ -150,23 +166,19 @@ class UseCommandHandler(
 
     private fun awaitNextAction(registeredHotkey: RegisteredGlobalHotkey?, milliseconds: Long): Boolean {
         var remainingMilliseconds = milliseconds
-        while (true) {
+        var interacted: Boolean
+        do {
             val pollInterval = remainingMilliseconds.coerceAtMost(POLL_INTERVAL_MILLISECONDS)
-            if (registeredHotkey?.awaitWithin(pollInterval) == true) {
-                registerInteraction()
-                return true
-            }
-            if (userInterfaceAdapterPort.receiveNextActionWithin(hotkeyKeyChar(), pollInterval)) {
-                registerInteraction()
-                return true
-            }
-            if (remainingMilliseconds != WAIT_FOREVER_MILLISECONDS) {
+            interacted = registeredHotkey?.awaitWithin(pollInterval) == true ||
+                userInterfaceAdapterPort.receiveNextActionWithin(hotkeyKeyChar(), pollInterval)
+            if (!interacted && remainingMilliseconds != WAIT_FOREVER_MILLISECONDS) {
                 remainingMilliseconds -= pollInterval
             }
-            if (remainingMilliseconds == 0L) {
-                return false
-            }
+        } while (!interacted && remainingMilliseconds != 0L)
+        if (interacted) {
+            registerInteraction()
         }
+        return interacted
     }
 
     private fun abort(reason: String) {
@@ -178,7 +190,7 @@ class UseCommandHandler(
         command.invalidateInput()
     }
 
-    private fun hotkeyKey() = configuration.application.flow.globalHotkey.key.uppercase(Locale.ROOT)
+    private fun hotkeyKey() = globalHotkey.key.uppercase(Locale.ROOT)
     private fun hotkeyKeyChar() = hotkeyKey().single()
 
     private sealed interface Step {

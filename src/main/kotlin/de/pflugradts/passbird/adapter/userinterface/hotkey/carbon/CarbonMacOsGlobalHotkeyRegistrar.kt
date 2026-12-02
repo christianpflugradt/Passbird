@@ -1,4 +1,3 @@
-@file:Suppress("ktlint:standard:function-naming")
 
 package de.pflugradts.passbird.adapter.userinterface.hotkey.carbon
 
@@ -10,6 +9,7 @@ import com.sun.jna.Structure
 import com.sun.jna.ptr.PointerByReference
 import de.pflugradts.passbird.adapter.userinterface.hotkey.PlatformHotkeyRegistrar
 import de.pflugradts.passbird.adapter.userinterface.hotkey.macOsKeyCode
+import de.pflugradts.passbird.adapter.userinterface.hotkey.nativeLibraryOptions
 import de.pflugradts.passbird.application.RegisteredGlobalHotkey
 import java.util.concurrent.Semaphore
 import java.util.concurrent.TimeUnit
@@ -63,8 +63,12 @@ internal class CarbonMacOsHotkeyRuntime(
     private val mainThreadExecutor: CarbonMacOsMainThreadExecutor = CarbonMacOsRuntimeContextExecutor,
 ) : CarbonHotkeyRuntime {
     override fun open(keyCode: Int, onNextAction: () -> Unit): CarbonMacOsHotkeySession? = mainThreadExecutor.dispatch {
-        applicationRuntime.sharedApplication() ?: return@dispatch null
-        val eventTarget = carbon.GetApplicationEventTarget() ?: return@dispatch null
+        applicationRuntime.sharedApplication()
+            ?.let { carbon.getApplicationEventTarget() }
+            ?.let { eventTarget -> installHotkey(eventTarget, keyCode, onNextAction) }
+    }
+
+    private fun installHotkey(eventTarget: Pointer, keyCode: Int, onNextAction: () -> Unit): CarbonMacOsHotkeySession? {
         val eventType = CarbonEventTypeSpec().apply {
             eventClass = CARBON_EVENT_CLASS_KEYBOARD
             eventKind = CARBON_EVENT_HOTKEY_PRESSED
@@ -75,42 +79,71 @@ internal class CarbonMacOsHotkeyRuntime(
             CARBON_SUCCESS
         }
         val eventHandlerReference = PointerByReference()
-        if (carbon.InstallEventHandler(eventTarget, eventHandler, 1, eventType, Pointer.NULL, eventHandlerReference) != CARBON_SUCCESS) {
-            return@dispatch null
+        val handlerInstalled = carbon.installEventHandler(
+            target = eventTarget,
+            handler = eventHandler,
+            numTypes = 1,
+            eventTypes = eventType,
+            userData = Pointer.NULL,
+            eventHandlerRef = eventHandlerReference,
+        ) == CARBON_SUCCESS
+        return if (handlerInstalled) {
+            registerHotkey(
+                eventTarget = eventTarget,
+                keyCode = keyCode,
+                eventHandler = eventHandler,
+                eventHandlerReference = eventHandlerReference,
+            )
+        } else {
+            null
         }
+    }
+
+    private fun registerHotkey(
+        eventTarget: Pointer,
+        keyCode: Int,
+        eventHandler: Carbon.EventHandler,
+        eventHandlerReference: PointerByReference,
+    ): CarbonMacOsHotkeySession? {
         val hotkeyReference = PointerByReference()
         val hotkeyId = CarbonEventHotkeyId.ByValue().apply {
             signature = CARBON_HOTKEY_SIGNATURE
             id = CARBON_HOTKEY_ID
             write()
         }
-        if (
-            carbon.RegisterEventHotKey(
-                keyCode,
-                CARBON_CONTROL_KEY or CARBON_SHIFT_KEY,
-                hotkeyId,
-                eventTarget,
-                0,
-                hotkeyReference,
-            ) != CARBON_SUCCESS
-        ) {
-            eventHandlerReference.value?.let(carbon::RemoveEventHandler)
-            return@dispatch null
+        val hotkeyRegistered = carbon.registerEventHotKey(
+            keyCode = keyCode,
+            modifiers = CARBON_CONTROL_KEY or CARBON_SHIFT_KEY,
+            hotkeyId = hotkeyId,
+            target = eventTarget,
+            options = 0,
+            hotkeyRef = hotkeyReference,
+        ) == CARBON_SUCCESS
+        return if (hotkeyRegistered) {
+            CarbonMacOsHotkeyLoop(
+                carbon = carbon,
+                hotkeyReference = hotkeyReference.value,
+                eventHandlerReference = eventHandlerReference.value,
+                eventHandler = eventHandler,
+                mainThreadExecutor = mainThreadExecutor,
+            )
+        } else {
+            eventHandlerReference.value?.let(carbon::removeEventHandler)
+            null
         }
-        CarbonMacOsHotkeyLoop(carbon, hotkeyReference.value, eventHandlerReference.value, eventHandler, mainThreadExecutor)
     }
 }
 
 internal object CarbonMacOsRuntimeContextExecutor : CarbonMacOsMainThreadExecutor {
     override fun <T> dispatch(work: () -> T): T = CarbonMacOsRuntimeContext.dispatch(work)
-        ?: throw IllegalStateException("Carbon macOS main thread runtime is not active")
+        ?: error("Carbon macOS main thread runtime is not active")
 }
 
 internal class CarbonMacOsHotkeyLoop(
     private val carbon: Carbon,
     private val hotkeyReference: Pointer?,
     private val eventHandlerReference: Pointer?,
-    @Suppress("UNUSED_PARAMETER") private val eventHandler: Carbon.EventHandler,
+    val eventHandler: Carbon.EventHandler,
     private val mainThreadExecutor: CarbonMacOsMainThreadExecutor,
 ) : CarbonMacOsHotkeySession {
     private val closed = AtomicBoolean(false)
@@ -119,8 +152,8 @@ internal class CarbonMacOsHotkeyLoop(
         if (closed.compareAndSet(false, true)) {
             runCatching {
                 mainThreadExecutor.dispatch {
-                    hotkeyReference?.let(carbon::UnregisterEventHotKey)
-                    eventHandlerReference?.let(carbon::RemoveEventHandler)
+                    hotkeyReference?.let(carbon::unregisterEventHotKey)
+                    eventHandlerReference?.let(carbon::removeEventHandler)
                 }
             }
         }
@@ -128,8 +161,8 @@ internal class CarbonMacOsHotkeyLoop(
 }
 
 internal interface Carbon : Library {
-    fun GetApplicationEventTarget(): Pointer?
-    fun InstallEventHandler(
+    fun getApplicationEventTarget(): Pointer?
+    fun installEventHandler(
         target: Pointer,
         handler: EventHandler,
         numTypes: Int,
@@ -138,7 +171,7 @@ internal interface Carbon : Library {
         eventHandlerRef: PointerByReference,
     ): Int
 
-    fun RegisterEventHotKey(
+    fun registerEventHotKey(
         keyCode: Int,
         modifiers: Int,
         hotkeyId: CarbonEventHotkeyId.ByValue,
@@ -147,8 +180,8 @@ internal interface Carbon : Library {
         hotkeyRef: PointerByReference,
     ): Int
 
-    fun UnregisterEventHotKey(hotkeyRef: Pointer): Int
-    fun RemoveEventHandler(eventHandlerRef: Pointer): Int
+    fun unregisterEventHotKey(hotkeyRef: Pointer): Int
+    fun removeEventHandler(eventHandlerRef: Pointer): Int
 
     fun interface EventHandler : Callback {
         fun callback(nextHandler: Pointer?, event: Pointer?, userData: Pointer?): Int
@@ -158,6 +191,15 @@ internal interface Carbon : Library {
         fun instance(): Carbon = Native.load(
             "/System/Library/Frameworks/Carbon.framework/Frameworks/HIToolbox.framework/HIToolbox",
             Carbon::class.java,
+            nativeLibraryOptions(
+                listOf(
+                    "GetApplicationEventTarget",
+                    "InstallEventHandler",
+                    "RegisterEventHotKey",
+                    "UnregisterEventHotKey",
+                    "RemoveEventHandler",
+                ),
+            ),
         )
     }
 }
@@ -182,10 +224,7 @@ internal open class CarbonEventHotkeyId : Structure() {
     class ByValue : CarbonEventHotkeyId(), Structure.ByValue
 }
 
-private fun fourCC(value: String) = (value[0].code shl 24) or
-    (value[1].code shl 16) or
-    (value[2].code shl 8) or
-    value[3].code
+private fun fourCC(value: String) = value.fold(0) { code, char -> code shl Byte.SIZE_BITS or char.code }
 
 private const val CARBON_CONTROL_KEY = 1 shl 12
 private const val CARBON_SHIFT_KEY = 1 shl 9

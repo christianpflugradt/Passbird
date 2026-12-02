@@ -4,13 +4,13 @@ import de.pflugradts.passbird.application.commandhandling.capabilities.CanPrintI
 import de.pflugradts.passbird.application.commandhandling.command.FavoriteInfoCommand
 import de.pflugradts.passbird.application.commandhandling.handler.TypedCommandHandler
 import de.pflugradts.passbird.application.commandhandling.handler.commandInfoOutputs
-class FavoriteInfoCommandHandler constructor(
+class FavoriteInfoCommandHandler(
     private val canPrintInfo: CanPrintInfo,
     private val userInterfaceAdapterPort: UserInterfaceAdapterPort,
 ) : TypedCommandHandler<FavoriteInfoCommand>(FavoriteInfoCommand::class.java) {
-    override fun handleCommand(@Suppress("UNUSED_PARAMETER") command: FavoriteInfoCommand) {
+    override fun handleCommand(command: FavoriteInfoCommand) {
         with(canPrintInfo) {
-            userInterfaceAdapterPort.send(*favoriteCommandOutputs().toTypedArray())
+            userInterfaceAdapterPort.send(favoriteCommandOutputs())
         }
     }
 
@@ -18,50 +18,58 @@ class FavoriteInfoCommandHandler constructor(
         add(outBold("\nAvailable Favorite commands:\n"))
         addAll(
             commandInfoOutputs(
-                "f?",
-                "(help)",
-                "Displays this help menu for Favorite commands.",
+                command = "f?",
+                action = "(help)",
+                description = "Displays this help menu for Favorite commands.",
                 commandColumnWidth = 15,
                 actionColumnWidth = 13,
             ),
         )
         addAll(
             commandInfoOutputs(
-                "f",
-                "(info)",
-                "Lists the favorite EggIds for the current Nest.",
+                command = "f",
+                action = "(info)",
+                description = "Lists the favorite EggIds for the current Nest.",
                 commandColumnWidth = 15,
                 actionColumnWidth = 13,
             ),
         )
         addAll(
             commandInfoOutputs(
-                "f[0-9]",
-                "(copy)",
-                "Copies the EggId from the specified Favorite Slot to the clipboard.",
+                command = "f[0-9]",
+                action = "(copy)",
+                description = "Copies the EggId from the specified Favorite Slot to the clipboard.",
                 commandColumnWidth = 15,
                 actionColumnWidth = 13,
             ),
         )
         addAll(
             commandInfoOutputs(
-                "f[0-9]Command",
-                "(use)",
-                "Executes the specified command using the EggId from the given Favorite Slot.",
+                command = "f[0-9]Command",
+                action = "(use)",
+                description = "Executes the specified command using the EggId from the given Favorite Slot.",
                 commandColumnWidth = 15,
                 actionColumnWidth = 13,
             ),
         )
         addAll(
             commandInfoOutputs(
-                "f+[0-9][EggId]",
-                "(assign)",
-                "Assigns the specified EggId to the given Favorite Slot.",
+                command = "f+[0-9][EggId]",
+                action = "(assign)",
+                description = "Assigns the specified EggId to the given Favorite Slot.",
                 commandColumnWidth = 15,
                 actionColumnWidth = 13,
             ),
         )
-        addAll(commandInfoOutputs("f-[0-9]", null, "Clears the specified Favorite Slot.", commandColumnWidth = 15, actionColumnWidth = 13))
+        addAll(
+            commandInfoOutputs(
+                command = "f-[0-9]",
+                action = null,
+                description = "Clears the specified Favorite Slot.",
+                commandColumnWidth = 15,
+                actionColumnWidth = 13,
+            ),
+        )
         add(out("\n"))
     }
 }

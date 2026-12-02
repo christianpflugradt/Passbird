@@ -21,9 +21,9 @@ class UseMemoryCommandHandler(
         var delegated = false
         passwordService.viewMemoryEntry(command.slot).ifPresentOrElse(
             block = { memory ->
-                memory.useScrambled {
+                memory.useScrambled { shell ->
                     delegated = true
-                    inputHandler().handleInput(inputOf(command.argument + it))
+                    inputHandler().handleInput(inputOf(command.argument + shell))
                     commandExecutionTracker.mark(commandExecutionTracker.lastCompletedOutcome())
                 }
             },

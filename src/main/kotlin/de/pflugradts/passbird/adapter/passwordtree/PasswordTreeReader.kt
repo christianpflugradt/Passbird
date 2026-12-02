@@ -11,16 +11,19 @@ import de.pflugradts.passbird.application.toFileName
 import de.pflugradts.passbird.application.util.FAILURE_EXIT_STATUS
 import de.pflugradts.passbird.application.util.SystemOperation
 import de.pflugradts.passbird.domain.model.shell.EncryptedShell.Companion.encryptedShellOf
+import de.pflugradts.passbird.domain.model.shell.Shell
 import de.pflugradts.passbird.domain.model.shell.Shell.Companion.emptyShell
 import de.pflugradts.passbird.domain.service.password.encryption.CryptoProvider
 import de.pflugradts.passbird.domain.service.password.tree.EggStreamSupplier
-class PasswordTreeReader constructor(
+class PasswordTreeReader(
     private val systemOperation: SystemOperation,
     private val configuration: ReadableConfiguration,
     private val cryptoProvider: CryptoProvider,
     private val passwordTreeEnvelope: PasswordTreeEnvelope,
     private val passwordTreePayloadReader: PasswordTreePayloadReader,
 ) {
+    private val filePath get() =
+        systemOperation.resolvePath(configuration.adapter.passwordTree.location.toDirectory(), PASSWORD_TREE_FILENAME.toFileName())
     fun restore(): EggStreamSupplier {
         val shell = readFromDisk()
         val snapshot = tryCatching {
@@ -31,32 +34,26 @@ class PasswordTreeReader constructor(
             }
         }
             .onFailure(::abortRestore)
-            .getOrNull()!!
-        return EggStreamSupplier({ snapshot.eggs.stream() }, snapshot.memory, snapshot.favorites, snapshot.nests)
+            .getOrThrow()
+        return EggStreamSupplier(
+            delegate = { snapshot.eggs.stream() },
+            memory = snapshot.memory,
+            favorites = snapshot.favorites,
+            nests = snapshot.nests,
+        )
     }
 
-    private fun readFromDisk() = tryCatching {
-        if (!systemOperation.exists(filePath)) {
-            return@tryCatching emptyShell()
-        }
-        systemOperation.readBytesFromFile(filePath).let {
-            if (it.isEmpty()) {
-                throw IllegalStateException("Unsupported password tree format.")
-            }
-            val payload = when {
-                passwordTreeEnvelope.isCurrent(it) -> passwordTreeEnvelope.unwrap(it)
-                else -> throw IllegalStateException("Unsupported password tree format.")
-            }
-            cryptoProvider.decrypt(encryptedShellOf(payload))
-        }
-    }
+    private fun readFromDisk() = tryCatching { if (systemOperation.exists(filePath)) decryptStoredPasswordTree() else emptyShell() }
         .onFailure(::abortRestore)
-        .getOrNull()!!
+        .getOrThrow()
+    private fun decryptStoredPasswordTree(): Shell {
+        val storedBytes = systemOperation.readBytesFromFile(filePath)
+        check(storedBytes.isNotEmpty() && passwordTreeEnvelope.isCurrent(storedBytes)) { "Unsupported password tree format." }
+        return cryptoProvider.decrypt(encryptedShellOf(passwordTreeEnvelope.unwrap(storedBytes)))
+    }
     private fun abortRestore(ex: Exception): Nothing {
         reportFailure(DecryptPasswordTreeFailure(filePath, ex))
         systemOperation.exit(FAILURE_EXIT_STATUS)
         throw ex
     }
-    private val filePath get() =
-        systemOperation.resolvePath(configuration.adapter.passwordTree.location.toDirectory(), PASSWORD_TREE_FILENAME.toFileName())
 }

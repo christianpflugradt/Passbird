@@ -4,11 +4,11 @@ data class MigrationRequest(
     val pendingMigrations: Set<PendingMigration>,
 ) {
     val required get() = pendingMigrations.isNotEmpty()
-    operator fun plus(other: MigrationRequest) = MigrationRequest(pendingMigrations + other.pendingMigrations)
     companion object {
         fun empty() = MigrationRequest(emptySet())
     }
 }
+operator fun MigrationRequest.plus(other: MigrationRequest) = MigrationRequest(pendingMigrations + other.pendingMigrations)
 interface PreLaunchMigrationDetector {
     fun detect(): MigrationRequest
 }
@@ -20,17 +20,17 @@ interface Migration {
     val order: Int
     fun run()
 }
-class PreLaunchMigrationLocator constructor(
+class PreLaunchMigrationLocator(
     private val detectors: Set<PreLaunchMigrationDetector>,
 ) {
     fun detect() = detectors.fold(MigrationRequest.empty()) { request, detector -> request + detector.detect() }
 }
-class AuthenticatedMigrationLocator constructor(
+class AuthenticatedMigrationLocator(
     private val detectors: Set<AuthenticatedMigrationDetector>,
 ) {
     fun detect() = detectors.fold(MigrationRequest.empty()) { request, detector -> request + detector.detect() }
 }
-class MigrationRunner constructor(
+class MigrationRunner(
     private val migrations: Set<Migration>,
 ) {
     fun run(request: MigrationRequest) {
@@ -39,7 +39,7 @@ class MigrationRunner constructor(
         request.pendingMigrations
             .map { pendingMigration ->
                 registeredMigrations[pendingMigration.id]
-                    ?: throw IllegalStateException("No migration registered for '${pendingMigration.id}'.")
+                    ?: error("No migration registered for '${pendingMigration.id}'.")
             }
             .sortedBy(Migration::order)
             .forEach(Migration::run)

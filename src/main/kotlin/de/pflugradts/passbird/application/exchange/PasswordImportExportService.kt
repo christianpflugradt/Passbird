@@ -17,7 +17,7 @@ import de.pflugradts.passbird.domain.model.slot.Slot.Companion.slotAt
 import de.pflugradts.passbird.domain.service.eventhandling.EventRegistry
 import de.pflugradts.passbird.domain.service.nest.NestService
 import de.pflugradts.passbird.domain.service.password.PasswordService
-class PasswordImportExportService constructor(
+class PasswordImportExportService(
     private val exchangeFactory: ExchangeFactory,
     private val passwordService: PasswordService,
     private val nestService: NestService,
@@ -84,18 +84,24 @@ class PasswordImportExportService constructor(
                                     first = ShellPair(eggId, passwordService.viewPassword(eggId).get()),
                                     second = passwordService.viewProteinTypes(eggId).toShellList()
                                         .zip(passwordService.viewProteinStructures(eggId).toShellList()),
-                                    yolk = passwordService.viewYolk(eggId).orNull()?.let {
-                                        PasswordYolkInfo(it.secret, it.algorithm, it.digits, it.periodSeconds)
+                                    yolk = passwordService.viewYolk(eggId).orNull()?.let { yolk ->
+                                        PasswordYolkInfo(
+                                            secret = yolk.secret,
+                                            algorithm = yolk.algorithm,
+                                            digits = yolk.digits,
+                                            periodSeconds = yolk.periodSeconds,
+                                        )
                                     },
                                 )
-                            }.toList()
+                            }
+                            .toList()
                     }
             } finally {
                 nestService.moveToNestAt(currentNest.slot)
             }
             var exported = false
             exchangeFactory.createPasswordExchange().send(eggsByNest, password).onSuccess {
-                eventRegistry.register(EggsExported(eggsByNest.values.sumOf { it.size }))
+                eventRegistry.register(EggsExported(eggsByNest.values.sumOf { infos -> infos.size }))
                 eventRegistry.processEvents()
                 exported = true
             }
@@ -105,14 +111,17 @@ class PasswordImportExportService constructor(
         }
     }
     private fun PasswordInfoMap.scrambleShells() {
-        values.flatten().forEach {
-            it.first.first.scramble()
-            it.first.second.scramble()
-            it.second.forEach { protein ->
+        values.flatten().forEach { entry ->
+            entry.first.first.scramble()
+            entry.first.second.scramble()
+            entry.second.forEach { protein ->
                 protein.first.scramble()
                 protein.second.scramble()
             }
-            it.yolk?.secret?.scramble()
+            val yolk = entry.yolk
+            if (yolk != null) {
+                yolk.secret.scramble()
+            }
         }
     }
     private fun receiveImportData(password: CharArray) = exchangeFactory.createPasswordExchange().receive(password)
@@ -128,54 +137,74 @@ class PasswordImportExportService constructor(
         }
         if (imports.any { (nest, targetSlot, _) -> nestIdentityConflicts(nest, targetSlot) }) {
             reportFailure(ImportFailure(IllegalStateException("Imported NestId does not match occupied target slot")))
-            return
+        } else {
+            importChecked(imports)
         }
+    }
+
+    private fun importChecked(imports: List<Triple<Nest, Slot, List<PasswordInfo>>>) {
         val currentNest = nestService.currentNest()
-        var importedEggCount = 0
-        try {
-            imports.forEach { (nest, targetSlot, passwordInfos) ->
-                val deployedNest = nestService.atNestSlot(targetSlot)
-                if (deployedNest.isEmpty) {
-                    if (nestService.place(nest.viewNestId(), targetSlot).failure) {
-                        eventRegistry.clearEvents()
-                        return
-                    }
-                }
-                nestService.moveToNestAt(targetSlot)
-                passwordInfos.forEach { passwordInfo ->
-                    if (putEgg(passwordInfo.first.first, passwordInfo.first.second).failure) {
-                        eventRegistry.clearEvents()
-                        return
-                    }
-                    if (!importProteins(passwordInfo)) {
-                        return
-                    }
-                    if (!importYolk(passwordInfo)) {
-                        return
-                    }
-                    importedEggCount++
-                }
-            }
+        val importedEggCount = try {
+            importAll(imports)
         } finally {
             nestService.moveToNestAt(currentNest.slot)
         }
-        eventRegistry.register(EggsImported(importedEggCount))
-        eventRegistry.processEvents()
+        if (importedEggCount != null) {
+            eventRegistry.register(EggsImported(importedEggCount))
+            eventRegistry.processEvents()
+        }
     }
+
+    private fun importAll(imports: List<Triple<Nest, Slot, List<PasswordInfo>>>): Int? {
+        var importedEggCount = 0
+        val completed = imports.all { (nest, targetSlot, passwordInfos) ->
+            placeNestAndMoveTo(nest, targetSlot) &&
+                passwordInfos.all { passwordInfo ->
+                    importEgg(passwordInfo).also { imported -> if (imported) importedEggCount++ }
+                }
+        }
+        return importedEggCount.takeIf { completed }
+    }
+
+    private fun placeNestAndMoveTo(nest: Nest, targetSlot: Slot): Boolean {
+        val placed = !nestService.atNestSlot(targetSlot).isEmpty || nestService.place(nest.viewNestId(), targetSlot).success
+        if (placed) {
+            nestService.moveToNestAt(targetSlot)
+        } else {
+            eventRegistry.clearEvents()
+        }
+        return placed
+    }
+
+    private fun importEgg(passwordInfo: PasswordInfo): Boolean {
+        if (putEgg(passwordInfo.first.first, passwordInfo.first.second).failure) {
+            eventRegistry.clearEvents()
+            return false
+        }
+        return importProteins(passwordInfo) && importYolk(passwordInfo)
+    }
+
     private fun nestIdentityConflicts(nest: Nest, targetSlot: Slot) = nestService.atNestSlot(targetSlot)
         .map { deployedNest -> deployedNest.viewNestId() != nest.viewNestId() }
         .orElse(false)
-    private fun importProteins(passwordInfo: PasswordInfo): Boolean {
-        passwordInfo.second.forEachIndexed { index, shellPair ->
-            if (shellPair.first.isNotEmpty && shellPair.second.isNotEmpty) {
-                if (putProtein(passwordInfo.first.first, slotAt(index), shellPair.first, shellPair.second).failure) {
-                    eventRegistry.clearEvents()
-                    return false
-                }
-            }
-        }
-        return true
+    private fun importProteins(passwordInfo: PasswordInfo): Boolean = passwordInfo.second.withIndex().all { (index, shellPair) ->
+        val importable = shellPair.first.isNotEmpty && shellPair.second.isNotEmpty
+        !importable || proteinImported(passwordInfo, index, shellPair)
     }
+
+    private fun proteinImported(passwordInfo: PasswordInfo, index: Int, shellPair: ShellPair): Boolean {
+        val imported = putProtein(
+            eggIdShell = passwordInfo.first.first,
+            slot = slotAt(index),
+            typeShell = shellPair.first,
+            structureShell = shellPair.second,
+        ).success
+        if (!imported) {
+            eventRegistry.clearEvents()
+        }
+        return imported
+    }
+
     private fun importYolk(passwordInfo: PasswordInfo): Boolean {
         val yolk = passwordInfo.yolk ?: return true
         val eggIdShellCopy = passwordInfo.first.first.copy()
@@ -232,4 +261,6 @@ class PasswordImportExportService constructor(
         .toList()
         .toSet()
 }
-fun Option<List<Option<Shell>>>.toShellList() = map { list -> list.map { it.orElse(emptyShell()) } }.orElse(List(10) { emptyShell() })
+fun Option<List<Option<Shell>>>.toShellList() = map { list ->
+    list.map { it.orElse(emptyShell()) }
+}.orElse(List(Slot.entries.size) { emptyShell() })

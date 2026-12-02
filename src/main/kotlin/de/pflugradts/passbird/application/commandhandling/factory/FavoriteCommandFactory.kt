@@ -16,12 +16,12 @@ class FavoriteCommandFactory : SpecialCommandFactory() {
     private fun constructWithoutData(command: Shell) = when (command.size) {
         1 -> ViewFavoriteCommand()
         2 -> constructSizeTwoCommand(command)
-        3 -> constructSizeThreeCommand(command)
+        SIZE_THREE -> constructSizeThreeCommand(command)
         else -> null
     }
     private fun constructWithData(command: Shell, input: Input) = when (command.size) {
         2 -> command.takeIf { it.isSlotted() }?.let { UseFavoriteCommand(it.getSlot(), input) }
-        3 -> constructAddCommand(command, input)
+        SIZE_THREE -> constructAddCommand(command, input)
         else -> null
     }
     private fun constructSizeTwoCommand(command: Shell) = when {

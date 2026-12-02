@@ -11,7 +11,7 @@ import java.util.Queue
 import java.util.logging.Level
 import java.util.logging.Logger
 
-class PassbirdEventRegistry constructor(
+class PassbirdEventRegistry(
     eventHandlers: Set<EventHandler>,
 ) : EventRegistry {
     private val eventHandlers = eventHandlers.toList()
@@ -93,5 +93,5 @@ class PassbirdEventRegistry constructor(
 private fun Throwable.asRuntimeException() = this as? RuntimeException ?: RuntimeException(this)
 
 private fun Throwable.throwIfFatal() {
-    if (this is VirtualMachineError || this is ThreadDeath || this is LinkageError) throw this
+    if (this is VirtualMachineError || this is LinkageError) throw this
 }

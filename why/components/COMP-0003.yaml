@@ -16,6 +16,7 @@ must_not:
   - Do not access concrete filesystem, terminal, clipboard or exchange adapters.
   - Do not report a mutation as successful before its required sync succeeds.
 files:
+  - src/main/kotlin/de/pflugradts/kotlinextensions/NullableText.kt
   - src/main/kotlin/de/pflugradts/kotlinextensions/Option.kt
   - src/main/kotlin/de/pflugradts/kotlinextensions/TryResult.kt
   - src/main/kotlin/de/pflugradts/passbird/application/SensitiveShell.kt

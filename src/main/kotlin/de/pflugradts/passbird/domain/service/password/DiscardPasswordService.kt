@@ -8,7 +8,7 @@ import de.pflugradts.passbird.domain.service.eventhandling.EventRegistry
 import de.pflugradts.passbird.domain.service.nest.NestService
 import de.pflugradts.passbird.domain.service.password.encryption.CryptoProvider
 import de.pflugradts.passbird.domain.service.password.tree.EggRepository
-class DiscardPasswordService constructor(
+class DiscardPasswordService(
     cryptoProvider: CryptoProvider,
     eggRepository: EggRepository,
     eventRegistry: EventRegistry,
@@ -17,26 +17,28 @@ class DiscardPasswordService constructor(
     private val nestService: NestService,
     private val currentEpochDaySupplier: () -> Int,
 ) : CommonPasswordServiceCapabilities(cryptoProvider, eggRepository, eventRegistry, memoryUpdateControl) {
-    fun discardEgg(eggIdShell: Shell, currentEpochDay: Int): TryResult<Unit> = findWithoutUpdatingMemory(eggIdShell)
-        .ifPresentOrElse(
-            {
-                eggRepository.discardFavorites(it.associatedNest(), it.viewEggId())
-                eggRepository.discardMemory(it.associatedNest(), it.viewEggId())
-                it.trash(currentEpochDay)
+    fun discardEgg(eggIdShell: Shell, currentEpochDay: Int): TryResult<Unit> {
+        findWithoutUpdatingMemory(eggIdShell).ifPresentOrElse(
+            { egg ->
+                eggRepository.discardFavorites(egg.associatedNest(), egg.viewEggId())
+                eggRepository.discardMemory(egg.associatedNest(), egg.viewEggId())
+                egg.trash(currentEpochDay)
             },
             { eventRegistry.register(EggNotFound(eggIdShell)) },
         )
-        .let { processEventsAndSync() }
-    fun discardEggPermanently(eggIdShell: Shell): TryResult<Unit> = findIncludingTrashed(eggIdShell, nestService.currentNest().slot)
-        .ifPresentOrElse(
-            {
-                eggRepository.discardFavorites(it.associatedNest(), it.viewEggId())
-                eggRepository.discardMemory(it.associatedNest(), it.viewEggId())
-                it.discard()
+        return processEventsAndSync()
+    }
+    fun discardEggPermanently(eggIdShell: Shell): TryResult<Unit> {
+        findIncludingTrashed(eggIdShell, nestService.currentNest().slot).ifPresentOrElse(
+            { egg ->
+                eggRepository.discardFavorites(egg.associatedNest(), egg.viewEggId())
+                eggRepository.discardMemory(egg.associatedNest(), egg.viewEggId())
+                egg.discard()
             },
             { eventRegistry.register(EggNotFound(eggIdShell)) },
         )
-        .let { processEventsAndSync() }
+        return processEventsAndSync()
+    }
     fun restoreEgg(eggIdShell: Shell): TryResult<RestoreEggResult> = findTrashed(eggIdShell).map { egg ->
         val fallbackToDefault = egg.associatedNest() != Slot.DEFAULT && nestService.atNestSlot(egg.associatedNest()).isEmpty
         val targetSlot = if (fallbackToDefault) {
@@ -82,10 +84,14 @@ class DiscardPasswordService constructor(
             success(0)
         }
     }
-    fun discardProtein(eggIdShell: Shell, slot: Slot): TryResult<Unit> = findWithoutUpdatingMemory(eggIdShell)
-        .ifPresentOrElse({ it.discardProtein(slot) }, { eventRegistry.register(EggNotFound(eggIdShell)) })
-        .let { processEventsAndSync() }
-    fun discardYolk(eggIdShell: Shell): TryResult<Unit> = findWithoutUpdatingMemory(eggIdShell)
-        .ifPresentOrElse({ it.discardYolk() }, { eventRegistry.register(EggNotFound(eggIdShell)) })
-        .let { processEventsAndSync() }
+    fun discardProtein(eggIdShell: Shell, slot: Slot): TryResult<Unit> {
+        findWithoutUpdatingMemory(eggIdShell)
+            .ifPresentOrElse({ it.discardProtein(slot) }, { eventRegistry.register(EggNotFound(eggIdShell)) })
+        return processEventsAndSync()
+    }
+    fun discardYolk(eggIdShell: Shell): TryResult<Unit> {
+        findWithoutUpdatingMemory(eggIdShell)
+            .ifPresentOrElse({ it.discardYolk() }, { eventRegistry.register(EggNotFound(eggIdShell)) })
+        return processEventsAndSync()
+    }
 }

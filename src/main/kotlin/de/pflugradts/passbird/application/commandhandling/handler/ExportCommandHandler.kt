@@ -15,7 +15,7 @@ import de.pflugradts.passbird.domain.model.transfer.OutputFormatting.OPERATION_A
 import de.pflugradts.passbird.domain.service.nest.NestService
 import de.pflugradts.passbird.domain.service.password.provider.PasswordProvider
 import java.util.Arrays
-class ExportCommandHandler constructor(
+class ExportCommandHandler(
     private val canListAvailableNests: CanListAvailableNests,
     private val configuration: ReadableConfiguration,
     private val importExportService: ImportExportService,
@@ -40,7 +40,9 @@ class ExportCommandHandler constructor(
                 return
             }
 
-            is PasswordPromptResult.Provided -> passwordPrompt.password
+            is PasswordPromptResult.Provided -> {
+                passwordPrompt.password
+            }
         }
         try {
             val exported = if (command.selective) {
@@ -109,10 +111,7 @@ class ExportCommandHandler constructor(
         ).shell.toChars()
         val passwordsMatch = password.contentEquals(repeated)
         return try {
-            when {
-                passwordsMatch -> PasswordPromptResult.Provided(ExportPassword(password))
-                else -> PasswordPromptResult.Mismatched
-            }
+            if (passwordsMatch) PasswordPromptResult.Provided(ExportPassword(password)) else PasswordPromptResult.Mismatched
         } finally {
             Arrays.fill(repeated, '\u0000')
             if (!passwordsMatch) {

@@ -20,11 +20,13 @@ import de.pflugradts.passbird.domain.model.event.YolkDiscarded
 import de.pflugradts.passbird.domain.model.event.YolkUpdated
 import de.pflugradts.passbird.domain.model.shell.EncryptedShell
 import de.pflugradts.passbird.domain.model.shell.Shell.Companion.shellOf
+import de.pflugradts.passbird.domain.model.slot.Slot.Companion.FIRST_SLOT
+import de.pflugradts.passbird.domain.model.slot.Slot.Companion.LAST_SLOT
 import de.pflugradts.passbird.domain.model.transfer.Output.Companion.outputOf
 import de.pflugradts.passbird.domain.model.transfer.OutputFormatting.EVENT_HANDLED
 import de.pflugradts.passbird.domain.service.eventhandling.EventHandler
 import de.pflugradts.passbird.domain.service.password.encryption.CryptoProvider
-class ApplicationEventHandler constructor(
+class ApplicationEventHandler(
     private val cryptoProvider: CryptoProvider,
     private val userInterfaceAdapterPort: UserInterfaceAdapterPort,
     private val proteinEventOutputControl: ProteinEventOutputControl = ProteinEventOutputControl(),
@@ -68,7 +70,7 @@ class ApplicationEventHandler constructor(
         NestDiscarded::class.java to { handleNestDiscarded(it as NestDiscarded) },
     )
 
-    override fun handle(domainEvent: DomainEvent) = handlers.getValue(domainEvent.javaClass)(domainEvent)
+    override fun handle(domainEvent: DomainEvent): Unit = handlers.getValue(domainEvent.javaClass)(domainEvent)
 
     private fun handleEggCreated(eggCreated: EggCreated) {
         send("Egg '${decrypt(eggCreated.egg.viewEggId())}' successfully created.")
@@ -165,4 +167,4 @@ class ApplicationEventHandler constructor(
         }
     }
 }
-private fun nestSlotText(nestSlotIndex: Int) = if (nestSlotIndex in 1..9) "Nest at Slot $nestSlotIndex" else "Default Nest"
+private fun nestSlotText(nestSlotIndex: Int) = if (nestSlotIndex in FIRST_SLOT..LAST_SLOT) "Nest at Slot $nestSlotIndex" else "Default Nest"

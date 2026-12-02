@@ -1,6 +1,5 @@
 package de.pflugradts.passbird.application.commandhandling.handler.yolk
 
-import de.pflugradts.passbird.application.ClipboardAdapterPort
 import de.pflugradts.passbird.application.UserInterfaceAdapterPort
 import de.pflugradts.passbird.application.commandhandling.CommandExecutionTracker
 import de.pflugradts.passbird.application.commandhandling.command.ViewYolkCommand

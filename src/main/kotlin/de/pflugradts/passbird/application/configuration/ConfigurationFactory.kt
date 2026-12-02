@@ -7,30 +7,28 @@ import de.pflugradts.passbird.application.failure.reportFailure
 import de.pflugradts.passbird.application.toFileName
 import de.pflugradts.passbird.application.util.FAILURE_EXIT_STATUS
 import de.pflugradts.passbird.application.util.SystemOperation
-class ConfigurationFactory constructor(
+class ConfigurationFactory(
     private val systemOperation: SystemOperation,
     private val runContext: RunContext,
     private val configurationYamlMapper: ConfigurationYamlMapper = ConfigurationYamlMapper(),
 ) {
+    private val filePath get() = systemOperation.resolvePath(
+        runContext.homeDirectory,
+        CONFIGURATION_FILENAME.toFileName(),
+    )
     fun loadConfiguration() = if (!systemOperation.exists(filePath)) {
         Configuration(template = true)
     } else {
         configurationFromFile()
     }
-    private fun configurationFromFile() = tryCatching {
-        filePath.let {
-            it.toFile().inputStream().use(configurationYamlMapper::readConfiguration)
-        }
-    }.let { result ->
-        result.exceptionOrNull()?.let {
-            reportFailure(ConfigurationFailure(it))
+    private fun configurationFromFile(): Configuration {
+        val result = tryCatching { filePath.toFile().inputStream().use(configurationYamlMapper::readConfiguration) }
+        val failure = result.exceptionOrNull()
+        if (failure != null) {
+            reportFailure(ConfigurationFailure(failure))
             systemOperation.exit(FAILURE_EXIT_STATUS)
-            throw it
+            throw failure
         }
-        result.getOrNull()!!
+        return result.getOrThrow()
     }
-    private val filePath get() = systemOperation.resolvePath(
-        runContext.homeDirectory,
-        CONFIGURATION_FILENAME.toFileName(),
-    )
 }

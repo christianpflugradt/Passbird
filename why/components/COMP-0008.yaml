@@ -22,6 +22,7 @@ files:
   - src/main/kotlin/de/pflugradts/passbird/adapter/userinterface/CommandLineInterfaceService.kt
   - src/main/kotlin/de/pflugradts/passbird/adapter/userinterface/TerminalInputGateway.kt
   - src/main/kotlin/de/pflugradts/passbird/adapter/userinterface/hotkey/GlobalHotkeyService.kt
+  - src/main/kotlin/de/pflugradts/passbird/adapter/userinterface/hotkey/NativeFunctionMapper.kt
   - src/main/kotlin/de/pflugradts/passbird/adapter/userinterface/hotkey/carbon/CarbonMacOsApplicationLoopRunner.kt
   - src/main/kotlin/de/pflugradts/passbird/adapter/userinterface/hotkey/carbon/CarbonMacOsGlobalHotkeyRegistrar.kt
   - src/main/kotlin/de/pflugradts/passbird/application/ClipboardAdapterPort.kt

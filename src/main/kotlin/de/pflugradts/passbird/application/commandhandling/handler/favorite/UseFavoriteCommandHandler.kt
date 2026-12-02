@@ -7,6 +7,7 @@ import de.pflugradts.passbird.application.commandhandling.command.UseFavoriteCom
 import de.pflugradts.passbird.application.commandhandling.handler.TypedCommandHandler
 import de.pflugradts.passbird.application.useScrambled
 import de.pflugradts.passbird.domain.model.shell.Shell.Companion.shellOf
+import de.pflugradts.passbird.domain.model.transfer.Input
 import de.pflugradts.passbird.domain.model.transfer.Input.Companion.inputOf
 import de.pflugradts.passbird.domain.model.transfer.Output.Companion.outputOf
 import de.pflugradts.passbird.domain.service.password.MemoryUpdateControl
@@ -24,9 +25,9 @@ class UseFavoriteCommandHandler(
         var delegated = false
         passwordService.viewFavoriteEntry(command.slot).ifPresentOrElse(
             block = { favorite ->
-                favorite.useScrambled {
+                favorite.useScrambled { shell ->
                     delegated = true
-                    delegate(inputOf(command.argument + it))
+                    delegate(inputOf(command.argument + shell))
                     commandExecutionTracker.mark(commandExecutionTracker.lastCompletedOutcome())
                 }
             },
@@ -41,7 +42,7 @@ class UseFavoriteCommandHandler(
         if (!delegated) userInterfaceAdapterPort.sendLineBreak()
     }
 
-    private fun delegate(input: de.pflugradts.passbird.domain.model.transfer.Input) {
+    private fun delegate(input: Input) {
         if (updateOnFavoriteUse) {
             inputHandler().handleInput(input)
         } else {

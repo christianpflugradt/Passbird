@@ -7,7 +7,7 @@ import de.pflugradts.passbird.domain.service.nest.NestService
 import de.pflugradts.passbird.domain.service.password.NestStats
 import de.pflugradts.passbird.domain.service.password.PasswordService
 
-class HelpCommandHandler constructor(
+class HelpCommandHandler(
     private val canPrintInfo: CanPrintInfo,
     private val nestService: NestService,
     private val passwordService: PasswordService,
@@ -15,7 +15,7 @@ class HelpCommandHandler constructor(
 ) : TypedCommandHandler<HelpCommand>(HelpCommand::class.java) {
     override fun handleCommand(command: HelpCommand) {
         with(canPrintInfo) {
-            userInterfaceAdapterPort.send(*helpOutputs(command).toTypedArray())
+            userInterfaceAdapterPort.send(helpOutputs(command))
         }
     }
 
@@ -86,7 +86,7 @@ class HelpCommandHandler constructor(
         actionColumnWidth: Int = 14,
     ): List<Output> = buildList {
         commands.forEach { (command, action, description) ->
-            addAll(commandInfoOutputs(command, action, description, actionColumnWidth = actionColumnWidth))
+            addAll(commandInfoOutputs(command = command, action = action, description = description, actionColumnWidth = actionColumnWidth))
         }
     }
 
@@ -106,7 +106,7 @@ class HelpCommandHandler constructor(
     private fun allNestStats() = nestService.all(includeDefault = true)
         .filter { it.isPresent }
         .map { passwordService.viewNestStats(it.get().slot) }
-        .reduce(NestStats(0, 0, 0, 0, 0), ::sum)
+        .reduce(NestStats(eggs = 0, eggsWithYolks = 0, eggsWithProteins = 0, occupiedProteinSlots = 0, assignedFavorites = 0), ::sum)
 
     private fun activeNestCount() = nestService.all().filter { it.isPresent }.count().toInt()
 

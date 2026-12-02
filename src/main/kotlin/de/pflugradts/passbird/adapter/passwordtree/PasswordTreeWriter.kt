@@ -15,13 +15,15 @@ import de.pflugradts.passbird.domain.model.shell.Shell
 import de.pflugradts.passbird.domain.service.password.encryption.CryptoProvider
 import de.pflugradts.passbird.domain.service.password.tree.EggStreamSupplier
 import de.pflugradts.passbird.domain.service.password.tree.emptyMemory
-class PasswordTreeWriter constructor(
+class PasswordTreeWriter(
     private val systemOperation: SystemOperation,
     private val configuration: ReadableConfiguration,
     private val cryptoProvider: CryptoProvider,
     private val passwordTreeEnvelope: PasswordTreeEnvelope,
     private val passwordTreePayloadWriter: PasswordTreePayloadWriter,
 ) {
+    private val filePath get() =
+        systemOperation.resolvePath(configuration.adapter.passwordTree.location.toDirectory(), PASSWORD_TREE_FILENAME.toFileName())
     fun sync(eggSupplier: EggStreamSupplier): TryResult<Unit> {
         val eggs = eggSupplier.get().toList()
         return writeToDisk(
@@ -41,8 +43,5 @@ class PasswordTreeWriter constructor(
         } finally {
             shell.scramble()
         }
-        Unit
-    }.onFailure { reportFailure(WritePasswordTreeFailure(filePath, it)) }
-    private val filePath get() =
-        systemOperation.resolvePath(configuration.adapter.passwordTree.location.toDirectory(), PASSWORD_TREE_FILENAME.toFileName())
+    }.map {}.onFailure { reportFailure(WritePasswordTreeFailure(filePath, it)) }
 }

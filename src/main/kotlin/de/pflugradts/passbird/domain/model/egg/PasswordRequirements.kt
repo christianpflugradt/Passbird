@@ -15,7 +15,7 @@ class PasswordRequirements(
     fun isValid() = length > 0 &&
         length >= requiredCharacterTypeCount() &&
         (hasNumbers || hasLowercaseLetters || hasUppercaseLetters || hasSpecialCharacters) &&
-        (hasNumbers || hasLowercaseLetters || hasUppercaseLetters || unusedSpecialCharacters.length <= 20) &&
+        (hasNumbers || hasLowercaseLetters || hasUppercaseLetters || unusedSpecialCharacters.length <= MAX_UNUSED_SPECIAL_CHARACTERS) &&
         (!hasSpecialCharacters || availableSpecialCharacters().isNotEmpty())
 
     private fun requiredCharacterTypeCount() = listOf(
@@ -26,7 +26,11 @@ class PasswordRequirements(
     ).count { it }
 
     private fun availableSpecialCharacters() = (MIN_ASCII_VALUE until MAX_ASCII_VALUE)
+        .asSequence()
         .map { it.toChar() }
         .filter { plainValueOf(it).isSymbol }
         .filter { it !in unusedSpecialCharacters }
+        .toList()
 }
+
+private const val MAX_UNUSED_SPECIAL_CHARACTERS = 20

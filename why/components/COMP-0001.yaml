@@ -16,6 +16,7 @@ must_not:
 files:
   - src/main/kotlin/de/pflugradts/passbird/application/InactivityTerminationRequestedException.kt
   - src/main/kotlin/de/pflugradts/passbird/application/Main.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/MainLauncherRuntime.kt
   - src/main/kotlin/de/pflugradts/passbird/application/RunContext.kt
   - src/main/kotlin/de/pflugradts/passbird/application/StdinTerminationRequestedException.kt
   - src/main/kotlin/de/pflugradts/passbird/application/Values.kt

@@ -4,7 +4,7 @@ import de.pflugradts.passbird.application.commandhandling.CommandExecutionTracke
 import de.pflugradts.passbird.application.commandhandling.command.AddFavoriteCommand
 import de.pflugradts.passbird.application.commandhandling.handler.TypedCommandHandler
 import de.pflugradts.passbird.domain.service.password.PasswordService
-class AddFavoriteCommandHandler constructor(
+class AddFavoriteCommandHandler(
     private val passwordService: PasswordService,
     private val userInterfaceAdapterPort: UserInterfaceAdapterPort,
     private val commandExecutionTracker: CommandExecutionTracker,

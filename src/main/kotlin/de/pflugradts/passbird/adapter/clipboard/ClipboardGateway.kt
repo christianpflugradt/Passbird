@@ -5,7 +5,7 @@ import java.awt.datatransfer.StringSelection
 import java.io.IOException
 import java.nio.charset.StandardCharsets.UTF_8
 
-class ClipboardGateway constructor(
+class ClipboardGateway(
     private val nativeClipboardGateway: NativeClipboardGateway = NativeClipboardGateway(),
     private val awtClipboardGateway: AwtClipboardGateway = AwtClipboardGateway(),
 ) {
@@ -17,7 +17,7 @@ class ClipboardGateway constructor(
     }
 }
 
-class NativeClipboardGateway constructor(
+class NativeClipboardGateway(
     private val clipboardCommandLauncher: ClipboardCommandLauncher = ClipboardCommandLauncher(),
     private val environmentGateway: EnvironmentGateway = EnvironmentGateway(),
     private val operatingSystemGateway: OperatingSystemGateway = OperatingSystemGateway(),
@@ -30,9 +30,12 @@ class NativeClipboardGateway constructor(
             if (result.isSuccess) {
                 return
             }
-            lastFailure = result.exceptionOrNull() as Exception
+            lastFailure = checkNotNull(result.exceptionOrNull()) as Exception
         }
-        throw lastFailure ?: IllegalStateException("No native clipboard utility available")
+        if (lastFailure != null) {
+            throw lastFailure
+        }
+        error("No native clipboard utility available")
     }
 
     private fun commandsFor(operatingSystem: OperatingSystem): List<List<String>> = when (operatingSystem) {
@@ -59,7 +62,7 @@ class NativeClipboardGateway constructor(
     }
 }
 
-class ClipboardCommandLauncher constructor() {
+class ClipboardCommandLauncher {
     fun copy(command: List<String>, text: String) {
         val process = ProcessBuilder(command).start()
         process.outputStream.use { it.write(text.toByteArray(UTF_8)) }
@@ -71,15 +74,15 @@ class ClipboardCommandLauncher constructor() {
     }
 }
 
-class AwtClipboardGateway constructor() {
-    fun copy(text: String) = StringSelection(text).let { Toolkit.getDefaultToolkit().systemClipboard.setContents(it, it) }
+class AwtClipboardGateway {
+    fun copy(text: String): Unit = StringSelection(text).let { Toolkit.getDefaultToolkit().systemClipboard.setContents(it, it) }
 }
 
-class EnvironmentGateway constructor() {
+class EnvironmentGateway {
     fun value(name: String): String? = System.getenv(name)
 }
 
-class OperatingSystemGateway constructor() {
+class OperatingSystemGateway {
     fun current(): OperatingSystem {
         val operatingSystem = System.getProperty("os.name").lowercase()
         return when {

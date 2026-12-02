@@ -3,7 +3,7 @@ package de.pflugradts.passbird.application.failure
 import de.pflugradts.passbird.domain.model.shell.Shell
 import java.nio.file.Path
 
-interface Failure
+sealed interface Failure
 
 data class ChecksumFailure(val actualChecksum: Byte, val expectedChecksum: Byte, val critical: Boolean) : Failure
 data class ClipboardFailure(val ex: Exception) : Failure

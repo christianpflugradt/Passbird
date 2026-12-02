@@ -12,7 +12,7 @@ import de.pflugradts.passbird.domain.model.shell.Shell.Companion.shellOf
 import de.pflugradts.passbird.domain.model.transfer.Input
 import de.pflugradts.passbird.domain.model.transfer.Output.Companion.outputOf
 import java.nio.file.Paths
-class PassbirdSetup constructor(
+class PassbirdSetup(
     private val setupGuide: SetupGuide,
     private val configurationSync: ConfigurationSync,
     private val configurationDirectory: Directory,

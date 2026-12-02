@@ -7,7 +7,7 @@ import de.pflugradts.passbird.domain.model.slot.Slot
 import de.pflugradts.passbird.domain.service.eventhandling.EventRegistry
 import de.pflugradts.passbird.domain.service.password.encryption.CryptoProvider
 import de.pflugradts.passbird.domain.service.password.tree.EggRepository
-class MovePasswordService constructor(
+class MovePasswordService(
     cryptoProvider: CryptoProvider,
     eggRepository: EggRepository,
     eventRegistry: EventRegistry,
@@ -18,10 +18,10 @@ class MovePasswordService constructor(
             throw EggIdAlreadyExistsException(eggIdShell)
         } else {
             findWithoutUpdatingMemory(eggIdShell).ifPresentOrElse(
-                {
-                    eggRepository.discardFavorites(it.associatedNest(), it.viewEggId())
-                    eggRepository.discardMemory(it.associatedNest(), it.viewEggId())
-                    it.moveToNestAt(targetSlot)
+                { egg ->
+                    eggRepository.discardFavorites(egg.associatedNest(), egg.viewEggId())
+                    eggRepository.discardMemory(egg.associatedNest(), egg.viewEggId())
+                    egg.moveToNestAt(targetSlot)
                 },
                 { eventRegistry.register(EggNotFound(eggIdShell)) },
             )

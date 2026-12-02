@@ -9,16 +9,16 @@ import de.pflugradts.passbird.domain.model.shell.Shell.Companion.shellOf
 import de.pflugradts.passbird.domain.model.transfer.Output.Companion.outputOf
 import de.pflugradts.passbird.domain.model.transfer.OutputFormatting
 import de.pflugradts.passbird.domain.service.password.PasswordService
-class GetProteinCommandHandler constructor(
+class GetProteinCommandHandler(
     private val passwordService: PasswordService,
     private val clipboardAdapterPort: ClipboardAdapterPort,
     private val userInterfaceAdapterPort: UserInterfaceAdapterPort,
     private val commandExecutionTracker: CommandExecutionTracker,
 ) : TypedCommandHandler<GetProteinCommand>(GetProteinCommand::class.java) {
     override fun handleCommand(command: GetProteinCommand) {
-        passwordService.viewProteinStructure(command.argument, command.slot).orNull()?.useScrambled {
-            if (it.isNotEmpty) {
-                val clipboardResult = clipboardAdapterPort.post(outputOf(it))
+        passwordService.viewProteinStructure(command.argument, command.slot).orNull()?.useScrambled { structure ->
+            if (structure.isNotEmpty) {
+                val clipboardResult = clipboardAdapterPort.post(outputOf(structure))
                 if (clipboardResult.failure) {
                     commandExecutionTracker.markFailure()
                 }

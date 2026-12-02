@@ -47,8 +47,10 @@ class Shell private constructor(
         emptyShell()
     }
 
-    fun scramble() = content.indices.forEach {
-        content[it] = randomAsciiByteExcept(content[it])
+    fun scramble() {
+        content.indices.forEach {
+            content[it] = randomAsciiByteExcept(content[it])
+        }
     }
 
     private fun randomAsciiByteExcept(byte: Byte): Byte {
@@ -66,8 +68,8 @@ class Shell private constructor(
     }
 
     override fun equals(other: Any?): Boolean = when {
-        (this === other) -> true
-        (javaClass != other?.javaClass) -> false
+        this === other -> true
+        javaClass != other?.javaClass -> false
         else -> content contentEquals (other as Shell).content
     }
 

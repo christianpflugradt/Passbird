@@ -1,12 +1,15 @@
-@file:Suppress("ktlint:standard:function-naming")
 
 package de.pflugradts.passbird.adapter.userinterface.hotkey.carbon
 
+import com.sun.jna.Callback
 import com.sun.jna.FunctionMapper
 import com.sun.jna.Library
 import com.sun.jna.Native
 import com.sun.jna.NativeLibrary
 import com.sun.jna.Pointer
+import com.sun.jna.Structure
+import de.pflugradts.passbird.adapter.userinterface.hotkey.nativeFunctionName
+import de.pflugradts.passbird.adapter.userinterface.hotkey.nativeLibraryOptions
 import de.pflugradts.passbird.application.boot.main.MacOsApplicationLoopRunner
 import java.lang.reflect.Method
 import java.util.concurrent.ConcurrentLinkedQueue
@@ -83,17 +86,14 @@ internal class CoreFoundationCarbonMacOsMainThreadDispatcher(
     private val tasks = ConcurrentLinkedQueue<MainThreadTask<*>>()
     private val closed = AtomicBoolean(false)
     private val perform = CarbonMacOsCoreFoundation.RunLoopSourcePerformCallback {
-        while (true) {
-            val task = tasks.poll() ?: return@RunLoopSourcePerformCallback
-            task.run()
-        }
+        generateSequence { tasks.poll() }.forEach(MainThreadTask<*>::run)
     }
-    private val runLoop = coreFoundation.CFRunLoopGetCurrent()
+    private val runLoop = coreFoundation.cfRunLoopGetCurrent()
     private val defaultMode = checkNotNull(
-        coreFoundation.CFStringCreateWithCString(Pointer.NULL, CF_RUN_LOOP_DEFAULT_MODE, CF_STRING_ENCODING_UTF8),
+        coreFoundation.cfStringCreateWithCString(Pointer.NULL, CF_RUN_LOOP_DEFAULT_MODE, CF_STRING_ENCODING_UTF8),
     )
     private val commonModes = checkNotNull(
-        coreFoundation.CFStringCreateWithCString(Pointer.NULL, CF_RUN_LOOP_COMMON_MODES, CF_STRING_ENCODING_UTF8),
+        coreFoundation.cfStringCreateWithCString(Pointer.NULL, CF_RUN_LOOP_COMMON_MODES, CF_STRING_ENCODING_UTF8),
     )
     private val sourceContext = CarbonMacOsRunLoopSourceContext().apply {
         version = 0
@@ -102,12 +102,12 @@ internal class CoreFoundationCarbonMacOsMainThreadDispatcher(
         write()
     }
     private val source = checkNotNull(
-        coreFoundation.CFRunLoopSourceCreate(Pointer.NULL, 0, sourceContext),
+        coreFoundation.cfRunLoopSourceCreate(Pointer.NULL, 0, sourceContext),
     )
 
     init {
-        coreFoundation.CFRunLoopAddSource(runLoop, source, defaultMode)
-        coreFoundation.CFRunLoopAddSource(runLoop, source, commonModes)
+        coreFoundation.cfRunLoopAddSource(runLoop, source, defaultMode)
+        coreFoundation.cfRunLoopAddSource(runLoop, source, commonModes)
     }
 
     override fun <T> dispatch(work: () -> T): T {
@@ -116,19 +116,19 @@ internal class CoreFoundationCarbonMacOsMainThreadDispatcher(
         }
         val task = MainThreadTask(work)
         tasks.add(task)
-        coreFoundation.CFRunLoopSourceSignal(source)
-        coreFoundation.CFRunLoopWakeUp(runLoop)
+        coreFoundation.cfRunLoopSourceSignal(source)
+        coreFoundation.cfRunLoopWakeUp(runLoop)
         return task.await()
     }
 
     override fun close() {
         if (closed.compareAndSet(false, true)) {
-            coreFoundation.CFRunLoopSourceInvalidate(source)
-            coreFoundation.CFRunLoopRemoveSource(runLoop, source, defaultMode)
-            coreFoundation.CFRunLoopRemoveSource(runLoop, source, commonModes)
-            coreFoundation.CFRelease(source)
-            coreFoundation.CFRelease(defaultMode)
-            coreFoundation.CFRelease(commonModes)
+            coreFoundation.cfRunLoopSourceInvalidate(source)
+            coreFoundation.cfRunLoopRemoveSource(runLoop, source, defaultMode)
+            coreFoundation.cfRunLoopRemoveSource(runLoop, source, commonModes)
+            coreFoundation.cfRelease(source)
+            coreFoundation.cfRelease(defaultMode)
+            coreFoundation.cfRelease(commonModes)
         }
     }
 
@@ -151,26 +151,42 @@ internal class CoreFoundationCarbonMacOsMainThreadDispatcher(
 }
 
 internal interface CarbonMacOsCoreFoundation : Library {
-    fun CFRunLoopGetCurrent(): Pointer
-    fun CFRunLoopAddSource(runLoop: Pointer, source: Pointer, mode: Pointer)
-    fun CFRunLoopRemoveSource(runLoop: Pointer, source: Pointer, mode: Pointer)
-    fun CFRunLoopSourceCreate(allocator: Pointer?, order: Int, context: CarbonMacOsRunLoopSourceContext): Pointer?
-    fun CFRunLoopSourceSignal(source: Pointer)
-    fun CFRunLoopSourceInvalidate(source: Pointer)
-    fun CFRunLoopWakeUp(runLoop: Pointer)
-    fun CFStringCreateWithCString(allocator: Pointer?, value: String, encoding: Int): Pointer?
-    fun CFRelease(reference: Pointer?)
+    fun cfRunLoopGetCurrent(): Pointer
+    fun cfRunLoopAddSource(runLoop: Pointer, source: Pointer, mode: Pointer)
+    fun cfRunLoopRemoveSource(runLoop: Pointer, source: Pointer, mode: Pointer)
+    fun cfRunLoopSourceCreate(allocator: Pointer?, order: Int, context: CarbonMacOsRunLoopSourceContext): Pointer?
+    fun cfRunLoopSourceSignal(source: Pointer)
+    fun cfRunLoopSourceInvalidate(source: Pointer)
+    fun cfRunLoopWakeUp(runLoop: Pointer)
+    fun cfStringCreateWithCString(allocator: Pointer?, value: String, encoding: Int): Pointer?
+    fun cfRelease(reference: Pointer?)
 
-    fun interface RunLoopSourcePerformCallback : com.sun.jna.Callback {
+    fun interface RunLoopSourcePerformCallback : Callback {
         fun callback(info: Pointer?)
     }
 
     companion object {
-        fun instance(): CarbonMacOsCoreFoundation = Native.load("CoreFoundation", CarbonMacOsCoreFoundation::class.java)
+        fun instance(): CarbonMacOsCoreFoundation = Native.load(
+            "CoreFoundation",
+            CarbonMacOsCoreFoundation::class.java,
+            nativeLibraryOptions(
+                listOf(
+                    "CFRunLoopGetCurrent",
+                    "CFRunLoopAddSource",
+                    "CFRunLoopRemoveSource",
+                    "CFRunLoopSourceCreate",
+                    "CFRunLoopSourceSignal",
+                    "CFRunLoopSourceInvalidate",
+                    "CFRunLoopWakeUp",
+                    "CFStringCreateWithCString",
+                    "CFRelease",
+                ),
+            ),
+        )
     }
 }
 
-internal class CarbonMacOsRunLoopSourceContext : com.sun.jna.Structure() {
+internal class CarbonMacOsRunLoopSourceContext : Structure() {
     @JvmField
     var version = 0L
 
@@ -219,34 +235,34 @@ internal class ObjectiveCCarbonMacOsApplicationRuntime(
     private val objectiveC: CarbonObjectiveC = CarbonObjectiveC.instance(),
 ) : CarbonMacOsApplicationRuntime {
     override fun sharedApplication(): Pointer? {
-        val applicationClass = objectiveC.objc_getClass("NSApplication") ?: return null
-        return objectiveC.objc_msgSendPointer(
+        val applicationClass = objectiveC.objcGetClass("NSApplication") ?: return null
+        return objectiveC.objcMsgSendPointer(
             applicationClass,
-            objectiveC.sel_registerName("sharedApplication"),
+            objectiveC.selRegisterName("sharedApplication"),
         )
     }
 
     override fun run(application: Pointer) {
-        objectiveC.objc_msgSendVoid(application, objectiveC.sel_registerName("run"))
+        objectiveC.objcMsgSendVoid(application, objectiveC.selRegisterName("run"))
     }
 
     override fun terminate(application: Pointer) {
-        objectiveC.objc_msgSendVoidWithSelectorObjectAndBoolean(
-            application,
-            objectiveC.sel_registerName("performSelectorOnMainThread:withObject:waitUntilDone:"),
-            objectiveC.sel_registerName("terminate:"),
-            Pointer.NULL,
-            false,
+        objectiveC.objcMsgSendVoidWithSelectorObjectAndBoolean(
+            receiver = application,
+            selector = objectiveC.selRegisterName("performSelectorOnMainThread:withObject:waitUntilDone:"),
+            selectorArgument = objectiveC.selRegisterName("terminate:"),
+            objectArgument = Pointer.NULL,
+            waitUntilDone = false,
         )
     }
 }
 
 internal interface CarbonObjectiveC : Library {
-    fun objc_getClass(name: String): Pointer?
-    fun sel_registerName(name: String): Pointer
-    fun objc_msgSendPointer(receiver: Pointer, selector: Pointer): Pointer?
-    fun objc_msgSendVoid(receiver: Pointer, selector: Pointer)
-    fun objc_msgSendVoidWithSelectorObjectAndBoolean(
+    fun objcGetClass(name: String): Pointer?
+    fun selRegisterName(name: String): Pointer
+    fun objcMsgSendPointer(receiver: Pointer, selector: Pointer): Pointer?
+    fun objcMsgSendVoid(receiver: Pointer, selector: Pointer)
+    fun objcMsgSendVoidWithSelectorObjectAndBoolean(
         receiver: Pointer,
         selector: Pointer,
         selectorArgument: Pointer,
@@ -260,7 +276,11 @@ internal interface CarbonObjectiveC : Library {
             CarbonObjectiveC::class.java,
             mapOf(
                 Library.OPTION_FUNCTION_MAPPER to FunctionMapper { _: NativeLibrary, method: Method ->
-                    if (method.name.startsWith("objc_msgSend")) "objc_msgSend" else method.name
+                    if (method.name.startsWith("objcMsgSend")) {
+                        "objc_msgSend"
+                    } else {
+                        nativeFunctionName(listOf("objc_getClass", "sel_registerName"), method.name)
+                    }
                 },
             ),
         )

@@ -5,6 +5,7 @@ import de.pflugradts.passbird.domain.model.nest.Nest
 import de.pflugradts.passbird.domain.model.shell.Shell
 import de.pflugradts.passbird.domain.model.shell.Shell.Companion.shellOf
 import de.pflugradts.passbird.domain.model.slot.Slot
+import de.pflugradts.passbird.domain.model.transfer.Output
 import de.pflugradts.passbird.domain.model.transfer.Output.Companion.outputOf
 import de.pflugradts.passbird.domain.model.transfer.OutputFormatting.DEFAULT
 import de.pflugradts.passbird.domain.model.transfer.OutputFormatting.HIGHLIGHT
@@ -12,7 +13,7 @@ import de.pflugradts.passbird.domain.model.transfer.OutputFormatting.SPECIAL
 import de.pflugradts.passbird.domain.service.nest.NestService
 import de.pflugradts.passbird.domain.service.password.PasswordService
 
-class ListCommandHandler constructor(
+class ListCommandHandler(
     private val nestService: NestService,
     private val passwordService: PasswordService,
     private val userInterfaceAdapterPort: UserInterfaceAdapterPort,
@@ -23,12 +24,12 @@ class ListCommandHandler constructor(
         } else {
             listCurrentNest(command.argument)
         }
-        userInterfaceAdapterPort.send(*output.toTypedArray())
+        userInterfaceAdapterPort.send(output)
         command.invalidateInput()
         userInterfaceAdapterPort.sendLineBreak()
     }
 
-    private fun listCurrentNest(filter: Shell): List<de.pflugradts.passbird.domain.model.transfer.Output> {
+    private fun listCurrentNest(filter: Shell): List<Output> {
         val eggIds = passwordService.findAllEggIds().toList()
         return try {
             renderEggIds(filter(eggIds, filter), filter)
@@ -37,7 +38,7 @@ class ListCommandHandler constructor(
         }
     }
 
-    private fun groupByNest(filter: Shell): List<de.pflugradts.passbird.domain.model.transfer.Output> {
+    private fun groupByNest(filter: Shell): List<Output> {
         val eggIdShells = mutableListOf<Shell>()
         return try {
             val eggIdsByNest = nestService.all(includeDefault = true)
@@ -105,7 +106,7 @@ class ListCommandHandler constructor(
         }
     }
 
-    private fun MutableList<de.pflugradts.passbird.domain.model.transfer.Output>.addDefaultFragment(text: String) {
+    private fun MutableList<Output>.addDefaultFragment(text: String) {
         if (text.isNotEmpty()) add(outputOf(shellOf(text), DEFAULT))
     }
 }

@@ -2,7 +2,7 @@ package de.pflugradts.passbird.application.boot.setup
 import de.pflugradts.passbird.application.UserInterfaceAdapterPort
 import de.pflugradts.passbird.domain.model.shell.Shell.Companion.shellOf
 import de.pflugradts.passbird.domain.model.transfer.Output.Companion.outputOf
-class SetupGuide constructor(private val userInterfaceAdapterPort: UserInterfaceAdapterPort) {
+class SetupGuide(private val userInterfaceAdapterPort: UserInterfaceAdapterPort) {
     fun sendWelcome() {
         send("Welcome to Passbird Setup!")
         userInterfaceAdapterPort.sendLineBreak()

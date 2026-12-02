@@ -9,18 +9,19 @@ import de.pflugradts.passbird.application.failure.CommandFailure
 import de.pflugradts.passbird.application.failure.reportFailure
 import de.pflugradts.passbird.application.security.KeyStoreAuthenticationService
 import de.pflugradts.passbird.domain.model.shell.PlainShell
+import de.pflugradts.passbird.domain.model.shell.Shell
 import de.pflugradts.passbird.domain.model.shell.Shell.Companion.shellOf
 import de.pflugradts.passbird.domain.model.transfer.Input
 import de.pflugradts.passbird.domain.model.transfer.Output.Companion.outputOf
 import de.pflugradts.passbird.domain.model.transfer.OutputFormatting.EVENT_HANDLED
 import de.pflugradts.passbird.domain.model.transfer.OutputFormatting.OPERATION_ABORTED
-class ChangeMasterPasswordCommandHandler constructor(
+class ChangeMasterPasswordCommandHandler(
     private val keyStoreAdapterPort: KeyStoreAdapterPort,
     private val keyStoreAuthenticationService: KeyStoreAuthenticationService,
     private val userInterfaceAdapterPort: UserInterfaceAdapterPort,
     private val commandExecutionTracker: CommandExecutionTracker,
 ) : TypedCommandHandler<ChangeMasterPasswordCommand>(ChangeMasterPasswordCommand::class.java) {
-    override fun handleCommand(@Suppress("UNUSED_PARAMETER") command: ChangeMasterPasswordCommand) {
+    override fun handleCommand(command: ChangeMasterPasswordCommand) {
         userInterfaceAdapterPort.sendLineBreak()
         userInterfaceAdapterPort.send(outputOf(shellOf(KEYSTORE_PREAMBLE)))
         userInterfaceAdapterPort.sendLineBreak()
@@ -29,32 +30,36 @@ class ChangeMasterPasswordCommandHandler constructor(
         if (key == null) {
             abort(
                 if (authenticationResult.exceptionOrNull() is SecureInputUnavailableException) {
-                    "Operation aborted."
+                    OPERATION_ABORTED_MESSAGE
                 } else {
                     "Current key is incorrect - Operation aborted."
                 },
             )
-            return
+        } else {
+            try {
+                changeMasterPassword(key)
+            } finally {
+                key.scramble()
+            }
         }
-        try {
-            val newPassword = receiveNewPassword()
-            if (newPassword == null) {
-                return
-            }
-            val storeResult = tryCatching {
-                keyStoreAdapterPort.storeExistingKey(key, newPassword, keyStoreAuthenticationService.keyStorePath())
-            }
-            if (storeResult.failure) {
-                commandExecutionTracker.markFailure()
-                reportFailure(CommandFailure(storeResult.exceptionOrNull()!!))
-                abort("Operation aborted.")
-                return
-            }
-        } finally {
-            key.scramble()
+    }
+    private fun changeMasterPassword(key: Shell) {
+        val newPassword = receiveNewPassword()
+        if (newPassword != null && storeKey(key, newPassword)) {
+            userInterfaceAdapterPort.send(outputOf(shellOf("Keystore successfully updated."), EVENT_HANDLED))
+            userInterfaceAdapterPort.sendLineBreak()
         }
-        userInterfaceAdapterPort.send(outputOf(shellOf("Keystore successfully updated."), EVENT_HANDLED))
-        userInterfaceAdapterPort.sendLineBreak()
+    }
+    private fun storeKey(key: Shell, newPassword: PlainShell): Boolean {
+        val storeFailure = tryCatching {
+            keyStoreAdapterPort.storeExistingKey(key, newPassword, keyStoreAuthenticationService.keyStorePath())
+        }.exceptionOrNull()
+        if (storeFailure != null) {
+            commandExecutionTracker.markFailure()
+            reportFailure(CommandFailure(storeFailure))
+            abort(OPERATION_ABORTED_MESSAGE)
+        }
+        return storeFailure == null
     }
     private fun receiveNewPassword(): PlainShell? {
         var input: Input? = null
@@ -63,28 +68,31 @@ class ChangeMasterPasswordCommandHandler constructor(
             if (input.isEmpty) {
                 input.invalidate()
                 abort("Empty input - Operation aborted.")
-                return null
+                null
+            } else {
+                confirmedPassword(input, userInterfaceAdapterPort.receiveSecurely(outputOf(shellOf("Enter new key again: "))))
             }
-            val repeatedInput = userInterfaceAdapterPort.receiveSecurely(outputOf(shellOf("Enter new key again: ")))
-            if (repeatedInput.isEmpty) {
-                input.invalidate()
-                repeatedInput.invalidate()
-                abort("Empty input - Operation aborted.")
-                return null
-            }
-            if (input != repeatedInput) {
-                input.invalidate()
-                repeatedInput.invalidate()
-                abort("Your inputs do not match - Operation aborted.")
-                return null
-            }
+        } catch (_: SecureInputUnavailableException) {
+            input?.invalidate()
+            abort(OPERATION_ABORTED_MESSAGE)
+            null
+        }
+    }
+    private fun confirmedPassword(input: Input, repeatedInput: Input): PlainShell? {
+        val mismatch = when {
+            repeatedInput.isEmpty -> "Empty input - Operation aborted."
+            input != repeatedInput -> "Your inputs do not match - Operation aborted."
+            else -> null
+        }
+        return if (mismatch == null) {
             val password = input.toPlainShell()
             repeatedInput.invalidate()
             userInterfaceAdapterPort.sendLineBreak()
             password
-        } catch (_: SecureInputUnavailableException) {
-            input?.invalidate()
-            abort("Operation aborted.")
+        } else {
+            input.invalidate()
+            repeatedInput.invalidate()
+            abort(mismatch)
             null
         }
     }
@@ -101,3 +109,5 @@ class ChangeMasterPasswordCommandHandler constructor(
                 "Your input will be hidden unless secure input is disabled in your configuration."
     }
 }
+
+private const val OPERATION_ABORTED_MESSAGE = "Operation aborted."

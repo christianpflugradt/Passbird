@@ -13,12 +13,6 @@ import de.pflugradts.passbird.domain.model.slot.Slot
 import de.pflugradts.passbird.domain.model.slot.Slot.Companion.slotAt
 import de.pflugradts.passbird.domain.model.slot.Slot.DEFAULT
 
-data class MainLauncherRuntime(
-    val globalHotkeyEnabled: Boolean,
-    val globalHotkeyBackend: GlobalHotkeyBackend,
-    val boot: () -> Unit,
-)
-
 fun mainGetSystemOperation() = SystemOperation()
 
 fun mainHasValidHomeDirectory(dir: String?): Boolean {
@@ -32,25 +26,24 @@ fun mainHasValidHomeDirectory(dir: String?): Boolean {
     return valid
 }
 
-fun mainInitialSlot(slot: String?): Slot? = when (slot) {
-    null -> DEFAULT
-
-    else -> {
-        val initialSlot = slotAt(slot)
-        if (initialSlot != DEFAULT) {
-            initialSlot
-        } else {
-            reportFailure(InitialNestSlotFailure(slot))
-            null
-        }
+fun mainInitialSlot(slot: String?): Slot? = if (slot == null) {
+    DEFAULT
+} else {
+    val initialSlot = slotAt(slot)
+    if (initialSlot != DEFAULT) {
+        initialSlot
+    } else {
+        reportFailure(InitialNestSlotFailure(slot))
+        null
     }
 }
 
 fun mainLauncherRuntime(runContext: RunContext): MainLauncherRuntime {
     val launcherGraph = LauncherGraph(runContext)
+    val globalHotkey = launcherGraph.configuration.application.flow.globalHotkey
     return MainLauncherRuntime(
-        globalHotkeyEnabled = launcherGraph.configuration.application.flow.globalHotkey.enabled,
-        globalHotkeyBackend = launcherGraph.configuration.application.flow.globalHotkey.backend,
+        globalHotkeyEnabled = globalHotkey.enabled,
+        globalHotkeyBackend = globalHotkey.backend,
         boot = launcherGraph.bootable::boot,
     )
 }

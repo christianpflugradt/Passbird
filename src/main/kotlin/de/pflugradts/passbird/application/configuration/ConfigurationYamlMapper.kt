@@ -18,7 +18,7 @@ class ConfigurationYamlMapper {
 
     fun readConfiguration(inputStream: InputStream): Configuration = inputStream.use { stream ->
         (load.loadFromInputStream(stream) ?: throw IllegalArgumentException("Configuration is empty"))
-            .toNode("configuration")
+            .toNode(CONFIGURATION)
             .toConfiguration()
             .validate()
     }
@@ -29,15 +29,14 @@ class ConfigurationYamlMapper {
 class UnrecognizedConfigurationPropertyException(propertyPath: String) :
     IllegalArgumentException("Unrecognized field \"$propertyPath\"")
 
-private fun Any.toNode(path: String): ConfigurationNode = when (this) {
-    is Map<*, *> -> ConfigurationNode(
+private fun Any.toNode(path: String): ConfigurationNode {
+    require(this is Map<*, *>) { "Configuration must be a YAML mapping" }
+    return ConfigurationNode(
         entries.associate { (key, value) ->
             (key?.toString() ?: throw IllegalArgumentException("Configuration contains invalid property name at $path")) to value
         }.toMutableMap(),
         path,
     )
-
-    else -> throw IllegalArgumentException("Configuration must be a YAML mapping")
 }
 
 private fun ConfigurationNode.toConfiguration() = Configuration(
@@ -57,17 +56,17 @@ private fun ConfigurationNode.toApplication() = Configuration.Application(
 ).also { ensureFullyConsumed() }
 
 private fun ConfigurationNode.toBackup() = Configuration.Backup(
-    location = string("location") ?: Configuration.Backup().location,
-    numberOfBackups = int("numberOfBackups") ?: Configuration.Backup().numberOfBackups,
-    configuration = nested("configuration")?.toBackupSettings() ?: Configuration.BackupSettings(),
-    passwordTree = nested("passwordTree")?.toBackupSettings() ?: Configuration.BackupSettings(),
-    keyStore = nested("keyStore")?.toBackupSettings() ?: Configuration.BackupSettings(),
+    location = string(LOCATION) ?: Configuration.Backup().location,
+    numberOfBackups = int(NUMBER_OF_BACKUPS) ?: Configuration.Backup().numberOfBackups,
+    configuration = nested(CONFIGURATION)?.toBackupSettings() ?: Configuration.BackupSettings(),
+    passwordTree = nested(PASSWORD_TREE)?.toBackupSettings() ?: Configuration.BackupSettings(),
+    keyStore = nested(KEY_STORE)?.toBackupSettings() ?: Configuration.BackupSettings(),
 ).also { ensureFullyConsumed() }
 
 private fun ConfigurationNode.toBackupSettings() = Configuration.BackupSettings(
-    enabled = boolean("enabled") ?: Configuration.BackupSettings().enabled,
-    location = nullableString("location"),
-    numberOfBackups = nullableInt("numberOfBackups"),
+    enabled = boolean(ENABLED) ?: Configuration.BackupSettings().enabled,
+    location = nullableString(LOCATION),
+    numberOfBackups = nullableInt(NUMBER_OF_BACKUPS),
 ).also { ensureFullyConsumed() }
 
 private fun ConfigurationNode.toExchange() = Configuration.Exchange(
@@ -80,7 +79,7 @@ private fun ConfigurationNode.toFlow() = Configuration.Flow(
 ).also { ensureFullyConsumed() }
 
 private fun ConfigurationNode.toGlobalHotkey() = Configuration.GlobalHotkey(
-    enabled = boolean("enabled") ?: Configuration.GlobalHotkey().enabled,
+    enabled = boolean(ENABLED) ?: Configuration.GlobalHotkey().enabled,
     key = string("key") ?: Configuration.GlobalHotkey().key,
     backend = nullableString("backend")
         ?.let { GlobalHotkeyBackend.fromConfiguration(it) ?: throw IllegalArgumentException("Global hotkey backend is invalid") }
@@ -88,17 +87,17 @@ private fun ConfigurationNode.toGlobalHotkey() = Configuration.GlobalHotkey(
 ).also { ensureFullyConsumed() }
 
 private fun ConfigurationNode.toInactivityLimit() = Configuration.InactivityLimit(
-    enabled = boolean("enabled") ?: Configuration.InactivityLimit().enabled,
+    enabled = boolean(ENABLED) ?: Configuration.InactivityLimit().enabled,
     limitInMinutes = int("limitInMinutes") ?: Configuration.InactivityLimit().limitInMinutes,
 ).also { ensureFullyConsumed() }
 
 private fun ConfigurationNode.toPassword() = Configuration.Password(
-    length = int("length") ?: Configuration.Password().length,
+    length = int(LENGTH) ?: Configuration.Password().length,
     specialCharacters = boolean("specialCharacters") ?: Configuration.Password().specialCharacters,
     promptOnRemoval = boolean("promptOnRemoval") ?: Configuration.Password().promptOnRemoval,
     customPasswordConfigurations = list("customPasswordConfigurations")?.mapIndexed { index, item ->
         item.toNode("$path.customPasswordConfigurations[$index]").toCustomPasswordConfiguration()
-    } ?: emptyList(),
+    }.orEmpty(),
 ).also { ensureFullyConsumed() }
 
 private fun ConfigurationNode.toTrash() = Configuration.Trash(
@@ -106,8 +105,8 @@ private fun ConfigurationNode.toTrash() = Configuration.Trash(
 ).also { ensureFullyConsumed() }
 
 private fun ConfigurationNode.toCustomPasswordConfiguration() = Configuration.CustomPasswordConfiguration(
-    name = string("name") ?: Configuration.CustomPasswordConfiguration().name,
-    length = int("length") ?: Configuration.CustomPasswordConfiguration().length,
+    name = string(NAME) ?: Configuration.CustomPasswordConfiguration().name,
+    length = int(LENGTH) ?: Configuration.CustomPasswordConfiguration().length,
     hasNumbers = boolean("hasNumbers") ?: Configuration.CustomPasswordConfiguration().hasNumbers,
     hasLowercaseLetters = boolean("hasLowercaseLetters") ?: Configuration.CustomPasswordConfiguration().hasLowercaseLetters,
     hasUppercaseLetters = boolean("hasUppercaseLetters") ?: Configuration.CustomPasswordConfiguration().hasUppercaseLetters,
@@ -124,8 +123,8 @@ private fun ConfigurationNode.toYolk() = Configuration.Yolk(
 
 private fun ConfigurationNode.toAdapter() = Configuration.Adapter(
     clipboard = nested("clipboard")?.toClipboard() ?: Configuration.Clipboard(),
-    keyStore = nested("keyStore")?.toKeyStore() ?: Configuration.KeyStore(),
-    passwordTree = nested("passwordTree")?.toPasswordTree() ?: Configuration.PasswordTree(),
+    keyStore = nested(KEY_STORE)?.toKeyStore() ?: Configuration.KeyStore(),
+    passwordTree = nested(PASSWORD_TREE)?.toPasswordTree() ?: Configuration.PasswordTree(),
     userInterface = nested("userInterface")?.toUserInterface() ?: Configuration.UserInterface(),
 ).also { ensureFullyConsumed() }
 
@@ -135,22 +134,22 @@ private fun ConfigurationNode.toClipboard() = Configuration.Clipboard(
 ).also { ensureFullyConsumed() }
 
 private fun ConfigurationNode.toClipboardNativeTooling() = Configuration.ClipboardNativeTooling(
-    enabled = boolean("enabled") ?: Configuration.ClipboardNativeTooling().enabled,
+    enabled = boolean(ENABLED) ?: Configuration.ClipboardNativeTooling().enabled,
 ).also { ensureFullyConsumed() }
 
 private fun ConfigurationNode.toClipboardReset() = Configuration.ClipboardReset(
-    enabled = boolean("enabled") ?: Configuration.ClipboardReset().enabled,
+    enabled = boolean(ENABLED) ?: Configuration.ClipboardReset().enabled,
     delaySeconds = int("delaySeconds") ?: Configuration.ClipboardReset().delaySeconds,
 ).also { ensureFullyConsumed() }
 
 private fun ConfigurationNode.toPasswordTree() = Configuration.PasswordTree(
-    location = string("location") ?: Configuration.PasswordTree().location,
+    location = string(LOCATION) ?: Configuration.PasswordTree().location,
     verifySignature = boolean("verifySignature") ?: Configuration.PasswordTree().verifySignature,
     verifyChecksum = boolean("verifyChecksum") ?: Configuration.PasswordTree().verifyChecksum,
 ).also { ensureFullyConsumed() }
 
 private fun ConfigurationNode.toKeyStore() = Configuration.KeyStore(
-    location = string("location") ?: Configuration.KeyStore().location,
+    location = string(LOCATION) ?: Configuration.KeyStore().location,
 ).also { ensureFullyConsumed() }
 
 private fun ConfigurationNode.toUserInterface() = Configuration.UserInterface(
@@ -160,7 +159,7 @@ private fun ConfigurationNode.toUserInterface() = Configuration.UserInterface(
 ).also { ensureFullyConsumed() }
 
 private fun ConfigurationNode.toAnsiEscapeCodes() = Configuration.AnsiEscapeCodes(
-    enabled = boolean("enabled") ?: Configuration.AnsiEscapeCodes().enabled,
+    enabled = boolean(ENABLED) ?: Configuration.AnsiEscapeCodes().enabled,
 ).also { ensureFullyConsumed() }
 
 private fun ConfigurationNode.toDomain() = Configuration.Domain(
@@ -169,7 +168,7 @@ private fun ConfigurationNode.toDomain() = Configuration.Domain(
 ).also { ensureFullyConsumed() }
 
 private fun ConfigurationNode.toEggIdMemory() = Configuration.EggIdMemory(
-    enabled = boolean("enabled") ?: Configuration.EggIdMemory().enabled,
+    enabled = boolean(ENABLED) ?: Configuration.EggIdMemory().enabled,
     persisted = boolean("persisted") ?: Configuration.EggIdMemory().persisted,
     updateOnFavoriteUse = boolean("updateOnFavoriteUse") ?: Configuration.EggIdMemory().updateOnFavoriteUse,
 ).also { ensureFullyConsumed() }
@@ -181,11 +180,11 @@ private fun ConfigurationNode.toProtein() = Configuration.Protein(
         ?: Configuration.Protein().promptForProteinStructureInputToggle,
     templates = list("templates")?.mapIndexed { index, item ->
         item.toNode("$path.templates[$index]").toProteinTemplate()
-    } ?: emptyList(),
+    }.orEmpty(),
 ).also { ensureFullyConsumed() }
 
 private fun ConfigurationNode.toProteinTemplate(): Configuration.ProteinTemplate {
-    val name = string("name") ?: Configuration.ProteinTemplate().name
+    val name = string(NAME) ?: Configuration.ProteinTemplate().name
     val template = Configuration.ProteinTemplate(name = name)
     val slots = values.toMap()
     values.clear()
@@ -213,17 +212,17 @@ private fun ReadableConfiguration.Application.toYamlValue(): Map<String, Any?> =
 )
 
 private fun ReadableConfiguration.Backup.toYamlValue(): Map<String, Any?> = linkedMapOf(
-    "location" to location,
-    "numberOfBackups" to numberOfBackups,
-    "configuration" to configuration.toYamlValue(),
-    "passwordTree" to passwordTree.toYamlValue(),
-    "keyStore" to keyStore.toYamlValue(),
+    LOCATION to location,
+    NUMBER_OF_BACKUPS to numberOfBackups,
+    CONFIGURATION to configuration.toYamlValue(),
+    PASSWORD_TREE to passwordTree.toYamlValue(),
+    KEY_STORE to keyStore.toYamlValue(),
 )
 
 private fun ReadableConfiguration.BackupSettings.toYamlValue(): Map<String, Any?> = linkedMapOf(
-    "enabled" to enabled,
-    "location" to location,
-    "numberOfBackups" to numberOfBackups,
+    ENABLED to enabled,
+    LOCATION to location,
+    NUMBER_OF_BACKUPS to numberOfBackups,
 )
 
 private fun ReadableConfiguration.Exchange.toYamlValue(): Map<String, Any?> = linkedMapOf(
@@ -236,18 +235,18 @@ private fun ReadableConfiguration.Flow.toYamlValue(): Map<String, Any?> = linked
 )
 
 private fun ReadableConfiguration.GlobalHotkey.toYamlValue(): Map<String, Any?> = linkedMapOf(
-    "enabled" to enabled,
+    ENABLED to enabled,
     "key" to key,
     "backend" to backend.configurationValue,
 )
 
 private fun ReadableConfiguration.InactivityLimit.toYamlValue(): Map<String, Any?> = linkedMapOf(
-    "enabled" to enabled,
+    ENABLED to enabled,
     "limitInMinutes" to limitInMinutes,
 )
 
 private fun ReadableConfiguration.Password.toYamlValue(): Map<String, Any?> = linkedMapOf(
-    "length" to length,
+    LENGTH to length,
     "specialCharacters" to specialCharacters,
     "promptOnRemoval" to promptOnRemoval,
     "customPasswordConfigurations" to customPasswordConfigurations.map { it.toYamlValue() },
@@ -258,8 +257,8 @@ private fun ReadableConfiguration.Trash.toYamlValue(): Map<String, Any?> = linke
 )
 
 private fun ReadableConfiguration.CustomPasswordConfiguration.toYamlValue(): Map<String, Any?> = linkedMapOf(
-    "name" to name,
-    "length" to length,
+    NAME to name,
+    LENGTH to length,
     "hasNumbers" to hasNumbers,
     "hasLowercaseLetters" to hasLowercaseLetters,
     "hasUppercaseLetters" to hasUppercaseLetters,
@@ -276,8 +275,8 @@ private fun ReadableConfiguration.Yolk.toYamlValue(): Map<String, Any?> = linked
 
 private fun ReadableConfiguration.Adapter.toYamlValue(): Map<String, Any?> = linkedMapOf(
     "clipboard" to clipboard.toYamlValue(),
-    "keyStore" to keyStore.toYamlValue(),
-    "passwordTree" to passwordTree.toYamlValue(),
+    KEY_STORE to keyStore.toYamlValue(),
+    PASSWORD_TREE to passwordTree.toYamlValue(),
     "userInterface" to userInterface.toYamlValue(),
 )
 
@@ -287,22 +286,22 @@ private fun ReadableConfiguration.Clipboard.toYamlValue(): Map<String, Any?> = l
 )
 
 private fun ReadableConfiguration.ClipboardNativeTooling.toYamlValue(): Map<String, Any?> = linkedMapOf(
-    "enabled" to enabled,
+    ENABLED to enabled,
 )
 
 private fun ReadableConfiguration.ClipboardReset.toYamlValue(): Map<String, Any?> = linkedMapOf(
-    "enabled" to enabled,
+    ENABLED to enabled,
     "delaySeconds" to delaySeconds,
 )
 
 private fun ReadableConfiguration.PasswordTree.toYamlValue(): Map<String, Any?> = linkedMapOf(
-    "location" to location,
+    LOCATION to location,
     "verifySignature" to verifySignature,
     "verifyChecksum" to verifyChecksum,
 )
 
 private fun ReadableConfiguration.KeyStore.toYamlValue(): Map<String, Any?> = linkedMapOf(
-    "location" to location,
+    LOCATION to location,
 )
 
 private fun ReadableConfiguration.UserInterface.toYamlValue(): Map<String, Any?> = linkedMapOf(
@@ -312,7 +311,7 @@ private fun ReadableConfiguration.UserInterface.toYamlValue(): Map<String, Any?>
 )
 
 private fun ReadableConfiguration.AnsiEscapeCodes.toYamlValue(): Map<String, Any?> = linkedMapOf(
-    "enabled" to enabled,
+    ENABLED to enabled,
 )
 
 private fun ReadableConfiguration.Domain.toYamlValue(): Map<String, Any?> = linkedMapOf(
@@ -321,7 +320,7 @@ private fun ReadableConfiguration.Domain.toYamlValue(): Map<String, Any?> = link
 )
 
 private fun ReadableConfiguration.EggIdMemory.toYamlValue(): Map<String, Any?> = linkedMapOf(
-    "enabled" to enabled,
+    ENABLED to enabled,
     "persisted" to persisted,
     "updateOnFavoriteUse" to updateOnFavoriteUse,
 )
@@ -332,7 +331,7 @@ private fun ReadableConfiguration.Protein.toYamlValue(): Map<String, Any?> = lin
     "templates" to templates.map { it.toYamlValue() },
 )
 
-private fun ReadableConfiguration.ProteinTemplate.toYamlValue(): Map<String, Any?> = linkedMapOf<String, Any?>("name" to name).apply {
+private fun ReadableConfiguration.ProteinTemplate.toYamlValue(): Map<String, Any?> = linkedMapOf<String, Any?>(NAME to name).apply {
     slots.forEach { (slot, value) -> put(slot.toString(), value) }
 }
 
@@ -340,9 +339,7 @@ private class ConfigurationNode(
     val values: MutableMap<String, Any?>,
     val path: String,
 ) {
-    fun nested(name: String): ConfigurationNode? = values.remove(name)?.let { value ->
-        value.toNode("$path.$name")
-    }
+    fun nested(name: String): ConfigurationNode? = values.remove(name)?.toNode("$path.$name")
 
     fun string(name: String): String? = values.remove(name)?.let { value ->
         value as? String ?: throw IllegalArgumentException("$path.$name must be a string")
@@ -358,19 +355,13 @@ private class ConfigurationNode(
         value as? Boolean ?: throw IllegalArgumentException("$path.$name must be a boolean")
     }
 
-    fun int(name: String): Int? = values.remove(name)?.let { value ->
-        value.toInt("$path.$name")
-    }
+    fun int(name: String): Int? = values.remove(name)?.toInt("$path.$name")
 
-    fun nullableInt(name: String): Int? = when (val value = values.remove(name)) {
-        null -> null
-        else -> value.toInt("$path.$name")
-    }
+    fun nullableInt(name: String): Int? = int(name)
 
     fun list(name: String): List<Any>? = values.remove(name)?.let { value ->
-        value as? List<*> ?: throw IllegalArgumentException("$path.$name must be a list")
-    }?.mapIndexed { index, item ->
-        item ?: throw IllegalArgumentException("$path.$name[$index] must not be null")
+        val items = value as? List<*> ?: throw IllegalArgumentException("$path.$name must be a list")
+        items.mapIndexed { index, item -> item ?: throw IllegalArgumentException("$path.$name[$index] must not be null") }
     }
 
     fun ensureFullyConsumed() {
@@ -387,3 +378,12 @@ private fun Any.toInt(path: String): Int = when (this) {
     is Long -> toInt().takeIf { it.toLong() == this } ?: throw IllegalArgumentException("$path must be an integer")
     else -> throw IllegalArgumentException("$path must be an integer")
 }
+
+private const val ENABLED = "enabled"
+private const val LOCATION = "location"
+private const val PASSWORD_TREE = "passwordTree"
+private const val NUMBER_OF_BACKUPS = "numberOfBackups"
+private const val NAME = "name"
+private const val LENGTH = "length"
+private const val KEY_STORE = "keyStore"
+private const val CONFIGURATION = "configuration"

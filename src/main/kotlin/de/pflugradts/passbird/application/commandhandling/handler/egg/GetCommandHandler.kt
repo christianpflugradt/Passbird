@@ -8,7 +8,7 @@ import de.pflugradts.passbird.application.useScrambled
 import de.pflugradts.passbird.domain.model.shell.Shell.Companion.shellOf
 import de.pflugradts.passbird.domain.model.transfer.Output.Companion.outputOf
 import de.pflugradts.passbird.domain.service.password.PasswordService
-class GetCommandHandler constructor(
+class GetCommandHandler(
     private val passwordService: PasswordService,
     private val clipboardAdapterPort: ClipboardAdapterPort,
     private val userInterfaceAdapterPort: UserInterfaceAdapterPort,
@@ -17,8 +17,8 @@ class GetCommandHandler constructor(
     override fun handleCommand(command: GetCommand) {
         passwordService.viewPassword(command.argument).ifPresentOrElse(
             block = { password ->
-                password.useScrambled {
-                    val clipboardResult = clipboardAdapterPort.post(outputOf(it))
+                password.useScrambled { shell ->
+                    val clipboardResult = clipboardAdapterPort.post(outputOf(shell))
                     if (clipboardResult.failure) {
                         commandExecutionTracker.markFailure()
                     }

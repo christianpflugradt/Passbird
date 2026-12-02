@@ -132,151 +132,147 @@ class ApplicationGraph(
     val runContext: RunContext,
     private val cryptoProviderOverride: CryptoProvider? = null,
 ) {
-    val bootable: Bootable get() = passbirdApplication
-    val clipboardAdapterPort: ClipboardAdapterPort by lazy { ClipboardService(ClipboardGateway(), configuration) }
-    val globalHotkeyAdapterPort: GlobalHotkeyAdapterPort by lazy {
-        GlobalHotkeyService(backend = configuration.application.flow.globalHotkey.backend)
+    private val systemOperation by lazy { SystemOperation() }
+    private val configurationFactory by lazy { ConfigurationFactory(systemOperation, runContext) }
+    val configuration: ReadableConfiguration by lazy { configurationFactory.loadConfiguration() }
+    val keyStoreAdapterPort: KeyStoreAdapterPort by lazy { KeyStoreService(systemOperation, KeyStoreFactory()) }
+    private val inactivityTerminationSignal by lazy { InactivityTerminationSignal() }
+    val userInterfaceAdapterPort: UserInterfaceAdapterPort by lazy {
+        CommandLineInterfaceService(TerminalInputGateway(), configuration, inactivityTerminationSignal)
     }
-    val commandHandlers: Set<CommandHandler> by lazy {
-        setOf(
-            AddFavoriteCommandHandler(passwordService, userInterfaceAdapterPort, commandExecutionTracker),
-            AddNestCommandHandler(nestService, userInterfaceAdapterPort, commandExecutionTracker),
-            MoveToNestCommandHandler(
-                canListAvailableNests,
-                nestService,
-                passwordService,
-                userInterfaceAdapterPort,
-                commandExecutionTracker,
-            ),
-            CustomSetCommandHandler(configuration, passwordService, userInterfaceAdapterPort, commandExecutionTracker),
-            OneTimeSetCommandHandler(
-                configuration,
-                passwordService,
-                passwordProvider,
-                userInterfaceAdapterPort,
-                commandExecutionTracker,
-            ),
-            ChangeMasterPasswordCommandHandler(
-                keyStoreAdapterPort,
-                keyStoreAuthenticationService,
-                userInterfaceAdapterPort,
-                commandExecutionTracker,
-            ),
-            DiscardCommandHandler(configuration, passwordService, userInterfaceAdapterPort, commandExecutionTracker),
-            DiscardFavoriteCommandHandler(passwordService, userInterfaceAdapterPort, commandExecutionTracker),
-            DiscardNestCommandHandler(nestService, passwordService, userInterfaceAdapterPort, commandExecutionTracker),
-            MoveNestCommandHandler(nestService, userInterfaceAdapterPort, commandExecutionTracker),
-            DiscardProteinCommandHandler(configuration, passwordService, userInterfaceAdapterPort, commandExecutionTracker),
-            ExportCommandHandler(
-                canListAvailableNests,
-                configuration,
-                importExportService,
-                nestService,
-                passwordProvider,
-                userInterfaceAdapterPort,
-                commandExecutionTracker,
-            ),
-            FavoriteInfoCommandHandler(canPrintInfo, userInterfaceAdapterPort),
-            GetFavoriteCommandHandler(passwordService, clipboardAdapterPort, userInterfaceAdapterPort, commandExecutionTracker),
-            GetCommandHandler(passwordService, clipboardAdapterPort, userInterfaceAdapterPort, commandExecutionTracker),
-            GetMemoryCommandHandler(passwordService, clipboardAdapterPort, userInterfaceAdapterPort, commandExecutionTracker),
-            GetProteinCommandHandler(passwordService, clipboardAdapterPort, userInterfaceAdapterPort, commandExecutionTracker),
-            GuidedSetProteinCommandHandler(
-                configuration,
-                passwordService,
-                userInterfaceAdapterPort,
-                proteinEventOutputControl,
-                commandExecutionTracker,
-            ),
-            HelpCommandHandler(canPrintInfo, nestService, passwordService, userInterfaceAdapterPort),
-            ImportCommandHandler(
-                configuration,
-                importExportService,
-                nestService,
-                passwordService,
-                userInterfaceAdapterPort,
-                commandExecutionTracker,
-            ),
-            ListCommandHandler(nestService, passwordService, userInterfaceAdapterPort),
-            MemoryInfoCommandHandler(canPrintInfo, userInterfaceAdapterPort),
-            ProteinInfoCommandHandler(canPrintInfo, userInterfaceAdapterPort),
-            QuitCommandHandler(finalizers, userInterfaceAdapterPort, systemOperation),
-            RepeatLastCommandHandler({ inputHandler }, rememberedCommandMemory, userInterfaceAdapterPort, commandExecutionTracker),
-            RenameCommandHandler(passwordService, userInterfaceAdapterPort, commandExecutionTracker),
-            SetCommandHandler(
-                configuration,
-                passwordService,
-                passwordProvider,
-                userInterfaceAdapterPort,
-                commandExecutionTracker,
-            ),
-            SetInfoCommandHandler(canPrintInfo, configuration, userInterfaceAdapterPort),
-            SetProteinCommandHandler(configuration, passwordService, userInterfaceAdapterPort, commandExecutionTracker),
-            UseCommandHandler(
-                configuration,
-                passwordService,
-                clipboardAdapterPort,
-                globalHotkeyAdapterPort,
-                userInterfaceAdapterPort,
-                { inactivityHandler.registerInteraction() },
-                liveYolkView,
-                commandExecutionTracker,
-            ),
-            SwitchNestCommandHandler(nestService, userInterfaceAdapterPort, commandExecutionTracker),
-            UseFavoriteCommandHandler(
-                { inputHandler },
-                passwordService,
-                userInterfaceAdapterPort,
-                commandExecutionTracker,
-                memoryUpdateControl,
-                configuration.domain.eggIdMemory.updateOnFavoriteUse,
-            ),
-            UseMemoryCommandHandler({ inputHandler }, passwordService, userInterfaceAdapterPort, commandExecutionTracker),
-            ViewCommandHandler(passwordService, userInterfaceAdapterPort, commandExecutionTracker),
-            ViewFavoriteCommandHandler(canPrintInfo, passwordService, userInterfaceAdapterPort),
-            ViewMemoryCommandHandler(canPrintInfo, passwordService, userInterfaceAdapterPort),
-            ViewNestCommandHandler(canPrintInfo, canListAvailableNests, nestService, userInterfaceAdapterPort),
-            ViewProteinStructuresCommandHandler(canPrintInfo, passwordService, userInterfaceAdapterPort, commandExecutionTracker),
-            ViewProteinTypesCommandHandler(canPrintInfo, passwordService, userInterfaceAdapterPort, commandExecutionTracker),
-            YolkInfoCommandHandler(canPrintInfo, userInterfaceAdapterPort),
-            ViewYolkCommandHandler(
-                passwordService,
-                userInterfaceAdapterPort,
-                liveYolkView,
-                commandExecutionTracker,
-            ),
-            ViewTrashCommandHandler(configuration, nestService, passwordService, userInterfaceAdapterPort, commandExecutionTracker),
-            SetYolkCommandHandler(configuration, passwordService, userInterfaceAdapterPort, commandExecutionTracker),
-            DiscardYolkCommandHandler(passwordService, userInterfaceAdapterPort, commandExecutionTracker),
+    private val keyStoreAuthenticationService by lazy {
+        KeyStoreAuthenticationService(
+            configuration = configuration,
+            keyStoreAdapterPort = keyStoreAdapterPort,
+            userInterfaceAdapterPort = userInterfaceAdapterPort,
+            systemOperation = systemOperation,
         )
     }
-    val configuration: ReadableConfiguration by lazy { configurationFactory.loadConfiguration() }
+    private val cryptoProvider: CryptoProvider by lazy {
+        cryptoProviderOverride ?: CryptoProviderFactory(keyStoreAuthenticationService, systemOperation).createCryptoProvider()
+    }
+    private val proteinEventOutputControl by lazy { ProteinEventOutputControl() }
     val eventHandlers: Set<EventHandler> by lazy {
         setOf(
             ApplicationEventHandler(cryptoProvider, userInterfaceAdapterPort, proteinEventOutputControl),
-            DomainEventHandler { eggRepository },
+            DomainEventHandler { resolveEggRepository() },
         )
     }
     val eventRegistry: EventRegistry by lazy { PassbirdEventRegistry(eventHandlers) }
-    val finalizers: Set<Finalizer> by lazy { setOf(backupManager) }
-    val importExportService: ImportExportService by lazy {
-        PasswordImportExportService(exchangeFactory, passwordService, nestService, eventRegistry)
-    }
-    val initializers: Set<Initializer> by lazy {
-        setOf(
-            globalHotkeyStartupChecker,
-            exportFileChecker,
-            trashCleanup,
-            inactivityHandlerScheduler,
+    private val nestStateMover: NestStateMover by lazy { NestStateMoveService { resolveEggRepository() } }
+    private val passwordTreeEnvelope by lazy { PasswordTreeEnvelope() }
+    private val passwordTreePayloadReader by lazy { PasswordTreePayloadReader(configuration, systemOperation) }
+    private val passwordTreeReader by lazy {
+        PasswordTreeReader(
+            systemOperation = systemOperation,
+            configuration = configuration,
+            cryptoProvider = cryptoProvider,
+            passwordTreeEnvelope = passwordTreeEnvelope,
+            passwordTreePayloadReader = passwordTreePayloadReader,
         )
     }
-    val inputHandler: InputHandler by lazy {
-        CommandInputHandler(commandBus, commandFactory, rememberedCommandMemory, commandExecutionTracker)
+    private val passwordTreePayloadWriter by lazy { PasswordTreePayloadWriter() }
+    private val passwordTreeWriter by lazy {
+        PasswordTreeWriter(
+            systemOperation = systemOperation,
+            configuration = configuration,
+            cryptoProvider = cryptoProvider,
+            passwordTreeEnvelope = passwordTreeEnvelope,
+            passwordTreePayloadWriter = passwordTreePayloadWriter,
+        )
     }
-    val keyStoreAdapterPort: KeyStoreAdapterPort by lazy { KeyStoreService(systemOperation, KeyStoreFactory()) }
-    val nestService: NestService get() = nestingGroundService
+    val passwordTreeAdapterPort: PasswordTreeAdapterPort by lazy { PasswordTreeFacade(passwordTreeReader, passwordTreeWriter) }
+    private val passwordTreeSyncService by lazy { PasswordTreeSyncService { resolveEggRepository() } }
+    private val nestingGroundService by lazy {
+        NestingGroundService(
+            passwordTreeAdapterPort = passwordTreeAdapterPort,
+            passwordTreeSyncService = passwordTreeSyncService,
+            eventRegistry = eventRegistry,
+            nestStateMover = nestStateMover,
+        )
+    }
     val nestStateView: NestStateView get() = nestingGroundService
-    val passwordProvider: PasswordProvider by lazy { RandomPasswordProvider() }
+    private val eggRepository: EggRepository by lazy {
+        NestingGround(
+            eggIdMemoryEnabled = configuration.domain.eggIdMemory.enabled,
+            passwordTreeAdapterPort = passwordTreeAdapterPort,
+            nestStateView = nestStateView,
+            eventRegistry = eventRegistry,
+        )
+    }
+    val nestService: NestService get() = nestingGroundService
+    private val canListAvailableNests by lazy { CanListAvailableNests(nestService) }
+    private val canPrintInfo by lazy { CanPrintInfo() }
+    val clipboardAdapterPort: ClipboardAdapterPort by lazy { ClipboardService(ClipboardGateway(), configuration) }
+    private val commandExecutionTracker by lazy { CommandExecutionTracker() }
+    private val backupManager by lazy {
+        BackupManager(
+            configuration = configuration,
+            runContext = runContext,
+            systemOperation = systemOperation,
+            cryptoProvider = cryptoProvider,
+            passwordTreeEnvelope = passwordTreeEnvelope,
+            passwordTreeAdapterPort = passwordTreeAdapterPort,
+        )
+    }
+    val finalizers: Set<Finalizer> by lazy { setOf(backupManager) }
+    val globalHotkeyAdapterPort: GlobalHotkeyAdapterPort by lazy {
+        GlobalHotkeyService(backend = configuration.application.flow.globalHotkey.backend)
+    }
+    private val exchangeFactory by lazy { ExchangeFactory { FilePasswordExchange(systemOperation, runContext) } }
+    private val memoryUpdateControl by lazy { MemoryUpdateControl() }
+    private val discardPasswordService by lazy {
+        DiscardPasswordService(
+            cryptoProvider = cryptoProvider,
+            eggRepository = eggRepository,
+            eventRegistry = eventRegistry,
+            memoryUpdateControl = memoryUpdateControl,
+            trashRetentionDaysSupplier = { configuration.application.trash.retentionDays },
+            nestService = nestService,
+            currentEpochDaySupplier = ::currentEpochDay,
+        )
+    }
+    private val favoritePasswordService by lazy {
+        FavoritePasswordService(
+            cryptoProvider = cryptoProvider,
+            eggRepository = eggRepository,
+            eventRegistry = eventRegistry,
+            memoryUpdateControl = memoryUpdateControl,
+        )
+    }
+    private val movePasswordService by lazy {
+        MovePasswordService(
+            cryptoProvider = cryptoProvider,
+            eggRepository = eggRepository,
+            eventRegistry = eventRegistry,
+            memoryUpdateControl = memoryUpdateControl,
+        )
+    }
+    private val putPasswordService by lazy {
+        PutPasswordService(
+            cryptoProvider = cryptoProvider,
+            eggRepository = eggRepository,
+            eventRegistry = eventRegistry,
+            memoryUpdateControl = memoryUpdateControl,
+            nestService = nestService,
+        )
+    }
+    private val renamePasswordService by lazy {
+        RenamePasswordService(
+            cryptoProvider = cryptoProvider,
+            eggRepository = eggRepository,
+            eventRegistry = eventRegistry,
+            memoryUpdateControl = memoryUpdateControl,
+        )
+    }
+    private val viewPasswordService by lazy {
+        ViewPasswordService(
+            cryptoProvider = cryptoProvider,
+            eggRepository = eggRepository,
+            eventRegistry = eventRegistry,
+            memoryUpdateControl = memoryUpdateControl,
+        )
+    }
     val passwordService: PasswordService by lazy {
         PasswordFacade(
             favoritePasswordService = favoritePasswordService,
@@ -288,18 +284,14 @@ class ApplicationGraph(
             currentEpochDaySupplier = ::currentEpochDay,
         )
     }
-    val passwordTreeAdapterPort: PasswordTreeAdapterPort by lazy { PasswordTreeFacade(passwordTreeReader, passwordTreeWriter) }
-    val userInterfaceAdapterPort: UserInterfaceAdapterPort by lazy {
-        CommandLineInterfaceService(TerminalInputGateway(), configuration, inactivityTerminationSignal)
+    val importExportService: ImportExportService by lazy {
+        PasswordImportExportService(
+            exchangeFactory = exchangeFactory,
+            passwordService = passwordService,
+            nestService = nestService,
+            eventRegistry = eventRegistry,
+        )
     }
-
-    private val systemOperation by lazy { SystemOperation() }
-    private val configurationFactory by lazy { ConfigurationFactory(systemOperation, runContext) }
-    private val cryptoProvider: CryptoProvider by lazy {
-        cryptoProviderOverride ?: CryptoProviderFactory(keyStoreAuthenticationService, systemOperation).createCryptoProvider()
-    }
-    private val commandBus: CommandBus by lazy { CommandHandlerBus(commandHandlers) }
-    private val commandExecutionTracker by lazy { CommandExecutionTracker() }
     private val commandFactory by lazy {
         CommandFactory(
             discardCommandFactory = DiscardCommandFactory(),
@@ -313,84 +305,257 @@ class ApplicationGraph(
         )
     }
     private val rememberedCommandMemory by lazy { RememberedCommandMemory() }
-    private val proteinEventOutputControl by lazy { ProteinEventOutputControl() }
-    private val memoryUpdateControl by lazy { MemoryUpdateControl() }
-    private val exchangeFactory by lazy { ExchangeFactory { FilePasswordExchange(systemOperation, runContext) } }
-    private val liveYolkView by lazy { LiveYolkView(configuration, clipboardAdapterPort, userInterfaceAdapterPort, systemOperation) }
-    private val keyStoreAuthenticationService by lazy {
-        KeyStoreAuthenticationService(configuration, keyStoreAdapterPort, userInterfaceAdapterPort, systemOperation)
-    }
-    private val passwordTreeEnvelope by lazy { PasswordTreeEnvelope() }
-    private val passwordTreePayloadReader by lazy { PasswordTreePayloadReader(configuration, systemOperation) }
-    private val passwordTreePayloadWriter by lazy { PasswordTreePayloadWriter() }
-    private val passwordTreeReader by lazy {
-        PasswordTreeReader(
-            systemOperation,
-            configuration,
-            cryptoProvider,
-            passwordTreeEnvelope,
-            passwordTreePayloadReader,
+    private val liveYolkView by lazy {
+        LiveYolkView(
+            configuration = configuration,
+            clipboardAdapterPort = clipboardAdapterPort,
+            userInterfaceAdapterPort = userInterfaceAdapterPort,
+            systemOperation = systemOperation,
         )
     }
-    private val passwordTreeWriter by lazy {
-        PasswordTreeWriter(systemOperation, configuration, cryptoProvider, passwordTreeEnvelope, passwordTreePayloadWriter)
-    }
-    private val eggRepository: EggRepository by lazy {
-        NestingGround(
-            eggIdMemoryEnabled = configuration.domain.eggIdMemory.enabled,
-            passwordTreeAdapterPort = passwordTreeAdapterPort,
-            nestStateView = nestStateView,
-            eventRegistry = eventRegistry,
+    val passwordProvider: PasswordProvider by lazy { RandomPasswordProvider() }
+    val commandHandlers: Set<CommandHandler> by lazy {
+        setOf(
+            AddFavoriteCommandHandler(passwordService, userInterfaceAdapterPort, commandExecutionTracker),
+            AddNestCommandHandler(nestService, userInterfaceAdapterPort, commandExecutionTracker),
+            MoveToNestCommandHandler(
+                canListAvailableNests = canListAvailableNests,
+                nestService = nestService,
+                passwordService = passwordService,
+                userInterfaceAdapterPort = userInterfaceAdapterPort,
+                commandExecutionTracker = commandExecutionTracker,
+            ),
+            CustomSetCommandHandler(
+                configuration = configuration,
+                passwordService = passwordService,
+                userInterfaceAdapterPort = userInterfaceAdapterPort,
+                commandExecutionTracker = commandExecutionTracker,
+            ),
+            OneTimeSetCommandHandler(
+                configuration = configuration,
+                passwordService = passwordService,
+                passwordProvider = passwordProvider,
+                userInterfaceAdapterPort = userInterfaceAdapterPort,
+                commandExecutionTracker = commandExecutionTracker,
+            ),
+            ChangeMasterPasswordCommandHandler(
+                keyStoreAdapterPort = keyStoreAdapterPort,
+                keyStoreAuthenticationService = keyStoreAuthenticationService,
+                userInterfaceAdapterPort = userInterfaceAdapterPort,
+                commandExecutionTracker = commandExecutionTracker,
+            ),
+            DiscardCommandHandler(
+                configuration = configuration,
+                passwordService = passwordService,
+                userInterfaceAdapterPort = userInterfaceAdapterPort,
+                commandExecutionTracker = commandExecutionTracker,
+            ),
+            DiscardFavoriteCommandHandler(passwordService, userInterfaceAdapterPort, commandExecutionTracker),
+            DiscardNestCommandHandler(
+                nestService = nestService,
+                passwordService = passwordService,
+                userInterfaceAdapterPort = userInterfaceAdapterPort,
+                commandExecutionTracker = commandExecutionTracker,
+            ),
+            MoveNestCommandHandler(nestService, userInterfaceAdapterPort, commandExecutionTracker),
+            DiscardProteinCommandHandler(
+                configuration = configuration,
+                passwordService = passwordService,
+                userInterfaceAdapterPort = userInterfaceAdapterPort,
+                commandExecutionTracker = commandExecutionTracker,
+            ),
+            ExportCommandHandler(
+                canListAvailableNests = canListAvailableNests,
+                configuration = configuration,
+                importExportService = importExportService,
+                nestService = nestService,
+                passwordProvider = passwordProvider,
+                userInterfaceAdapterPort = userInterfaceAdapterPort,
+                commandExecutionTracker = commandExecutionTracker,
+            ),
+            FavoriteInfoCommandHandler(canPrintInfo, userInterfaceAdapterPort),
+            GetFavoriteCommandHandler(
+                passwordService = passwordService,
+                clipboardAdapterPort = clipboardAdapterPort,
+                userInterfaceAdapterPort = userInterfaceAdapterPort,
+                commandExecutionTracker = commandExecutionTracker,
+            ),
+            GetCommandHandler(
+                passwordService = passwordService,
+                clipboardAdapterPort = clipboardAdapterPort,
+                userInterfaceAdapterPort = userInterfaceAdapterPort,
+                commandExecutionTracker = commandExecutionTracker,
+            ),
+            GetMemoryCommandHandler(
+                passwordService = passwordService,
+                clipboardAdapterPort = clipboardAdapterPort,
+                userInterfaceAdapterPort = userInterfaceAdapterPort,
+                commandExecutionTracker = commandExecutionTracker,
+            ),
+            GetProteinCommandHandler(
+                passwordService = passwordService,
+                clipboardAdapterPort = clipboardAdapterPort,
+                userInterfaceAdapterPort = userInterfaceAdapterPort,
+                commandExecutionTracker = commandExecutionTracker,
+            ),
+            GuidedSetProteinCommandHandler(
+                configuration = configuration,
+                passwordService = passwordService,
+                userInterfaceAdapterPort = userInterfaceAdapterPort,
+                proteinEventOutputControl = proteinEventOutputControl,
+                commandExecutionTracker = commandExecutionTracker,
+            ),
+            HelpCommandHandler(
+                canPrintInfo = canPrintInfo,
+                nestService = nestService,
+                passwordService = passwordService,
+                userInterfaceAdapterPort = userInterfaceAdapterPort,
+            ),
+            ImportCommandHandler(
+                configuration = configuration,
+                importExportService = importExportService,
+                nestService = nestService,
+                passwordService = passwordService,
+                userInterfaceAdapterPort = userInterfaceAdapterPort,
+                commandExecutionTracker = commandExecutionTracker,
+            ),
+            ListCommandHandler(nestService, passwordService, userInterfaceAdapterPort),
+            MemoryInfoCommandHandler(canPrintInfo, userInterfaceAdapterPort),
+            ProteinInfoCommandHandler(canPrintInfo, userInterfaceAdapterPort),
+            QuitCommandHandler(finalizers, userInterfaceAdapterPort, systemOperation),
+            RepeatLastCommandHandler(
+                inputHandlerProvider = { resolveInputHandler() },
+                rememberedCommandMemory = rememberedCommandMemory,
+                userInterfaceAdapterPort = userInterfaceAdapterPort,
+                commandExecutionTracker = commandExecutionTracker,
+            ),
+            RenameCommandHandler(passwordService, userInterfaceAdapterPort, commandExecutionTracker),
+            SetCommandHandler(
+                configuration = configuration,
+                passwordService = passwordService,
+                passwordProvider = passwordProvider,
+                userInterfaceAdapterPort = userInterfaceAdapterPort,
+                commandExecutionTracker = commandExecutionTracker,
+            ),
+            SetInfoCommandHandler(canPrintInfo, configuration, userInterfaceAdapterPort),
+            SetProteinCommandHandler(
+                configuration = configuration,
+                passwordService = passwordService,
+                userInterfaceAdapterPort = userInterfaceAdapterPort,
+                commandExecutionTracker = commandExecutionTracker,
+            ),
+            UseCommandHandler(
+                configuration = configuration,
+                passwordService = passwordService,
+                clipboardAdapterPort = clipboardAdapterPort,
+                globalHotkeyAdapterPort = globalHotkeyAdapterPort,
+                userInterfaceAdapterPort = userInterfaceAdapterPort,
+                registerInteraction = { resolveInactivityHandler().registerInteraction() },
+                liveYolkView = liveYolkView,
+                commandExecutionTracker = commandExecutionTracker,
+            ),
+            SwitchNestCommandHandler(nestService, userInterfaceAdapterPort, commandExecutionTracker),
+            UseFavoriteCommandHandler(
+                inputHandler = { resolveInputHandler() },
+                passwordService = passwordService,
+                userInterfaceAdapterPort = userInterfaceAdapterPort,
+                commandExecutionTracker = commandExecutionTracker,
+                memoryUpdateControl = memoryUpdateControl,
+                updateOnFavoriteUse = configuration.domain.eggIdMemory.updateOnFavoriteUse,
+            ),
+            UseMemoryCommandHandler(
+                inputHandler = { resolveInputHandler() },
+                passwordService = passwordService,
+                userInterfaceAdapterPort = userInterfaceAdapterPort,
+                commandExecutionTracker = commandExecutionTracker,
+            ),
+            ViewCommandHandler(passwordService, userInterfaceAdapterPort, commandExecutionTracker),
+            ViewFavoriteCommandHandler(canPrintInfo, passwordService, userInterfaceAdapterPort),
+            ViewMemoryCommandHandler(canPrintInfo, passwordService, userInterfaceAdapterPort),
+            ViewNestCommandHandler(
+                canPrintInfo = canPrintInfo,
+                canListAvailableNests = canListAvailableNests,
+                nestService = nestService,
+                userInterfaceAdapterPort = userInterfaceAdapterPort,
+            ),
+            ViewProteinStructuresCommandHandler(
+                canPrintInfo = canPrintInfo,
+                passwordService = passwordService,
+                userInterfaceAdapterPort = userInterfaceAdapterPort,
+                commandExecutionTracker = commandExecutionTracker,
+            ),
+            ViewProteinTypesCommandHandler(
+                canPrintInfo = canPrintInfo,
+                passwordService = passwordService,
+                userInterfaceAdapterPort = userInterfaceAdapterPort,
+                commandExecutionTracker = commandExecutionTracker,
+            ),
+            YolkInfoCommandHandler(canPrintInfo, userInterfaceAdapterPort),
+            ViewYolkCommandHandler(
+                passwordService = passwordService,
+                userInterfaceAdapterPort = userInterfaceAdapterPort,
+                liveYolkView = liveYolkView,
+                commandExecutionTracker = commandExecutionTracker,
+            ),
+            ViewTrashCommandHandler(
+                configuration = configuration,
+                nestService = nestService,
+                passwordService = passwordService,
+                userInterfaceAdapterPort = userInterfaceAdapterPort,
+                commandExecutionTracker = commandExecutionTracker,
+            ),
+            SetYolkCommandHandler(
+                configuration = configuration,
+                passwordService = passwordService,
+                userInterfaceAdapterPort = userInterfaceAdapterPort,
+                commandExecutionTracker = commandExecutionTracker,
+            ),
+            DiscardYolkCommandHandler(passwordService, userInterfaceAdapterPort, commandExecutionTracker),
         )
     }
-    private val nestStateMover: NestStateMover by lazy { NestStateMoveService { eggRepository } }
-    private val passwordTreeSyncService by lazy { PasswordTreeSyncService { eggRepository } }
-    private val nestingGroundService by lazy {
-        NestingGroundService(passwordTreeAdapterPort, passwordTreeSyncService, eventRegistry, nestStateMover)
-    }
-    private val favoritePasswordService by lazy {
-        FavoritePasswordService(cryptoProvider, eggRepository, eventRegistry, memoryUpdateControl)
-    }
-    private val putPasswordService by lazy {
-        PutPasswordService(cryptoProvider, eggRepository, eventRegistry, memoryUpdateControl, nestService)
-    }
-    private val viewPasswordService by lazy {
-        ViewPasswordService(cryptoProvider, eggRepository, eventRegistry, memoryUpdateControl)
-    }
-    private val discardPasswordService by lazy {
-        DiscardPasswordService(
-            cryptoProvider,
-            eggRepository,
-            eventRegistry,
-            memoryUpdateControl,
-            { configuration.application.trash.retentionDays },
-            nestService,
-            ::currentEpochDay,
+    private val commandBus: CommandBus by lazy { CommandHandlerBus(commandHandlers) }
+    val inputHandler: InputHandler by lazy {
+        CommandInputHandler(
+            commandBus = commandBus,
+            commandFactory = commandFactory,
+            rememberedCommandMemory = rememberedCommandMemory,
+            commandExecutionTracker = commandExecutionTracker,
         )
     }
-    private val renamePasswordService by lazy {
-        RenamePasswordService(cryptoProvider, eggRepository, eventRegistry, memoryUpdateControl)
-    }
-    private val movePasswordService by lazy {
-        MovePasswordService(cryptoProvider, eggRepository, eventRegistry, memoryUpdateControl)
-    }
-    private val canPrintInfo by lazy { CanPrintInfo() }
-    private val canListAvailableNests by lazy { CanListAvailableNests(nestService) }
-    private val backupManager by lazy {
-        BackupManager(configuration, runContext, systemOperation, cryptoProvider, passwordTreeEnvelope, passwordTreeAdapterPort)
+    private val inactivityHandler by lazy {
+        InactivityHandler(
+            commandBus = commandBus,
+            configuration = configuration,
+            inactivityTerminationSignal = inactivityTerminationSignal,
+            systemOperation = systemOperation,
+        )
     }
     private val exportFileChecker by lazy {
-        ExportFileChecker(configuration, runContext, systemOperation, userInterfaceAdapterPort)
+        ExportFileChecker(
+            configuration = configuration,
+            runContext = runContext,
+            systemOperation = systemOperation,
+            userInterfaceAdapterPort = userInterfaceAdapterPort,
+        )
     }
     private val globalHotkeyStartupChecker by lazy {
-        GlobalHotkeyStartupChecker(configuration, globalHotkeyAdapterPort, systemOperation, userInterfaceAdapterPort)
-    }
-    private val trashCleanup by lazy { TrashCleanup(passwordService, userInterfaceAdapterPort) }
-    private val inactivityTerminationSignal by lazy { InactivityTerminationSignal() }
-    private val inactivityHandler by lazy {
-        InactivityHandler(commandBus, configuration, inactivityTerminationSignal, systemOperation)
+        GlobalHotkeyStartupChecker(
+            configuration = configuration,
+            globalHotkeyAdapterPort = globalHotkeyAdapterPort,
+            systemOperation = systemOperation,
+            userInterfaceAdapterPort = userInterfaceAdapterPort,
+        )
     }
     private val inactivityHandlerScheduler by lazy { InactivityHandlerScheduler(configuration, inactivityHandler) }
+    private val trashCleanup by lazy { TrashCleanup(passwordService, userInterfaceAdapterPort) }
+    val initializers: Set<Initializer> by lazy {
+        setOf(
+            globalHotkeyStartupChecker,
+            exportFileChecker,
+            trashCleanup,
+            inactivityHandlerScheduler,
+        )
+    }
     private val passbirdApplication by lazy {
         PassbirdApplication(
             inactivityHandler = inactivityHandler,
@@ -401,6 +566,13 @@ class ApplicationGraph(
             userInterfaceAdapterPort = userInterfaceAdapterPort,
         )
     }
+    val bootable: Bootable get() = passbirdApplication
+
+    private fun resolveEggRepository() = eggRepository
+
+    private fun resolveInputHandler() = inputHandler
+
+    private fun resolveInactivityHandler() = inactivityHandler
 
     private fun currentEpochDay() = java.time.LocalDate.now(systemOperation.clock).toEpochDay().toInt()
 }

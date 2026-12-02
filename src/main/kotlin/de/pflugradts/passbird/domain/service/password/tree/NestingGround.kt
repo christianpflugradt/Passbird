@@ -15,7 +15,7 @@ import de.pflugradts.passbird.domain.service.nest.NestStateMover
 import de.pflugradts.passbird.domain.service.nest.NestStateView
 import java.util.function.Predicate
 
-class NestingGround constructor(
+class NestingGround(
     private val eggIdMemoryEnabled: Boolean,
     private val passwordTreeAdapterPort: PasswordTreeAdapterPort,
     private val nestStateView: NestStateView,
@@ -35,9 +35,9 @@ class NestingGround constructor(
             lazyEggs.set(initialState.get().toList().toMutableList())
             lazyFavorites.set(initialState.favorites())
             lazyMemory.set(initialState.memory())
-            lazyEggs.get().forEach {
-                it.clearDomainEvents()
-                eventRegistry.register(it)
+            lazyEggs.get().forEach { egg ->
+                egg.clearDomainEvents()
+                eventRegistry.register(egg)
             }
             lastSyncedSnapshot = snapshot()
         }
@@ -88,9 +88,9 @@ class NestingGround constructor(
         memory[nestSlot].get().discard(encryptedShell)
     }
     override fun moveNest(from: Slot, to: Slot) {
-        eggs.filter { it.associatedNest() == from }.forEach {
-            it.moveToNestAt(to)
-            it.clearDomainEvents()
+        eggs.filter { it.associatedNest() == from }.forEach { egg ->
+            egg.moveToNestAt(to)
+            egg.clearDomainEvents()
         }
         favorites[to].set(favorites[from].get().copy())
         favorites[from].set(EggIdFavorites())
@@ -137,5 +137,10 @@ private data class PasswordTreeState(
     val favorites: FavoriteMap,
     val nests: List<Shell>,
 ) {
-    fun toEggStreamSupplier() = EggStreamSupplier({ eggs.map(Egg::copy).stream() }, memory, favorites, nests)
+    fun toEggStreamSupplier() = EggStreamSupplier(
+        delegate = { eggs.map(Egg::copy).stream() },
+        memory = memory,
+        favorites = favorites,
+        nests = nests,
+    )
 }

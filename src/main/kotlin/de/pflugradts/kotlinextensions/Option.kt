@@ -12,13 +12,13 @@ interface Option<T> {
     fun ifPresent(block: (T) -> Unit)
     fun ifPresentOrElse(block: (T) -> Unit, other: () -> Unit)
     fun <U> map(block: (T) -> U): Option<U>
-    fun or(block: () -> Option<T>): Option<T>
+    fun orElseGet(block: () -> Option<T>): Option<T>
 }
 
 class MutableOption<T> private constructor(private var value: T?) : Option<T> {
     override val isPresent get() = value != null
     override val isEmpty get() = !isPresent
-    override fun get() = value!!
+    override fun get() = checkNotNull(value)
     override fun orNull() = value
     override fun orElse(other: T) = value ?: other
     override fun ifPresent(block: (T) -> Unit) {
@@ -30,7 +30,7 @@ class MutableOption<T> private constructor(private var value: T?) : Option<T> {
     }
     override fun <U> map(block: (T) -> U) = value?.let { optionOf(block(it)) } ?: emptyOption()
     fun <U> mapMutable(block: (T) -> U) = value?.let { mutableOptionOf(block(it)) } ?: mutableOptionOf()
-    override fun or(block: () -> Option<T>) = if (isPresent) this else block()
+    override fun orElseGet(block: () -> Option<T>) = if (isPresent) this else block()
     fun set(value: T?) {
         this.value = value
     }

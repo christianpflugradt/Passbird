@@ -14,7 +14,7 @@ import de.pflugradts.passbird.domain.model.transfer.Output.Companion.outputOf
 import de.pflugradts.passbird.domain.model.transfer.OutputFormatting.NEST
 import de.pflugradts.passbird.domain.service.nest.NestService
 const val INTERRUPT = 0x03.toChar()
-class PassbirdApplication constructor(
+class PassbirdApplication(
     private val inactivityHandler: InactivityHandler,
     private val initializers: Set<Initializer>,
     private val inputHandler: InputHandler,
@@ -26,22 +26,26 @@ class PassbirdApplication constructor(
         userInterfaceAdapterPort.sendLineBreak()
         nestService.moveToNestAt(runContext.initialSlot)
         initializers.forEach { it.run() }
-        while (true) {
-            try {
-                receiveInput().let { input ->
-                    if (isSigTerm(input)) {
-                        return
-                    }
-                    inactivityHandler.registerInteraction()
-                    inputHandler.handleInput(input)
-                }
+        var running = true
+        while (running) {
+            running = try {
+                handleNextInput()
             } catch (_: InactivityTerminationRequestedException) {
                 inactivityHandler.handlePendingTermination()
-                return
+                false
             } catch (_: StdinTerminationRequestedException) {
-                return
+                false
             }
         }
+    }
+    private fun handleNextInput(): Boolean {
+        val input = receiveInput()
+        val terminated = isSigTerm(input)
+        if (!terminated) {
+            inactivityHandler.registerInteraction()
+            inputHandler.handleInput(input)
+        }
+        return !terminated
     }
     private fun receiveInput() = userInterfaceAdapterPort.receive(
         outputOf(shellOf(nestPrefix()), NEST),

@@ -111,7 +111,7 @@ private val GOODBYES = listOf(
         "as the ancient secrets whispered by the wind.",
     ),
 )
-class QuitCommandHandler constructor(
+class QuitCommandHandler(
     private val finalizers: Set<Finalizer>,
     private val userInterfaceAdapterPort: UserInterfaceAdapterPort,
     private val systemOperation: SystemOperation,

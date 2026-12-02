@@ -7,7 +7,7 @@ import de.pflugradts.passbird.domain.model.shell.Shell
 import de.pflugradts.passbird.domain.model.shell.Shell.Companion.shellOf
 import de.pflugradts.passbird.domain.model.transfer.Output.Companion.outputOf
 import de.pflugradts.passbird.domain.service.password.PasswordService
-class ViewMemoryCommandHandler constructor(
+class ViewMemoryCommandHandler(
     private val canPrintInfo: CanPrintInfo,
     private val passwordService: PasswordService,
     private val userInterfaceAdapterPort: UserInterfaceAdapterPort,
@@ -18,7 +18,7 @@ class ViewMemoryCommandHandler constructor(
             userInterfaceAdapterPort.sendLineBreak()
             with(canPrintInfo) {
                 memory[0].ifPresentOrElse(
-                    block = {
+                    block = { _ ->
                         memory.takeWhile { it.isPresent }.forEachIndexed { index, mutableOption ->
                             userInterfaceAdapterPort.send(outBold("$index:"), out(" ${mutableOption.get().asString()}"))
                         }

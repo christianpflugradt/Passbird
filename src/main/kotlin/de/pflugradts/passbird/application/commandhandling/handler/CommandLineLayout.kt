@@ -18,7 +18,7 @@ internal fun CanPrintInfo.commandInfoOutputs(
     actionColumnWidth: Int = ACTION_COLUMN_WIDTH,
 ): Array<Output> = arrayOf(
     outBold("$INDENT${command.padEnd(commandColumnWidth)} "),
-    out((action ?: "").padEnd(actionColumnWidth)),
+    out(action.orEmpty().padEnd(actionColumnWidth)),
     out("$description\n"),
 )
 

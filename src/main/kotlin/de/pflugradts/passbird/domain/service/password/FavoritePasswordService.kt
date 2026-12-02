@@ -8,7 +8,7 @@ import de.pflugradts.passbird.domain.model.slot.Slots
 import de.pflugradts.passbird.domain.service.eventhandling.EventRegistry
 import de.pflugradts.passbird.domain.service.password.encryption.CryptoProvider
 import de.pflugradts.passbird.domain.service.password.tree.EggRepository
-class FavoritePasswordService constructor(
+class FavoritePasswordService(
     cryptoProvider: CryptoProvider,
     eggRepository: EggRepository,
     eventRegistry: EventRegistry,

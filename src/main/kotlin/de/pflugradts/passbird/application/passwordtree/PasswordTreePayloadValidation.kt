@@ -1,32 +1,30 @@
 package de.pflugradts.passbird.application.passwordtree
 
+import de.pflugradts.passbird.application.util.readInt
 import de.pflugradts.passbird.domain.model.slot.Slot
 
 internal fun validatePayloadEnvelope(bytes: ByteArray) {
-    if (bytes.size < signatureSize() + checksumBytes()) {
+    if (bytes.size < signatureSize() + CHECKSUM_BYTES) {
         throwUnsupportedPasswordTreeFormat()
     }
 }
 
-internal fun payloadContentEnd(bytes: ByteArray) = bytes.size - checksumBytes()
+internal fun payloadContentEnd(bytes: ByteArray) = bytes.size - CHECKSUM_BYTES
 
 internal fun readPayloadInt(bytes: ByteArray, offset: Int, limitExclusive: Int = bytes.size): Int {
-    validatePayloadRange(bytes, offset, Integer.BYTES, limitExclusive)
-    return ((bytes[offset].toInt() and 0xFF) shl 24) or
-        ((bytes[offset + 1].toInt() and 0xFF) shl 16) or
-        ((bytes[offset + 2].toInt() and 0xFF) shl 8) or
-        (bytes[offset + 3].toInt() and 0xFF)
+    validatePayloadRange(bytes = bytes, offset = offset, size = Integer.BYTES, limitExclusive = limitExclusive)
+    return readInt(bytes, offset)
 }
 
 internal fun readPayloadSize(bytes: ByteArray, offset: Int, limitExclusive: Int = bytes.size): Int =
-    readPayloadInt(bytes, offset, limitExclusive).also {
-        if (it < 0) {
+    readPayloadInt(bytes, offset, limitExclusive).also { value ->
+        if (value < 0) {
             throwUnsupportedPasswordTreeFormat()
         }
     }
 
 internal fun readPayloadBytes(bytes: ByteArray, offset: Int, size: Int, limitExclusive: Int = bytes.size): ByteArray {
-    validatePayloadRange(bytes, offset, size, limitExclusive)
+    validatePayloadRange(bytes = bytes, offset = offset, size = size, limitExclusive = limitExclusive)
     return bytes.copyOfRange(offset, offset + size)
 }
 
@@ -62,4 +60,4 @@ internal fun storedTrashFlag(value: Int): Boolean {
     return value == 1
 }
 
-internal fun throwUnsupportedPasswordTreeFormat(): Nothing = throw IllegalStateException("Unsupported password tree format.")
+internal fun throwUnsupportedPasswordTreeFormat(): Nothing = error("Unsupported password tree format.")

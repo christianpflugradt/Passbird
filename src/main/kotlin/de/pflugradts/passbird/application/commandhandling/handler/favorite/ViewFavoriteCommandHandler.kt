@@ -7,12 +7,12 @@ import de.pflugradts.passbird.domain.model.shell.Shell
 import de.pflugradts.passbird.domain.model.shell.Shell.Companion.shellOf
 import de.pflugradts.passbird.domain.model.transfer.Output.Companion.outputOf
 import de.pflugradts.passbird.domain.service.password.PasswordService
-class ViewFavoriteCommandHandler constructor(
+class ViewFavoriteCommandHandler(
     private val canPrintInfo: CanPrintInfo,
     private val passwordService: PasswordService,
     private val userInterfaceAdapterPort: UserInterfaceAdapterPort,
 ) : TypedCommandHandler<ViewFavoriteCommand>(ViewFavoriteCommand::class.java) {
-    override fun handleCommand(@Suppress("UNUSED_PARAMETER") command: ViewFavoriteCommand) {
+    override fun handleCommand(command: ViewFavoriteCommand) {
         val favorites = passwordService.viewFavorites()
         try {
             userInterfaceAdapterPort.sendLineBreak()

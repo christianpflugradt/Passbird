@@ -13,7 +13,7 @@ import de.pflugradts.passbird.domain.model.transfer.OutputFormatting.OPERATION_A
 import de.pflugradts.passbird.domain.service.nest.NestService
 import de.pflugradts.passbird.domain.service.password.PasswordService
 import de.pflugradts.passbird.domain.service.password.PasswordService.EggNotExistsAction
-class MoveToNestCommandHandler constructor(
+class MoveToNestCommandHandler(
     private val canListAvailableNests: CanListAvailableNests,
     private val nestService: NestService,
     private val passwordService: PasswordService,

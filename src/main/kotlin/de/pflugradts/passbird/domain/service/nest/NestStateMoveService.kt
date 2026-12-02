@@ -6,5 +6,7 @@ import de.pflugradts.passbird.domain.service.password.tree.EggRepository
 class NestStateMoveService(
     private val eggRepositoryProvider: () -> EggRepository,
 ) : NestStateMover {
-    override fun moveNest(from: Slot, to: Slot) = eggRepositoryProvider().moveNest(from, to)
+    override fun moveNest(from: Slot, to: Slot) {
+        eggRepositoryProvider().moveNest(from, to)
+    }
 }

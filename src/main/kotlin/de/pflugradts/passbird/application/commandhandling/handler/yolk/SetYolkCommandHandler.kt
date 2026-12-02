@@ -1,5 +1,6 @@
 package de.pflugradts.passbird.application.commandhandling.handler.yolk
 
+import de.pflugradts.kotlinextensions.orNullText
 import de.pflugradts.passbird.application.SecureInputUnavailableException
 import de.pflugradts.passbird.application.UserInterfaceAdapterPort
 import de.pflugradts.passbird.application.commandhandling.CommandExecutionTracker
@@ -8,7 +9,9 @@ import de.pflugradts.passbird.application.commandhandling.handler.TypedCommandHa
 import de.pflugradts.passbird.application.configuration.ReadableConfiguration
 import de.pflugradts.passbird.application.yolk.ConfiguredYolkDefaults
 import de.pflugradts.passbird.application.yolk.YolkInputParser
+import de.pflugradts.passbird.domain.model.shell.Shell
 import de.pflugradts.passbird.domain.model.shell.Shell.Companion.shellOf
+import de.pflugradts.passbird.domain.model.transfer.Input
 import de.pflugradts.passbird.domain.model.transfer.Output.Companion.outputOf
 import de.pflugradts.passbird.domain.model.transfer.OutputFormatting.OPERATION_ABORTED
 import de.pflugradts.passbird.domain.service.password.PasswordService
@@ -20,6 +23,11 @@ class SetYolkCommandHandler(
     private val userInterfaceAdapterPort: UserInterfaceAdapterPort,
     private val commandExecutionTracker: CommandExecutionTracker,
 ) : TypedCommandHandler<SetYolkCommand>(SetYolkCommand::class.java) {
+    private val configuredDefaults get() = ConfiguredYolkDefaults(
+        algorithm = configuration.application.yolk.algorithm,
+        digits = configuration.application.yolk.digits,
+        periodSeconds = configuration.application.yolk.periodSeconds,
+    )
     override fun handleCommand(command: SetYolkCommand) {
         try {
             if (!eggExists(command) || !overwriteConfirmed(command)) return
@@ -29,12 +37,6 @@ class SetYolkCommandHandler(
             userInterfaceAdapterPort.sendLineBreak()
         }
     }
-
-    private val configuredDefaults get() = ConfiguredYolkDefaults(
-        algorithm = configuration.application.yolk.algorithm,
-        digits = configuration.application.yolk.digits,
-        periodSeconds = configuration.application.yolk.periodSeconds,
-    )
 
     private fun eggExists(command: SetYolkCommand) = passwordService.eggExists(command.argument, CREATE_ENTRY_NOT_EXISTS_EVENT).also {
         if (!it) commandExecutionTracker.markFailure()
@@ -63,7 +65,7 @@ class SetYolkCommandHandler(
         null
     }
 
-    private fun processInput(command: SetYolkCommand, input: de.pflugradts.passbird.domain.model.transfer.Input) {
+    private fun processInput(command: SetYolkCommand, input: Input) {
         try {
             if (input.isEmpty) {
                 abortOperation()
@@ -72,13 +74,13 @@ class SetYolkCommandHandler(
             persistYolk(command, input.shell)
         } catch (ex: IllegalArgumentException) {
             commandExecutionTracker.markAborted()
-            userInterfaceAdapterPort.send(outputOf(shellOf("${ex.message} - Operation aborted."), OPERATION_ABORTED))
+            userInterfaceAdapterPort.send(outputOf(shellOf("${ex.message.orNullText()} - Operation aborted."), OPERATION_ABORTED))
         } finally {
             input.invalidate()
         }
     }
 
-    private fun persistYolk(command: SetYolkCommand, inputShell: de.pflugradts.passbird.domain.model.shell.Shell) {
+    private fun persistYolk(command: SetYolkCommand, inputShell: Shell) {
         val parsed = YolkInputParser().parse(inputShell, configuredDefaults)
         try {
             if (

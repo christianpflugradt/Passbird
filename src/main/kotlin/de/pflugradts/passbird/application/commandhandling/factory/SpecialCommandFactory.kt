@@ -8,15 +8,16 @@ import de.pflugradts.passbird.domain.model.slot.Slot.Companion.slotAt
 import de.pflugradts.passbird.domain.model.transfer.Input
 
 abstract class SpecialCommandFactory {
-    fun constructFromInput(input: Input) = if (input.command.size > MAX_COMMAND_SIZE) {
-        throw IllegalArgumentException("Command parameter not supported: ${input.command.slice(2).asString()}")
-    } else {
-        internalConstruct(input) ?: NullCommand()
+    fun constructFromInput(input: Input): Command {
+        require(input.command.size <= MAX_COMMAND_SIZE) { "Command parameter not supported: ${input.command.slice(2).asString()}" }
+        return internalConstruct(input) ?: NullCommand()
     }
     protected abstract fun internalConstruct(input: Input): Command?
     companion object {
+        protected const val SIZE_THREE = 3
+
         @JvmStatic
-        protected val MAX_COMMAND_SIZE = 3
+        protected val MAX_COMMAND_SIZE = SIZE_THREE
 
         @JvmStatic
         protected fun Input.hasNoData() = data.isEmpty
@@ -31,13 +32,15 @@ abstract class SpecialCommandFactory {
         protected fun Shell.size2() = size == 2
 
         @JvmStatic
-        protected fun Shell.size3() = size == 3
+        protected fun Shell.size3() = size == SIZE_THREE
 
         @JvmStatic
-        protected fun Shell.isSlotted() = (size > 1 && getChar(1).isDigit()) || (size > 2 && getChar(2).isDigit())
+        protected fun Shell.isSlotted() = hasDigitAt(1) || hasDigitAt(2)
 
         @JvmStatic
-        protected fun Shell.getSlot() = if (size > 1 && getChar(1).isDigit()) slotAt(getChar(1)) else slotAt(getChar(2))
+        protected fun Shell.getSlot() = if (hasDigitAt(1)) slotAt(getChar(1)) else slotAt(getChar(2))
+
+        private fun Shell.hasDigitAt(index: Int) = size > index && getChar(index).isDigit()
 
         @JvmStatic
         protected fun Shell.isAddVariant() = getChar(1) == CommandVariant.ADD.value

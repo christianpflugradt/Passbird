@@ -5,7 +5,7 @@ import de.pflugradts.passbird.application.commandhandling.command.QuitReason.INA
 import de.pflugradts.passbird.application.configuration.ReadableConfiguration
 import de.pflugradts.passbird.application.util.SystemOperation
 import java.util.concurrent.atomic.AtomicLong
-class InactivityHandler constructor(
+class InactivityHandler(
     private val commandBus: CommandBus,
     private val configuration: ReadableConfiguration,
     private val inactivityTerminationSignal: InactivityTerminationSignal,
@@ -14,9 +14,11 @@ class InactivityHandler constructor(
     private val inactivityLimitInMinutes get() = configuration.application.inactivityLimit.limitInMinutes
     private val lastInteraction = AtomicLong(now())
     private fun now() = systemOperation.clock.instant().epochSecond
-    fun registerInteraction() = lastInteraction.set(now())
-    fun checkInactivity() = run {
-        if ((now() - lastInteraction.get()) > (inactivityLimitInMinutes * 60)) {
+    fun registerInteraction() {
+        lastInteraction.set(now())
+    }
+    fun checkInactivity(): Unit = run {
+        if (now() - lastInteraction.get() > inactivityLimitInMinutes * SECONDS_PER_MINUTE) {
             inactivityTerminationSignal.request()
         }
     }
@@ -26,3 +28,5 @@ class InactivityHandler constructor(
         }
     }
 }
+
+private const val SECONDS_PER_MINUTE = 60

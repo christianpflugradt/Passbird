@@ -19,7 +19,7 @@ import de.pflugradts.passbird.domain.service.password.tree.PasswordTreeAdapterPo
 import de.pflugradts.passbird.domain.service.password.tree.PasswordTreeSyncService
 import java.util.function.Supplier
 
-class NestingGroundService constructor(
+class NestingGroundService(
     private val passwordTreeAdapterPort: PasswordTreeAdapterPort,
     private val passwordTreeSyncService: PasswordTreeSyncService,
     private val eventRegistry: EventRegistry,
@@ -37,26 +37,26 @@ class NestingGroundService constructor(
         restoreIfNeeded()
         val snapshot = nestSnapshot()
         val currentNestSnapshot = currentNest
-        createNest(nestShell, slot).let {
-            lazyNests[slot.nestIndex()].set(it)
-            eventRegistry.register(it)
+        createNest(nestShell, slot).let { nest ->
+            lazyNests[slot.nestIndex()].set(nest)
+            eventRegistry.register(nest)
             if (publish) {
                 return passwordTreeSyncService.sync()
                     .onSuccess { eventRegistry.processEvents() }
                     .onFailure { restore(snapshot, currentNestSnapshot) }
             }
-            it.clearDomainEvents()
+            nest.clearDomainEvents()
             return success(Unit)
         }
     }
     override fun discardNestAt(slot: Slot): TryResult<Unit> {
         val snapshot = nestSnapshot()
         val currentNestSnapshot = currentNest
-        atNestSlot(slot).ifPresent {
-            it.discard()
-            it.getDomainEvents().forEach(eventRegistry::register)
-            it.clearDomainEvents()
-            eventRegistry.deregister(it)
+        atNestSlot(slot).ifPresent { nest ->
+            nest.discard()
+            nest.getDomainEvents().forEach(eventRegistry::register)
+            nest.clearDomainEvents()
+            eventRegistry.deregister(nest)
         }
         lazyNests[slot.nestIndex()] = EMPTY_NEST_SUPPLIER.get()
         return passwordTreeSyncService.sync()

@@ -11,7 +11,7 @@ import de.pflugradts.passbird.domain.service.password.PasswordService.EggNotExis
 import de.pflugradts.passbird.domain.service.password.encryption.CryptoProvider
 import de.pflugradts.passbird.domain.service.password.tree.EggRepository
 import java.util.stream.Stream
-class PutPasswordService constructor(
+class PutPasswordService(
     cryptoProvider: CryptoProvider,
     eggRepository: EggRepository,
     eventRegistry: EventRegistry,
@@ -27,19 +27,21 @@ class PutPasswordService constructor(
         val encryptedPasswordShell = encrypted(passwordShell)
         val nestSlot = nestService.currentNest().slot
         findWithoutUpdatingMemory(eggIdShell).ifPresentOrElse(
-            {
-                it.updatePassword(encryptedPasswordShell)
-                updateMemory(it, sync = false)
+            { egg ->
+                egg.updatePassword(encryptedPasswordShell)
+                updateMemory(egg, sync = false)
             },
             { eggRepository.add(createEgg(nestSlot, encrypted(eggIdShell), encryptedPasswordShell)) },
         )
         return if (sync) processEventsAndSync() else success(Unit)
     }
     fun putProtein(eggIdShell: Shell, slot: Slot, typeShell: Shell, structureShell: Shell): TryResult<Unit> =
-        putProtein(eggIdShell, slot, typeShell, structureShell, true)
+        putProtein(eggIdShell = eggIdShell, slot = slot, typeShell = typeShell, structureShell = structureShell, sync = true)
 
     fun putProteins(eggIdShell: Shell, proteins: List<ProteinEntry>): TryResult<Unit> {
-        proteins.forEach { putProtein(eggIdShell, it.slot, it.typeShell, it.structureShell, false) }
+        proteins.forEach {
+            putProtein(eggIdShell = eggIdShell, slot = it.slot, typeShell = it.typeShell, structureShell = it.structureShell, sync = false)
+        }
         return processEventsAndSync()
     }
 

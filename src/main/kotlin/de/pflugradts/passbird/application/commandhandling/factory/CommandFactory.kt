@@ -8,7 +8,6 @@ import de.pflugradts.passbird.application.commandhandling.command.ExportCommand
 import de.pflugradts.passbird.application.commandhandling.command.GetCommand
 import de.pflugradts.passbird.application.commandhandling.command.HelpCommand
 import de.pflugradts.passbird.application.commandhandling.command.ImportCommand
-import de.pflugradts.passbird.application.commandhandling.command.ListCommand
 import de.pflugradts.passbird.application.commandhandling.command.NullCommand
 import de.pflugradts.passbird.application.commandhandling.command.QuitCommand
 import de.pflugradts.passbird.application.commandhandling.command.QuitReason.USER
@@ -20,7 +19,7 @@ import de.pflugradts.passbird.application.commandhandling.command.base.Command
 import de.pflugradts.passbird.application.failure.CommandFailure
 import de.pflugradts.passbird.application.failure.reportFailure
 import de.pflugradts.passbird.domain.model.transfer.Input
-class CommandFactory constructor(
+class CommandFactory(
     private val discardCommandFactory: DiscardCommandFactory,
     private val favoriteCommandFactory: FavoriteCommandFactory,
     private val listCommandFactory: ListCommandFactory,
@@ -36,51 +35,112 @@ class CommandFactory constructor(
         ?: NullCommand()
     private fun constructDirectly(commandType: CommandType, input: Input) = when (commandType) {
         CommandType.CUSTOM_SET -> CustomSetCommand(input)
+
         CommandType.GET -> GetCommand(input)
+
         CommandType.RENAME -> RenameCommand(input)
+
         CommandType.USE -> UseCommand(input)
+
         CommandType.VIEW -> ViewCommand(input)
-        else -> null
+
+        CommandType.DISCARD,
+        CommandType.EXPORT,
+        CommandType.FAVORITE,
+        CommandType.HELP,
+        CommandType.IMPORT,
+        CommandType.KEYSTORE,
+        CommandType.LIST,
+        CommandType.MEMORY,
+        CommandType.NEST,
+        CommandType.PROTEIN,
+        CommandType.QUIT,
+        CommandType.REPEAT,
+        CommandType.SET,
+        CommandType.YOLK,
+        CommandType.UNDEFINED,
+        -> null
     }
     private fun constructWithoutArguments(commandType: CommandType, input: Input) = when (commandType) {
         CommandType.EXPORT -> constructWithOptionalStarVariant(input) { ExportCommand(it) }
+
         CommandType.HELP -> constructWithOptionalStarVariant(input) { HelpCommand(it) }
+
         CommandType.IMPORT -> constructWithOptionalStarVariant(input) { ImportCommand(it) }
+
         CommandType.KEYSTORE -> constructSafely(input) { ChangeMasterPasswordCommand() }
+
         CommandType.QUIT -> constructSafely(input) { QuitCommand(quitReason = USER) }
+
         CommandType.REPEAT -> constructSafely(input) { RepeatLastCommand() }
-        else -> null
+
+        CommandType.CUSTOM_SET,
+        CommandType.DISCARD,
+        CommandType.FAVORITE,
+        CommandType.GET,
+        CommandType.LIST,
+        CommandType.MEMORY,
+        CommandType.NEST,
+        CommandType.PROTEIN,
+        CommandType.RENAME,
+        CommandType.SET,
+        CommandType.USE,
+        CommandType.VIEW,
+        CommandType.YOLK,
+        CommandType.UNDEFINED,
+        -> null
     }
     private fun constructViaSpecialFactory(commandType: CommandType, input: Input) = when (commandType) {
         CommandType.DISCARD -> constructSafely(discardCommandFactory, input)
+
         CommandType.FAVORITE -> constructSafely(favoriteCommandFactory, input)
+
         CommandType.LIST -> constructSafely(listCommandFactory, input)
+
         CommandType.MEMORY -> constructSafely(memoryCommandFactory, input)
+
         CommandType.NEST -> constructSafely(nestCommandFactory, input)
+
         CommandType.PROTEIN -> constructSafely(proteinCommandFactory, input)
+
         CommandType.SET -> constructSafely(setCommandFactory, input)
+
         CommandType.YOLK -> constructSafely(yolkCommandFactory, input)
-        else -> null
+
+        CommandType.CUSTOM_SET,
+        CommandType.EXPORT,
+        CommandType.GET,
+        CommandType.HELP,
+        CommandType.IMPORT,
+        CommandType.KEYSTORE,
+        CommandType.QUIT,
+        CommandType.REPEAT,
+        CommandType.RENAME,
+        CommandType.USE,
+        CommandType.VIEW,
+        CommandType.UNDEFINED,
+        -> null
     }
+    private fun unsupportedParameterMessage(input: Input) =
+        "Parameter for command '${input.command.getChar(0)}' not supported: ${unsupportedParameter(input)}"
+
     private fun constructSafely(factory: SpecialCommandFactory, input: Input) = tryCatching { factory.constructFromInput(input) }
         .onFailure { reportFailure(CommandFailure(it)) }
         .getOrElse(NullCommand())
     private fun constructSafely(input: Input, supplier: () -> Command) = tryCatching {
         require(input.command.size == 1 && input.data.isEmpty) {
-            "Parameter for command '${input.command.getChar(0)}' not supported: ${unsupportedParameter(input)}"
+            unsupportedParameterMessage(input)
         }
         supplier()
     }.onFailure { reportFailure(CommandFailure(it)) }
         .getOrElse(NullCommand())
     private fun constructWithOptionalStarVariant(input: Input, supplier: (Boolean) -> Command) = tryCatching {
         require(input.data.isEmpty) {
-            "Parameter for command '${input.command.getChar(0)}' not supported: ${unsupportedParameter(input)}"
+            unsupportedParameterMessage(input)
         }
-        require(
-            input.command.size == 1 ||
-                (input.command.size == 2 && input.command.getChar(1) == CommandVariant.SHOW_ALL.value),
-        ) {
-            "Parameter for command '${input.command.getChar(0)}' not supported: ${unsupportedParameter(input)}"
+        val isShowAllVariant = input.command.size == 2 && input.command.getChar(1) == CommandVariant.SHOW_ALL.value
+        require(input.command.size == 1 || isShowAllVariant) {
+            unsupportedParameterMessage(input)
         }
         supplier(input.command.size == 2)
     }.onFailure { reportFailure(CommandFailure(it)) }

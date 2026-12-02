@@ -7,7 +7,7 @@ import de.pflugradts.passbird.application.failure.ConfigurationFailure
 import de.pflugradts.passbird.application.failure.reportFailure
 import de.pflugradts.passbird.application.toFileName
 import de.pflugradts.passbird.application.util.SystemOperation
-class ConfigurationSyncService constructor(
+class ConfigurationSyncService(
     private val updatableConfiguration: UpdatableConfiguration,
     private val systemOperation: SystemOperation,
     private val configurationYamlMapper: ConfigurationYamlMapper = ConfigurationYamlMapper(),
@@ -31,8 +31,7 @@ class ConfigurationSyncService constructor(
                 writer.write(yaml)
             }
         }
-        Unit
-    }.onFailure {
+    }.map {}.onFailure {
         reportFailure(ConfigurationFailure(it))
     }
 }

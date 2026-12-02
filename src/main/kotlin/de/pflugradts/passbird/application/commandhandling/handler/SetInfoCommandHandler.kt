@@ -2,19 +2,18 @@ package de.pflugradts.passbird.application.commandhandling.handler
 import de.pflugradts.passbird.application.UserInterfaceAdapterPort
 import de.pflugradts.passbird.application.commandhandling.capabilities.CanPrintInfo
 import de.pflugradts.passbird.application.commandhandling.command.SetInfoCommand
-import de.pflugradts.passbird.application.commandhandling.handler.configValueLine
 import de.pflugradts.passbird.application.configuration.ReadableConfiguration
 
-class SetInfoCommandHandler constructor(
+class SetInfoCommandHandler(
     private val canPrintInfo: CanPrintInfo,
     private val configuration: ReadableConfiguration,
     private val userInterfaceAdapterPort: UserInterfaceAdapterPort,
 ) : TypedCommandHandler<SetInfoCommand>(SetInfoCommand::class.java) {
-    override fun handleCommand(@Suppress("UNUSED_PARAMETER") command: SetInfoCommand) {
+    override fun handleCommand(command: SetInfoCommand) {
         with(canPrintInfo) {
             printDefaultConfiguration()
             printCustomConfigurations()
-            userInterfaceAdapterPort.send(*setCommandOutputs().toTypedArray())
+            userInterfaceAdapterPort.send(setCommandOutputs())
         }
     }
 
@@ -65,28 +64,35 @@ class SetInfoCommandHandler constructor(
 
     private fun CanPrintInfo.setCommandOutputs() = buildList {
         add(outBold("\nAvailable Set commands:\n"))
-        addAll(commandInfoOutputs("s?", "(help)", "Displays an overview of available password configurations.", commandColumnWidth = 15))
         addAll(
             commandInfoOutputs(
-                "s[EggId]",
-                "(set)",
-                "Sets a random password for the specified EggId using the default configuration.",
+                command = "s?",
+                action = "(help)",
+                description = "Displays an overview of available password configurations.",
                 commandColumnWidth = 15,
             ),
         )
         addAll(
             commandInfoOutputs(
-                "s*[EggId]",
-                "(set once)",
-                "Sets a random password for the specified EggId using a one-time configuration.",
+                command = "s[EggId]",
+                action = "(set)",
+                description = "Sets a random password for the specified EggId using the default configuration.",
                 commandColumnWidth = 15,
             ),
         )
         addAll(
             commandInfoOutputs(
-                "s[1-9][EggId]",
-                "(set custom)",
-                "Sets a random password for the specified EggId using a custom configuration.",
+                command = "s*[EggId]",
+                action = "(set once)",
+                description = "Sets a random password for the specified EggId using a one-time configuration.",
+                commandColumnWidth = 15,
+            ),
+        )
+        addAll(
+            commandInfoOutputs(
+                command = "s[1-9][EggId]",
+                action = "(set custom)",
+                description = "Sets a random password for the specified EggId using a custom configuration.",
                 commandColumnWidth = 15,
             ),
         )

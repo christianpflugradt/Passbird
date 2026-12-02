@@ -34,14 +34,16 @@ class Input private constructor(val shell: Shell) : ValueObject {
         invalidate()
     }
 
-    fun invalidate() = shell.scramble()
+    fun invalidate() {
+        shell.scramble()
+    }
     fun extractNestSlot(): Slot = shell.asString().toIntOrNull()?.let {
         if (it in FIRST_SLOT - 1..LAST_SLOT) slotAt(it) else DEFAULT
     } ?: DEFAULT
 
     override fun equals(other: Any?): Boolean = when {
-        (this === other) -> true
-        (javaClass != other?.javaClass) -> false
+        this === other -> true
+        javaClass != other?.javaClass -> false
         else -> shell == (other as Input).shell
     }
 

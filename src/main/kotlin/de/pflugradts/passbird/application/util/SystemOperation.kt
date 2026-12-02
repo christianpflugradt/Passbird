@@ -11,6 +11,7 @@ import java.nio.file.Path
 import java.nio.file.Paths
 import java.nio.file.StandardCopyOption.REPLACE_EXISTING
 import java.nio.file.attribute.PosixFileAttributeView
+import java.nio.file.attribute.PosixFilePermission
 import java.nio.file.attribute.PosixFilePermission.OWNER_EXECUTE
 import java.nio.file.attribute.PosixFilePermission.OWNER_READ
 import java.nio.file.attribute.PosixFilePermission.OWNER_WRITE
@@ -24,7 +25,7 @@ private val PRIVATE_DIRECTORY_PERMISSIONS = setOf(OWNER_READ, OWNER_WRITE, OWNER
 private val PRIVATE_FILE_PERMISSIONS = setOf(OWNER_READ, OWNER_WRITE)
 
 class SystemOperation {
-    val clock = Clock.systemUTC()
+    val clock: Clock = Clock.systemUTC()
 
     fun getFileNames(directory: Directory): List<FileName> = Files.list(getPath(directory)).map { it.name.toFileName() }.toList()
     fun getPath(directory: Directory): Path = Paths.get(directory.value)
@@ -39,7 +40,9 @@ class SystemOperation {
         Files.createDirectories(getPath(directory))
         applyPosixPermissionsIfSupported(getPath(directory), PRIVATE_DIRECTORY_PERMISSIONS)
     }
-    fun delete(path: Path) = Files.delete(path)
+    fun delete(path: Path) {
+        Files.delete(path)
+    }
     fun exists(directory: Directory): Boolean = exists(getPath(directory))
     fun exists(path: Path): Boolean = Files.exists(path)
     fun isDirectory(directory: Directory): Boolean = Files.isDirectory(getPath(directory))
@@ -48,18 +51,18 @@ class SystemOperation {
     fun writeToSensitiveFile(path: Path, write: (OutputStream) -> Unit): Path {
         val targetPath = path.toAbsolutePath()
         val tempPath = Files.createTempFile(targetPath.parent, ".${targetPath.fileName}.", ".tmp")
-        return tryCatching {
+        val result = tryCatching {
             newOutputStream(tempPath).use(write)
             Files.move(tempPath, targetPath, REPLACE_EXISTING)
             applyPosixPermissionsIfSupported(targetPath, PRIVATE_FILE_PERMISSIONS)
             targetPath
-        }.let { result ->
-            result.exceptionOrNull()?.let {
-                runCatching { Files.deleteIfExists(tempPath) }
-                throw it
-            }
-            result.getOrNull()!!
         }
+        val failure = result.exceptionOrNull()
+        if (failure != null) {
+            runCatching { Files.deleteIfExists(tempPath) }
+            throw failure
+        }
+        return result.getOrThrow()
     }
     fun writeBytesToSensitiveFile(path: Path, byteArray: ByteArray): Path = writeToSensitiveFile(path) { outputStream ->
         outputStream.write(byteArray)
@@ -68,10 +71,12 @@ class SystemOperation {
         outputStream.write(content.toByteArray())
     }
     fun readBytesFromFile(path: Path): ByteArray = Files.readAllBytes(path)
-    fun sleep(milliseconds: Long) = Thread.sleep(milliseconds)
+    fun sleep(milliseconds: Long) {
+        Thread.sleep(milliseconds)
+    }
     fun exit(status: Int = SUCCESS_EXIT_STATUS): Unit = exitProcess(status)
 
-    private fun applyPosixPermissionsIfSupported(path: Path, permissions: Set<java.nio.file.attribute.PosixFilePermission>) {
+    private fun applyPosixPermissionsIfSupported(path: Path, permissions: Set<PosixFilePermission>) {
         runCatching {
             Files.getFileAttributeView(path, PosixFileAttributeView::class.java)?.setPermissions(permissions)
         }

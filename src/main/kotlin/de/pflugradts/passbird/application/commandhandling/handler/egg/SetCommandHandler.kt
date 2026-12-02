@@ -1,4 +1,5 @@
 package de.pflugradts.passbird.application.commandhandling.handler.egg
+import de.pflugradts.kotlinextensions.orNullText
 import de.pflugradts.passbird.application.UserInterfaceAdapterPort
 import de.pflugradts.passbird.application.commandhandling.CommandExecutionTracker
 import de.pflugradts.passbird.application.commandhandling.command.SetCommand
@@ -13,7 +14,7 @@ import de.pflugradts.passbird.domain.model.transfer.OutputFormatting.OPERATION_A
 import de.pflugradts.passbird.domain.service.password.PasswordService
 import de.pflugradts.passbird.domain.service.password.PasswordService.EggNotExistsAction
 import de.pflugradts.passbird.domain.service.password.provider.PasswordProvider
-class SetCommandHandler constructor(
+class SetCommandHandler(
     private val configuration: ReadableConfiguration,
     private val passwordService: PasswordService,
     private val passwordProvider: PasswordProvider,
@@ -24,37 +25,45 @@ class SetCommandHandler constructor(
         get() = configuration.application.password.customPasswordConfigurations
     override fun handleCommand(command: SetCommand) {
         if (command.slot != DEFAULT && customPasswordConfigurations.size < command.slot.index()) {
-            commandExecutionTracker.markAborted()
-            val msg = "Specified configuration does not exist - Operation aborted."
-            userInterfaceAdapterPort.send(outputOf(shellOf(msg), OPERATION_ABORTED))
+            abort("Specified configuration does not exist - Operation aborted.")
         } else {
-            val passwordRequirements = if (command.slot == DEFAULT) {
-                configuration.parsePasswordRequirements()
-            } else {
-                customPasswordConfigurations[command.slot.index() - 1].toPasswordRequirements()
-            }
-            if (!passwordRequirements.isValid()) {
-                commandExecutionTracker.markAborted()
-                val msg = "Specified configuration is invalid - Operation aborted."
-                userInterfaceAdapterPort.send(outputOf(shellOf(msg), OPERATION_ABORTED))
-            } else if (commandConfirmed(command)) {
-                try {
-                    passwordService.challengeEggId(command.argument)
-                    if (passwordService.putEgg(command.argument, passwordProvider.createNewPassword(passwordRequirements)).failure) {
-                        commandExecutionTracker.markFailure()
-                    }
-                } catch (ex: InvalidEggIdException) {
-                    commandExecutionTracker.markAborted()
-                    userInterfaceAdapterPort.send(outputOf(shellOf("${ex.message} - Operation aborted."), OPERATION_ABORTED))
-                }
-            } else {
-                commandExecutionTracker.markAborted()
-                userInterfaceAdapterPort.send(outputOf(shellOf("Operation aborted."), OPERATION_ABORTED))
-            }
+            setEgg(command)
         }
         command.invalidateInput()
         userInterfaceAdapterPort.sendLineBreak()
     }
+
+    private fun setEgg(command: SetCommand) {
+        val passwordRequirements = if (command.slot == DEFAULT) {
+            configuration.parsePasswordRequirements()
+        } else {
+            customPasswordConfigurations[command.slot.index() - 1].toPasswordRequirements()
+        }
+        if (!passwordRequirements.isValid()) {
+            abort("Specified configuration is invalid - Operation aborted.")
+        } else if (commandConfirmed(command)) {
+            putEgg(command, passwordRequirements)
+        } else {
+            abort("Operation aborted.")
+        }
+    }
+
+    private fun putEgg(command: SetCommand, passwordRequirements: PasswordRequirements) {
+        try {
+            passwordService.challengeEggId(command.argument)
+            if (passwordService.putEgg(command.argument, passwordProvider.createNewPassword(passwordRequirements)).failure) {
+                commandExecutionTracker.markFailure()
+            }
+        } catch (ex: InvalidEggIdException) {
+            abort("${ex.message.orNullText()} - Operation aborted.")
+        }
+    }
+
+    private fun abort(message: String) {
+        commandExecutionTracker.markAborted()
+        userInterfaceAdapterPort.send(outputOf(shellOf(message), OPERATION_ABORTED))
+    }
+
     private fun commandConfirmed(command: SetCommand) = if (configuration.application.password.promptOnRemoval &&
         passwordService.eggExists(command.argument, EggNotExistsAction.DO_NOTHING)
     ) {

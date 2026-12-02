@@ -12,7 +12,7 @@ import de.pflugradts.passbird.domain.model.transfer.Output.Companion.outputOf
 import de.pflugradts.passbird.domain.model.transfer.OutputFormatting.OPERATION_ABORTED
 import de.pflugradts.passbird.domain.service.nest.NestService
 import de.pflugradts.passbird.domain.service.password.PasswordService
-class DiscardNestCommandHandler constructor(
+class DiscardNestCommandHandler(
     private val nestService: NestService,
     private val passwordService: PasswordService,
     private val userInterfaceAdapterPort: UserInterfaceAdapterPort,
@@ -54,7 +54,13 @@ class DiscardNestCommandHandler constructor(
         }
     }
     private fun discardNestWithEggs(discardNestSlot: Slot, eggIds: List<Shell>) {
-        val targetNestSlot = receiveTargetNestSlot(eggIds) ?: return
+        val targetNestSlot = receiveTargetNestSlot(eggIds)
+        if (targetNestSlot != null) {
+            moveEggsAndDiscardNest(discardNestSlot, targetNestSlot, eggIds)
+        }
+    }
+
+    private fun moveEggsAndDiscardNest(discardNestSlot: Slot, targetNestSlot: Slot, eggIds: List<Shell>) {
         val overlaps = overlappingEggIds(discardNestSlot, targetNestSlot, eggIds)
         if (overlaps.isNotEmpty()) {
             commandExecutionTracker.markAborted()
@@ -62,34 +68,38 @@ class DiscardNestCommandHandler constructor(
                 "Please move them manually before discarding the Nest: ${System.lineSeparator()}- " + joinToString(overlaps)
             userInterfaceAdapterPort.send(outputOf(shellOf(overlapsMessage)))
             userInterfaceAdapterPort.send(outputOf(shellOf("Operation aborted.")))
-            return
-        }
-        if (eggIds.any { eggId -> passwordService.moveEgg(eggId, targetNestSlot).failure }) {
+        } else if (eggIds.any { eggId -> passwordService.moveEgg(eggId, targetNestSlot).failure }) {
             commandExecutionTracker.markFailure()
-            return
-        }
-        if (nestService.discardNestAt(discardNestSlot).failure) {
+        } else if (nestService.discardNestAt(discardNestSlot).failure) {
             commandExecutionTracker.markFailure()
         }
     }
+
     private fun receiveTargetNestSlot(eggIds: List<Shell>): Slot? {
         val prompt = "Nest '${nestService.currentNest().viewNestId().asString()}' contains ${eggIds.size} Eggs. " +
             "Specify a Nest Slot 0-9 to move them to or anything else to abort: "
         val input = userInterfaceAdapterPort.receive(outputOf(shellOf(prompt)))
         val nestSlot = input.shell.asString()
-        if (nestSlot.length != 1 || !nestSlot[0].isDigit()) {
+        return if (nestSlot.length != 1 || !nestSlot[0].isDigit()) {
             commandExecutionTracker.markAborted()
             userInterfaceAdapterPort.send(outputOf(shellOf("Operation aborted."), OPERATION_ABORTED))
-            return null
+            null
+        } else {
+            existingNestSlot(nestSlot)
         }
+    }
+
+    private fun existingNestSlot(nestSlot: String): Slot? {
         val targetNestOption = nestService.atNestSlot(slotAt(nestSlot))
-        if (targetNestOption.isEmpty) {
+        return if (targetNestOption.isEmpty) {
             commandExecutionTracker.markAborted()
             userInterfaceAdapterPort.send(outputOf(shellOf("Nest Slot $nestSlot is empty - Operation aborted."), OPERATION_ABORTED))
-            return null
+            null
+        } else {
+            targetNestOption.get().slot
         }
-        return targetNestOption.get().slot
     }
+
     private fun overlappingEggIds(discardNestSlot: Slot, targetNestSlot: Slot, eggIds: List<Shell>): List<Shell> {
         nestService.moveToNestAt(targetNestSlot)
         val otherEggIds = mutableListOf<Shell>()

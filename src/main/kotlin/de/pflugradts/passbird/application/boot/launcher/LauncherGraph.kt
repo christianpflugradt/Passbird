@@ -12,16 +12,14 @@ import de.pflugradts.passbird.application.process.migration.PreLaunchMigrationLo
 import de.pflugradts.passbird.application.util.SystemOperation
 
 class LauncherGraph(val runContext: RunContext) {
-    val bootable: Bootable get() = passbirdLauncher
+    private val systemOperation by lazy { SystemOperation() }
+    private val configurationFactory by lazy { ConfigurationFactory(systemOperation, runContext) }
     val configuration: ReadableConfiguration by lazy { configurationFactory.loadConfiguration() }
     val preLaunchMigrationDetectors: Set<PreLaunchMigrationDetector> = emptySet()
+    private val preLaunchMigrationLocator by lazy { PreLaunchMigrationLocator(preLaunchMigrationDetectors) }
     val userInterfaceAdapterPort: UserInterfaceAdapterPort by lazy {
         CommandLineInterfaceService(TerminalInputGateway(), configuration)
     }
-
-    private val systemOperation by lazy { SystemOperation() }
-    private val configurationFactory by lazy { ConfigurationFactory(systemOperation, runContext) }
-    private val preLaunchMigrationLocator by lazy { PreLaunchMigrationLocator(preLaunchMigrationDetectors) }
     private val passbirdLauncher by lazy {
         PassbirdLauncher(
             configuration = configuration,
@@ -31,4 +29,5 @@ class LauncherGraph(val runContext: RunContext) {
             systemOperation = systemOperation,
         )
     }
+    val bootable: Bootable get() = passbirdLauncher
 }

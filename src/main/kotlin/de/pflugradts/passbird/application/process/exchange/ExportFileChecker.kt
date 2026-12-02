@@ -7,7 +7,7 @@ import de.pflugradts.passbird.application.toFileName
 import de.pflugradts.passbird.application.util.SystemOperation
 import de.pflugradts.passbird.domain.model.shell.Shell.Companion.shellOf
 import de.pflugradts.passbird.domain.model.transfer.Output.Companion.outputOf
-class ExportFileChecker constructor(
+class ExportFileChecker(
     private val configuration: ReadableConfiguration,
     private val runContext: RunContext,
     private val systemOperation: SystemOperation,

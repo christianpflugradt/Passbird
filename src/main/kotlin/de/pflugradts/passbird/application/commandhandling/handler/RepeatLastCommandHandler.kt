@@ -16,7 +16,7 @@ class RepeatLastCommandHandler(
     private val userInterfaceAdapterPort: UserInterfaceAdapterPort,
     private val commandExecutionTracker: CommandExecutionTracker,
 ) : TypedCommandHandler<RepeatLastCommand>(RepeatLastCommand::class.java) {
-    override fun handleCommand(@Suppress("UNUSED_PARAMETER") command: RepeatLastCommand) {
+    override fun handleCommand(command: RepeatLastCommand) {
         val rememberedCommand = rememberedCommandMemory.view()
         if (rememberedCommand == null) {
             commandExecutionTracker.markFailure()

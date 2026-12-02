@@ -41,7 +41,9 @@ class Egg private constructor(
     fun hasYolk() = yolk.isPresent
     fun isTrashed() = trashed
     fun deletionEpochDay() = deletionEpochDay
-    fun viewYolk() = yolk.map { createYolk(it.viewSecret(), it.algorithm, it.digits, it.periodSeconds) }
+    fun viewYolk() = yolk.map {
+        createYolk(secret = it.viewSecret(), algorithm = it.algorithm, digits = it.digits, periodSeconds = it.periodSeconds)
+    }
 
     fun rename(eggIdShell: EncryptedShell) {
         eggId.rename(eggIdShell)
@@ -58,14 +60,14 @@ class Egg private constructor(
         val newProtein = createProtein(typeShell, structureShell)
         proteinOption.set(newProtein)
         if (previousProtein != null) {
-            registerDomainEvent(ProteinUpdated(this, slot, previousProtein, newProtein))
+            registerDomainEvent(ProteinUpdated(egg = this, slot = slot, oldProtein = previousProtein, newProtein = newProtein))
         } else {
             registerDomainEvent(ProteinCreated(this, newProtein))
         }
     }
 
     fun updateYolk(secret: EncryptedShell, algorithm: String, digits: Int, periodSeconds: Int) {
-        yolk.set(createYolk(secret, algorithm, digits, periodSeconds))
+        yolk.set(createYolk(secret = secret, algorithm = algorithm, digits = digits, periodSeconds = periodSeconds))
         registerDomainEvent(YolkUpdated(this))
     }
 
@@ -113,14 +115,14 @@ class Egg private constructor(
         eggId = createEggId(eggId.view()),
         password = createPassword(password.view()),
         proteins = proteins.map { protein -> protein.mapMutable { createProtein(it.viewType(), it.viewStructure()) } },
-        yolk = yolk.mapMutable { createYolk(it.viewSecret(), it.algorithm, it.digits, it.periodSeconds) },
+        yolk = yolk.mapMutable {
+            createYolk(secret = it.viewSecret(), algorithm = it.algorithm, digits = it.digits, periodSeconds = it.periodSeconds)
+        },
         trashed = trashed,
         deletionEpochDay = deletionEpochDay,
-    ).also { it.clearDomainEvents() }
+    ).apply { clearDomainEvents() }
 
-    override fun equals(other: Any?) = (other as? Egg)?.let {
-        it.viewEggId() == viewEggId() && it.associatedNest() == slot
-    } ?: false
+    override fun equals(other: Any?) = other is Egg && other.viewEggId() == viewEggId() && other.associatedNest() == slot
     override fun hashCode() = slot.hashCode() + 31 * eggId.hashCode()
 
     companion object {

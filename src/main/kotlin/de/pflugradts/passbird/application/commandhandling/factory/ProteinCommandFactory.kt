@@ -22,7 +22,7 @@ class ProteinCommandFactory : SpecialCommandFactory() {
     private fun constructWithData(command: Shell, input: Input) = when (command.size) {
         1 -> ViewProteinTypesCommand(input)
         2 -> constructSizeTwoCommand(command, input)
-        3 -> constructSizeThreeCommand(command, input)
+        SIZE_THREE -> constructSizeThreeCommand(command, input)
         else -> null
     }
     private fun constructSizeTwoCommand(command: Shell, input: Input) = when {
@@ -31,10 +31,10 @@ class ProteinCommandFactory : SpecialCommandFactory() {
         command.isAddVariant() -> GuidedSetProteinCommand(input)
         else -> null
     }
-    private fun constructSizeThreeCommand(command: Shell, input: Input) = command.takeIf { it.isSlotted() }?.let {
+    private fun constructSizeThreeCommand(command: Shell, input: Input) = command.takeIf { it.isSlotted() }?.let { slottedCommand ->
         when {
-            it.isAddVariant() -> SetProteinCommand(it.getSlot(), input)
-            it.isDiscardVariant() -> DiscardProteinCommand(it.getSlot(), input)
+            slottedCommand.isAddVariant() -> SetProteinCommand(slottedCommand.getSlot(), input)
+            slottedCommand.isDiscardVariant() -> DiscardProteinCommand(slottedCommand.getSlot(), input)
             else -> null
         }
     }

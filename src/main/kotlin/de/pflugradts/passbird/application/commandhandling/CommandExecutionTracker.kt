@@ -1,5 +1,5 @@
 package de.pflugradts.passbird.application.commandhandling
-class CommandExecutionTracker constructor() {
+class CommandExecutionTracker {
     private val executionOutcomes = ArrayDeque<CommandExecutionOutcome?>()
     private var lastCompletedOutcome: CommandExecutionOutcome? = null
     fun begin() {
@@ -21,6 +21,10 @@ class CommandExecutionTracker constructor() {
             executionOutcomes.addLast(outcome)
         }
     }
-    fun markAborted() = mark(CommandExecutionOutcome.ABORTED)
-    fun markFailure() = mark(CommandExecutionOutcome.FAILURE)
+    fun markAborted() {
+        mark(CommandExecutionOutcome.ABORTED)
+    }
+    fun markFailure() {
+        mark(CommandExecutionOutcome.FAILURE)
+    }
 }

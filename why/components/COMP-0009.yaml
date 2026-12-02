@@ -17,6 +17,7 @@ must_not:
   - Do not mutate the vault or show a usable preview until archive validation succeeds.
 files:
   - src/main/kotlin/de/pflugradts/passbird/adapter/exchange/FilePasswordExchange.kt
+  - src/main/kotlin/de/pflugradts/passbird/adapter/exchange/Base32.kt
   - src/main/kotlin/de/pflugradts/passbird/application/ExchangeAdapterPort.kt
   - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/ExportCommandHandler.kt
   - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/ImportCommandHandler.kt

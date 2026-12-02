@@ -14,29 +14,32 @@ import de.pflugradts.passbird.domain.model.transfer.Output.Companion.outputOf
 import de.pflugradts.passbird.domain.model.transfer.OutputFormatting.OPERATION_ABORTED
 import de.pflugradts.passbird.domain.service.nest.NestService
 
-class MoveNestCommandHandler constructor(
+class MoveNestCommandHandler(
     private val nestService: NestService,
     private val userInterfaceAdapterPort: UserInterfaceAdapterPort,
     private val commandExecutionTracker: CommandExecutionTracker,
 ) : TypedCommandHandler<MoveNestCommand>(MoveNestCommand::class.java) {
     override fun handleCommand(command: MoveNestCommand) {
-        when {
-            command.slot == DEFAULT -> {
-                sendAbortMessage("Default Nest cannot be moved - Operation aborted.")
-                return
-            }
+        val abortReason = when {
+            command.slot == DEFAULT -> "Default Nest cannot be moved - Operation aborted."
+            nestService.atNestSlot(command.slot).isEmpty -> "Specified Nest does not exist - Operation aborted."
+            else -> null
+        }
+        if (abortReason != null) {
+            sendAbortMessage(abortReason)
+        } else {
+            moveNest(command)
+        }
+    }
 
-            nestService.atNestSlot(command.slot).isEmpty -> {
-                sendAbortMessage("Specified Nest does not exist - Operation aborted.")
-                return
+    private fun moveNest(command: MoveNestCommand) {
+        val targetSlot = receiveTargetSlot(freeCustomNestSlots())
+        if (targetSlot != null) {
+            if (nestService.moveNest(command.slot, targetSlot).failure) {
+                commandExecutionTracker.markFailure()
             }
+            userInterfaceAdapterPort.sendLineBreak()
         }
-        val freeSlots = freeCustomNestSlots()
-        val targetSlot = receiveTargetSlot(freeSlots) ?: return
-        if (nestService.moveNest(command.slot, targetSlot).failure) {
-            commandExecutionTracker.markFailure()
-        }
-        userInterfaceAdapterPort.sendLineBreak()
     }
 
     private fun receiveTargetSlot(freeSlots: List<Slot>): Slot? {
@@ -52,18 +55,24 @@ class MoveNestCommandHandler constructor(
         val input = userInterfaceAdapterPort.receive(outputOf(shellOf("\nEnter free Nest Slot you want to move Nest to: ")))
         val targetSlot = input.shell.asString().toTargetSlot()
         input.invalidate()
-        if (targetSlot == null) {
-            commandExecutionTracker.markAborted()
-            userInterfaceAdapterPort.send(outputOf(shellOf("Operation aborted."), OPERATION_ABORTED))
-            userInterfaceAdapterPort.sendLineBreak()
-            return null
+        return when {
+            targetSlot == null -> {
+                commandExecutionTracker.markAborted()
+                userInterfaceAdapterPort.send(outputOf(shellOf("Operation aborted."), OPERATION_ABORTED))
+                userInterfaceAdapterPort.sendLineBreak()
+                null
+            }
+
+            targetSlot !in freeSlots -> {
+                sendAbortMessage("Specified Nest Slot is not free - Operation aborted.")
+                userInterfaceAdapterPort.sendLineBreak()
+                null
+            }
+
+            else -> {
+                targetSlot
+            }
         }
-        if (targetSlot !in freeSlots) {
-            sendAbortMessage("Specified Nest Slot is not free - Operation aborted.")
-            userInterfaceAdapterPort.sendLineBreak()
-            return null
-        }
-        return targetSlot
     }
 
     private fun freeCustomNestSlots() = (FIRST_SLOT..LAST_SLOT)

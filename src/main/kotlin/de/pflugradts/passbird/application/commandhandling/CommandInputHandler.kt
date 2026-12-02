@@ -10,7 +10,7 @@ import de.pflugradts.passbird.application.commandhandling.factory.CommandFactory
 import de.pflugradts.passbird.application.failure.CommandFailure
 import de.pflugradts.passbird.application.failure.reportFailure
 import de.pflugradts.passbird.domain.model.transfer.Input
-class CommandInputHandler constructor(
+class CommandInputHandler(
     private val commandBus: CommandBus,
     private val commandFactory: CommandFactory,
     private val rememberedCommandMemory: RememberedCommandMemory,
@@ -21,9 +21,9 @@ class CommandInputHandler constructor(
         commandExecutionTracker.begin()
         val command = tryCatching {
             commandFactory.construct(resolveCommandTypeFrom(input.command), input)
-        }.onFailure {
+        }.onFailure { failure ->
             commandExecutionTracker.markFailure()
-            reportFailure(CommandFailure(it))
+            reportFailure(CommandFailure(failure))
         }.getOrNull()
         if (command == null) {
             commandExecutionTracker.finish(CommandExecutionOutcome.FAILURE)

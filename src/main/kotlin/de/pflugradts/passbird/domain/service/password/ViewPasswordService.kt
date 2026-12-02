@@ -14,7 +14,7 @@ import de.pflugradts.passbird.domain.service.eventhandling.EventRegistry
 import de.pflugradts.passbird.domain.service.password.encryption.CryptoProvider
 import de.pflugradts.passbird.domain.service.password.tree.EggRepository
 import java.util.stream.Stream
-class ViewPasswordService constructor(
+class ViewPasswordService(
     cryptoProvider: CryptoProvider,
     eggRepository: EggRepository,
     eventRegistry: EventRegistry,
@@ -46,12 +46,12 @@ class ViewPasswordService constructor(
     }
     fun viewYolk(eggIdShell: Shell): Option<YolkView> = find(eggIdShell).let { eggOption ->
         if (eggOption.isPresent) {
-            eggOption.get().viewYolk().map {
+            eggOption.get().viewYolk().map { yolk ->
                 YolkView(
-                    secret = decrypted(it.viewSecret()),
-                    algorithm = it.algorithm,
-                    digits = it.digits,
-                    periodSeconds = it.periodSeconds,
+                    secret = decrypted(yolk.viewSecret()),
+                    algorithm = yolk.algorithm,
+                    digits = yolk.digits,
+                    periodSeconds = yolk.periodSeconds,
                 )
             }
         } else {
@@ -63,7 +63,8 @@ class ViewPasswordService constructor(
     fun viewMemory() = eggRepository.memory().map { it.map { encryptedShell -> decrypted(encryptedShell) } }.toSlots()
     fun viewMemoryEntry(slot: Slot) = eggRepository.memory()[slot].map { decrypted(it) }
     private fun <T> extractFromEgg(eggIdShell: Shell, extraction: (egg: Egg) -> T): Option<T> = find(eggIdShell)
-        .map { extraction(it) }.or {
+        .map { extraction(it) }
+        .orElseGet {
             eventRegistry.register(EggNotFound(eggIdShell))
             eventRegistry.processEvents()
             emptyOption()

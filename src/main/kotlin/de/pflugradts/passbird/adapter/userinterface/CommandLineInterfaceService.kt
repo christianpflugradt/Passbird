@@ -19,11 +19,13 @@ import java.util.concurrent.TimeoutException
 private const val INPUT_POLL_INTERVAL_IN_MILLIS = 50L
 private val STDIN_EOF = Char.MAX_VALUE
 
-class CommandLineInterfaceService constructor(
+class CommandLineInterfaceService(
     private val terminalInputGateway: TerminalInputGateway,
     private val configuration: ReadableConfiguration,
     private val inactivityTerminationSignal: InactivityTerminationSignal,
 ) : UserInterfaceAdapterPort {
+    private val escapeCodesEnabled: Boolean get() = configuration.adapter.userInterface.ansiEscapeCodes.enabled
+    private val audibleBell: Boolean get() = configuration.adapter.userInterface.audibleBell
     private val inputReaderExecutor = Executors.newSingleThreadExecutor { runnable ->
         Thread(runnable, "passbird-input-reader").apply { isDaemon = true }
     }
@@ -74,10 +76,13 @@ class CommandLineInterfaceService constructor(
         }
     }
     private fun readPasswordFromConsole(): CharArray = readWithInactivityCheck { terminalInputGateway.readPasswordFromConsole() }
-    private fun <T> readWithInactivityCheck(read: () -> T): T {
+    private fun throwIfInactivityTerminationRequested() {
         if (inactivityTerminationSignal.isRequested()) {
             throw InactivityTerminationRequestedException()
         }
+    }
+    private fun <T> readWithInactivityCheck(read: () -> T): T {
+        throwIfInactivityTerminationRequested()
         val readTask = inputReaderExecutor.submit<T> { read() }
         while (true) {
             try {
@@ -87,8 +92,8 @@ class CommandLineInterfaceService constructor(
             } catch (_: TimeoutException) {
                 if (inactivityTerminationSignal.isRequested()) {
                     readTask.cancel(true)
-                    throw InactivityTerminationRequestedException()
                 }
+                throwIfInactivityTerminationRequested()
             }
         }
     }
@@ -110,34 +115,56 @@ class CommandLineInterfaceService constructor(
 
     private fun receiveNextActionWithin(expectedSequences: Set<String>, milliseconds: Long): Boolean {
         val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(milliseconds)
-        while (true) {
-            if (inactivityTerminationSignal.isRequested()) {
-                throw InactivityTerminationRequestedException()
+        var nextActionReceived: Boolean? = null
+        while (nextActionReceived == null) {
+            nextActionReceived = pollNextAction(expectedSequences, deadline)
+        }
+        return nextActionReceived
+    }
+
+    private fun pollNextAction(expectedSequences: Set<String>, deadline: Long): Boolean? {
+        throwIfInactivityTerminationRequested()
+        val remainingNanos = deadline - System.nanoTime()
+        val next = if (remainingNanos <= 0L) {
+            null
+        } else {
+            readCharFromVisibleStdinWithin(TimeUnit.NANOSECONDS.toMillis(remainingNanos).coerceAtLeast(1L))
+        }
+        return when {
+            next == null -> {
+                false
             }
-            val remainingNanos = deadline - System.nanoTime()
-            if (remainingNanos <= 0L) {
-                return false
-            }
-            val next = readCharFromVisibleStdinWithin(
-                TimeUnit.NANOSECONDS.toMillis(remainingNanos).coerceAtLeast(1L),
-            ) ?: return false
-            if (isEndOfInput(next) || isLinebreak(next) || isCarriageReturn(next)) {
+
+            isEndOfInput(next) || isLinebreak(next) || isCarriageReturn(next) -> {
                 nextActionBuffer.clear()
-                return true
+                true
             }
-            if (expectedSequences.isEmpty()) {
-                continue
+
+            expectedSequences.isEmpty() -> {
+                null
             }
-            nextActionBuffer.append(next)
-            if (expectedSequences.any { nextActionBuffer.endsWith(it) }) {
-                nextActionBuffer.clear()
-                return true
+
+            else -> {
+                nextActionBuffer.append(next)
+                if (expectedSequences.any { nextActionBuffer.endsWith(it) }) {
+                    nextActionBuffer.clear()
+                    true
+                } else {
+                    trimNextActionBuffer(expectedSequences)
+                    null
+                }
             }
-            trimNextActionBuffer(expectedSequences)
         }
     }
 
-    override fun send(vararg output: Output) = output.forEach { sendWithoutLineBreak(it) }.also { sendChar('\n') }
+    override fun send(vararg output: Output) {
+        send(output.asList())
+    }
+
+    override fun send(outputs: List<Output>) {
+        outputs.forEach { sendWithoutLineBreak(it) }
+        sendChar('\n')
+    }
 
     override fun startEphemeralLine(output: Output) {
         ephemeralLineLength = renderWithoutLineBreak(output)
@@ -221,10 +248,8 @@ class CommandLineInterfaceService constructor(
     private fun prefixesOf(expectedSequences: Set<String>) = expectedSequences
         .flatMap { sequence -> (1..sequence.length).map(sequence::take) }
         .toSet()
-    private fun sendChar(chr: Char) = print(chr)
+    private fun sendChar(chr: Char) = System.out.print(chr)
     override fun warningSound() {
         if (audibleBell) sendChar('\u0007')
     }
-    private val escapeCodesEnabled: Boolean get() = configuration.adapter.userInterface.ansiEscapeCodes.enabled
-    private val audibleBell: Boolean get() = configuration.adapter.userInterface.audibleBell
 }

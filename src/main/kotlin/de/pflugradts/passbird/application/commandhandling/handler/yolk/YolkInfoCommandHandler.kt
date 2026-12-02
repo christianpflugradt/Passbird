@@ -10,45 +10,45 @@ class YolkInfoCommandHandler(
     private val canPrintInfo: CanPrintInfo,
     private val userInterfaceAdapterPort: UserInterfaceAdapterPort,
 ) : TypedCommandHandler<YolkInfoCommand>(YolkInfoCommand::class.java) {
-    override fun handleCommand(@Suppress("UNUSED_PARAMETER") command: YolkInfoCommand) {
+    override fun handleCommand(command: YolkInfoCommand) {
         with(canPrintInfo) {
             userInterfaceAdapterPort.send(
-                *buildList {
+                buildList {
                     add(outBold("\nAvailable Yolk commands:\n"))
                     addAll(
                         commandInfoOutputs(
-                            "y?",
-                            "(help)",
-                            "Displays this help menu for Yolk commands.",
+                            command = "y?",
+                            action = "(help)",
+                            description = "Displays this help menu for Yolk commands.",
                             actionColumnWidth = 13,
                         ).toList(),
                     )
                     addAll(
                         commandInfoOutputs(
-                            "y[EggId]",
-                            "(view)",
-                            "Displays the current TOTP code for the specified Egg.",
+                            command = "y[EggId]",
+                            action = "(view)",
+                            description = "Displays the current TOTP code for the specified Egg.",
                             actionColumnWidth = 13,
                         ).toList(),
                     )
                     addAll(
                         commandInfoOutputs(
-                            "y+[EggId]",
-                            "(set)",
-                            "Prompts for a TOTP secret or otpauth URI and stores it for the specified Egg.",
+                            command = "y+[EggId]",
+                            action = "(set)",
+                            description = "Prompts for a TOTP secret or otpauth URI and stores it for the specified Egg.",
                             actionColumnWidth = 13,
                         ).toList(),
                     )
                     addAll(
                         commandInfoOutputs(
-                            "y-[EggId]",
-                            "(discard)",
-                            "Deletes the Yolk stored for the specified Egg.",
+                            command = "y-[EggId]",
+                            action = "(discard)",
+                            description = "Deletes the Yolk stored for the specified Egg.",
                             actionColumnWidth = 13,
                         ).toList(),
                     )
                     add(out("\n"))
-                }.toTypedArray(),
+                },
             )
         }
     }

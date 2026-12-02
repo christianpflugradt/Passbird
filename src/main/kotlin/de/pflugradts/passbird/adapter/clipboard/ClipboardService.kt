@@ -6,11 +6,14 @@ import de.pflugradts.passbird.application.failure.ClipboardFailure
 import de.pflugradts.passbird.application.failure.reportFailure
 import de.pflugradts.passbird.domain.model.transfer.Output
 private const val MILLI_SECONDS = 1000L
-class ClipboardService constructor(
+class ClipboardService(
     private val clipboardGateway: ClipboardGateway,
     private val configuration: ReadableConfiguration,
     private val resetScheduler: ClipboardResetScheduler = ThreadClipboardResetScheduler(),
 ) : ClipboardAdapterPort {
+    private val nativeToolingEnabled: Boolean get() = configuration.adapter.clipboard.nativeTooling.enabled
+    private val isResetEnabled: Boolean get() = configuration.adapter.clipboard.reset.enabled
+    private val delaySeconds: Int get() = configuration.adapter.clipboard.reset.delaySeconds
     private val cleanerLock = Any()
     private var cleanerGeneration = 0L
     override fun post(output: Output) = tryCatching {
@@ -21,9 +24,7 @@ class ClipboardService constructor(
         }
     }.onFailure {
         reportFailure(ClipboardFailure(it))
-    }.onSuccess(::scheduleCleaner).map {
-        Unit
-    }
+    }.onSuccess(::scheduleCleaner).map {}
     private fun scheduleCleaner(generation: Long) {
         if (isResetEnabled) {
             resetScheduler.schedule(delaySeconds * MILLI_SECONDS, { clearClipboard(generation) }) { error ->
@@ -39,10 +40,6 @@ class ClipboardService constructor(
             }
         }
     }
-
-    private val nativeToolingEnabled: Boolean get() = configuration.adapter.clipboard.nativeTooling.enabled
-    private val isResetEnabled: Boolean get() = configuration.adapter.clipboard.reset.enabled
-    private val delaySeconds: Int get() = configuration.adapter.clipboard.reset.delaySeconds
 }
 
 fun interface ClipboardResetScheduler {

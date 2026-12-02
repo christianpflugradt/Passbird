@@ -4,11 +4,12 @@ import de.pflugradts.passbird.application.GlobalHotkeyBackend
 import de.pflugradts.passbird.domain.model.egg.PasswordRequirements
 
 interface ReadableConfiguration {
-    fun parsePasswordRequirements(): PasswordRequirements
     val template: Boolean
     val application: Application
     val adapter: Adapter
     val domain: Domain
+
+    fun parsePasswordRequirements(): PasswordRequirements
 
     interface Application {
         val backup: Backup

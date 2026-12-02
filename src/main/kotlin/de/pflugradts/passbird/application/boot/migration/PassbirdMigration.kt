@@ -5,6 +5,7 @@ import de.pflugradts.passbird.application.process.migration.AuthenticatedMigrati
 import de.pflugradts.passbird.application.process.migration.MigrationAuthenticationService
 import de.pflugradts.passbird.application.process.migration.MigrationRequest
 import de.pflugradts.passbird.application.process.migration.MigrationRunner
+import de.pflugradts.passbird.application.process.migration.plus
 import de.pflugradts.passbird.application.util.SystemOperation
 import de.pflugradts.passbird.domain.model.shell.Shell.Companion.shellOf
 import de.pflugradts.passbird.domain.model.transfer.Output.Companion.outputOf
@@ -12,7 +13,7 @@ private const val MIGRATION_PROMPT =
     "Migration required before using Passbird. Migration will run automatically. Make sure you have an up to date backup. " +
         "If something goes wrong, revert to the previous version. Continue Y/n? "
 private const val MIGRATION_SUCCESS = "Migration successful. Please start Passbird again"
-class PassbirdMigration constructor(
+class PassbirdMigration(
     private val authenticatedMigrationLocator: AuthenticatedMigrationLocator,
     private val migrationAuthenticationService: MigrationAuthenticationService,
     private val migrationRequest: MigrationRequest,
