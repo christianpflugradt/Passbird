@@ -1,10 +1,10 @@
 include = [
-  "git::https://github.com/christianpflugradt/repository-catalog.git//rulesets/repository-conventions/mise.toml?ref=17ac1df5666acca60b8d66f5e73e35f5d73cb6e8",
+  "git::https://github.com/christianpflugradt/repository-catalog.git//rulesets/repository-conventions/mise.toml?ref=e09ed026fd0842cfccdeeb62229ea8f1bd219993",
   "git::https://github.com/christianpflugradt/repository-catalog.git//rulesets/security/mise.toml?ref=17ac1df5666acca60b8d66f5e73e35f5d73cb6e8",
   "git::https://github.com/christianpflugradt/repository-catalog.git//rulesets/open-source-software/mise.toml?ref=17ac1df5666acca60b8d66f5e73e35f5d73cb6e8",
   "git::https://github.com/christianpflugradt/repository-catalog.git//rulesets/releasable-open-source-software/mise.toml?ref=cf19a7f0d82a7ba445ab6e889943b8bd37ddf766",
   "git::https://github.com/christianpflugradt/repository-catalog.git//rulesets/why/mise.toml?ref=17ac1df5666acca60b8d66f5e73e35f5d73cb6e8",
-  "git::https://github.com/christianpflugradt/repository-catalog.git//rulesets/python/mise.toml?ref=dd8bd1862b3a0815944ff29df72f381820732274",
+  "git::https://github.com/christianpflugradt/repository-catalog.git//rulesets/python/mise.toml?ref=e09ed026fd0842cfccdeeb62229ea8f1bd219993",
 ]
 
 [task_config]
