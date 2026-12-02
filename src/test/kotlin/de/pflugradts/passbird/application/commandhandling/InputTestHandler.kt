@@ -11,16 +11,7 @@ import de.pflugradts.passbird.application.commandhandling.factory.SetCommandFact
 import de.pflugradts.passbird.application.commandhandling.factory.YolkCommandFactory
 import de.pflugradts.passbird.application.commandhandling.handler.CommandHandler
 
-private val commandFactory = CommandFactory(
-    discardCommandFactory = DiscardCommandFactory(),
-    favoriteCommandFactory = FavoriteCommandFactory(),
-    listCommandFactory = ListCommandFactory(),
-    memoryCommandFactory = MemoryCommandFactory(),
-    nestCommandFactory = NestCommandFactory(),
-    proteinCommandFactory = ProteinCommandFactory(),
-    setCommandFactory = SetCommandFactory(),
-    yolkCommandFactory = YolkCommandFactory(),
-)
+private val commandFactory = CommandFactory()
 
 fun createInputHandlerFor(
     commandBus: CommandBus,

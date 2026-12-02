@@ -8,27 +8,22 @@ import de.pflugradts.passbird.domain.service.password.PasswordService.EggNotExis
 import java.util.stream.Stream
 
 class PasswordFacade(
-    favoritePasswordService: FavoritePasswordService,
-    putPasswordService: PutPasswordService,
-    viewPasswordService: ViewPasswordService,
-    discardPasswordService: DiscardPasswordService,
-    renamePasswordService: RenamePasswordService,
-    movePasswordService: MovePasswordService,
+    services: PasswordServices,
     currentEpochDaySupplier: () -> Int,
 ) : PasswordService,
-    EggQueries by EggQueriesFacade(viewPasswordService),
-    ProteinQueries by ProteinQueriesFacade(viewPasswordService),
-    CollectionViews by CollectionViewsFacade(viewPasswordService, favoritePasswordService, currentEpochDaySupplier),
+    EggQueries by EggQueriesFacade(services.view),
+    ProteinQueries by ProteinQueriesFacade(services.view),
+    CollectionViews by CollectionViewsFacade(services.view, services.favorite, currentEpochDaySupplier),
     EggCommands by EggCommandsFacade(
-        putPasswordService = putPasswordService,
-        discardPasswordService = discardPasswordService,
-        renamePasswordService = renamePasswordService,
-        movePasswordService = movePasswordService,
+        putPasswordService = services.put,
+        discardPasswordService = services.discard,
+        renamePasswordService = services.rename,
+        movePasswordService = services.move,
         currentEpochDaySupplier = currentEpochDaySupplier,
     ),
-    ProteinCommands by ProteinCommandsFacade(putPasswordService, discardPasswordService),
-    YolkCommands by YolkCommandsFacade(putPasswordService, discardPasswordService),
-    FavoriteCommands by FavoriteCommandsFacade(favoritePasswordService)
+    ProteinCommands by ProteinCommandsFacade(services.put, services.discard),
+    YolkCommands by YolkCommandsFacade(services.put, services.discard),
+    FavoriteCommands by FavoriteCommandsFacade(services.favorite)
 
 private class EggQueriesFacade(private val viewPasswordService: ViewPasswordService) : EggQueries {
     override fun eggExists(eggIdShell: Shell, slot: Slot) = viewPasswordService.eggExists(eggIdShell, slot)

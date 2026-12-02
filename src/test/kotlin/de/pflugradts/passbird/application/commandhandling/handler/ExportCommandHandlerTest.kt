@@ -30,12 +30,11 @@ class ExportCommandHandlerTest {
     private val passwordProvider = mockk<PasswordProvider>()
     private val handler = ExportCommandHandler(
         canListAvailableNests = CanListAvailableNests(nestService),
-        configuration = Configuration(),
         importExportService = exchange,
         nestService = nestService,
-        passwordProvider = passwordProvider,
         userInterfaceAdapterPort = userInterface,
         commandExecutionTracker = CommandExecutionTracker(),
+        exportPasswordPrompt = ExportPasswordPrompt(Configuration(), passwordProvider, userInterface),
     )
     private val inputHandler = createInputHandlerFor(handler, CommandExecutionTracker())
 

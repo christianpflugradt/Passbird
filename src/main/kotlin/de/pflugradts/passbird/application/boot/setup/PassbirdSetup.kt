@@ -4,7 +4,6 @@ import de.pflugradts.passbird.application.KeyStoreAdapterPort
 import de.pflugradts.passbird.application.SecureInputUnavailableException
 import de.pflugradts.passbird.application.UserInterfaceAdapterPort
 import de.pflugradts.passbird.application.boot.Bootable
-import de.pflugradts.passbird.application.configuration.ConfigurationSync
 import de.pflugradts.passbird.application.configuration.ReadableConfiguration
 import de.pflugradts.passbird.application.util.SystemOperation
 import de.pflugradts.passbird.domain.model.shell.PlainShell
@@ -14,8 +13,7 @@ import de.pflugradts.passbird.domain.model.transfer.Output.Companion.outputOf
 import java.nio.file.Paths
 class PassbirdSetup(
     private val setupGuide: SetupGuide,
-    private val configurationSync: ConfigurationSync,
-    private val configurationDirectory: Directory,
+    private val configurationTarget: ConfigurationTarget,
     private val configuration: ReadableConfiguration,
     private val keyStoreAdapterPort: KeyStoreAdapterPort,
     private val userInterfaceAdapterPort: UserInterfaceAdapterPort,
@@ -58,14 +56,14 @@ class PassbirdSetup(
         val directory = receiveValidDirectory()
         val keyStorePath = keyStorePath(directory)
         keyStoreAdapterPort.storeKey(receiveMasterPassword(), keyStorePath)
-        if (configurationSync.syncKeyStoreLocation(configurationDirectory, directory).failure) {
+        if (configurationTarget.sync.syncKeyStoreLocation(configurationTarget.directory, directory).failure) {
             systemOperation.delete(keyStorePath)
             return
         }
         setupGuide.sendCreateKeyStoreSucceeded()
         setupGuide.sendRestart()
     }
-    private fun createConfiguration(directory: Directory) = configurationSync.sync(directory)
+    private fun createConfiguration(directory: Directory) = configurationTarget.sync.sync(directory)
     private fun receiveMasterPassword(): PlainShell {
         var input: Input? = null
         var inputRepeated: Input? = null

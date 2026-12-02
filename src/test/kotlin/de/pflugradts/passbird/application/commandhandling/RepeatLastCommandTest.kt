@@ -7,7 +7,9 @@ import de.pflugradts.passbird.application.GlobalHotkeyAdapterPort
 import de.pflugradts.passbird.application.UserInterfaceAdapterPort
 import de.pflugradts.passbird.application.commandhandling.handler.ListCommandHandler
 import de.pflugradts.passbird.application.commandhandling.handler.RepeatLastCommandHandler
+import de.pflugradts.passbird.application.commandhandling.handler.egg.GuidedFlowInteraction
 import de.pflugradts.passbird.application.commandhandling.handler.egg.UseCommandHandler
+import de.pflugradts.passbird.application.commandhandling.handler.egg.UseFlowSteps
 import de.pflugradts.passbird.application.commandhandling.handler.egg.ViewCommandHandler
 import de.pflugradts.passbird.application.commandhandling.handler.favorite.UseFavoriteCommandHandler
 import de.pflugradts.passbird.application.commandhandling.handler.memory.UseMemoryCommandHandler
@@ -287,12 +289,15 @@ class RepeatLastCommandTest {
             CommandHandlerBus(
                 setOf(
                     UseCommandHandler(
-                        configuration = configuration,
-                        passwordService = passwordService,
+                        useFlowSteps = UseFlowSteps(configuration, passwordService),
+                        guidedFlowInteraction = GuidedFlowInteraction(
+                            configuration = configuration,
+                            globalHotkeyAdapterPort = globalHotkeyAdapterPort,
+                            userInterfaceAdapterPort = useUserInterfaceAdapterPort,
+                            registerInteraction = registerInteraction,
+                        ),
                         clipboardAdapterPort = clipboardAdapterPort,
-                        globalHotkeyAdapterPort = globalHotkeyAdapterPort,
                         userInterfaceAdapterPort = useUserInterfaceAdapterPort,
-                        registerInteraction = registerInteraction,
                         liveYolkView = LiveYolkView(
                             configuration = configuration,
                             clipboardAdapterPort = clipboardAdapterPort,

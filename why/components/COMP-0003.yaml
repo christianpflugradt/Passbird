@@ -28,6 +28,7 @@ files:
   - src/main/kotlin/de/pflugradts/passbird/domain/model/ddd/Repository.kt
   - src/main/kotlin/de/pflugradts/passbird/domain/model/ddd/ValueObject.kt
   - src/main/kotlin/de/pflugradts/passbird/domain/model/egg/Egg.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/model/egg/EggDetails.kt
   - src/main/kotlin/de/pflugradts/passbird/domain/model/egg/EggId.kt
   - src/main/kotlin/de/pflugradts/passbird/domain/model/egg/EggIdExceptions.kt
   - src/main/kotlin/de/pflugradts/passbird/domain/model/egg/EggIdFavorites.kt
@@ -35,6 +36,7 @@ files:
   - src/main/kotlin/de/pflugradts/passbird/domain/model/egg/Password.kt
   - src/main/kotlin/de/pflugradts/passbird/domain/model/egg/PasswordRequirements.kt
   - src/main/kotlin/de/pflugradts/passbird/domain/model/egg/Protein.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/model/egg/TrashState.kt
   - src/main/kotlin/de/pflugradts/passbird/domain/model/egg/InvalidProteinTypeException.kt
   - src/main/kotlin/de/pflugradts/passbird/domain/model/egg/Yolk.kt
   - src/main/kotlin/de/pflugradts/passbird/domain/model/event/Events.kt
@@ -64,9 +66,11 @@ files:
   - src/main/kotlin/de/pflugradts/passbird/domain/service/password/MovePasswordService.kt
   - src/main/kotlin/de/pflugradts/passbird/domain/service/password/PasswordFacade.kt
   - src/main/kotlin/de/pflugradts/passbird/domain/service/password/PasswordService.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/service/password/PasswordServices.kt
   - src/main/kotlin/de/pflugradts/passbird/domain/service/password/ProteinEntry.kt
   - src/main/kotlin/de/pflugradts/passbird/domain/service/password/PutPasswordService.kt
   - src/main/kotlin/de/pflugradts/passbird/domain/service/password/RenamePasswordService.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/service/password/TrashRetention.kt
   - src/main/kotlin/de/pflugradts/passbird/domain/service/password/ViewPasswordService.kt
   - src/main/kotlin/de/pflugradts/passbird/domain/service/password/encryption/CryptoProvider.kt
   - src/main/kotlin/de/pflugradts/passbird/domain/service/password/provider/PasswordProvider.kt

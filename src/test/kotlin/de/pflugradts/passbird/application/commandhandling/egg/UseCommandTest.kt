@@ -11,7 +11,9 @@ import de.pflugradts.passbird.application.UserInterfaceAdapterPort
 import de.pflugradts.passbird.application.commandhandling.CommandExecutionOutcome
 import de.pflugradts.passbird.application.commandhandling.CommandExecutionTracker
 import de.pflugradts.passbird.application.commandhandling.createInputHandlerFor
+import de.pflugradts.passbird.application.commandhandling.handler.egg.GuidedFlowInteraction
 import de.pflugradts.passbird.application.commandhandling.handler.egg.UseCommandHandler
+import de.pflugradts.passbird.application.commandhandling.handler.egg.UseFlowSteps
 import de.pflugradts.passbird.application.configuration.Configuration
 import de.pflugradts.passbird.application.configuration.fakeConfiguration
 import de.pflugradts.passbird.application.util.SystemOperation
@@ -58,12 +60,15 @@ class UseCommandTest {
         )
     private val commandExecutionTracker = CommandExecutionTracker()
     private val commandHandler = UseCommandHandler(
-        configuration = configuration,
-        passwordService = passwordService,
+        useFlowSteps = UseFlowSteps(configuration, passwordService),
+        guidedFlowInteraction = GuidedFlowInteraction(
+            configuration = configuration,
+            globalHotkeyAdapterPort = globalHotkeyAdapterPort,
+            userInterfaceAdapterPort = userInterfaceAdapterPort,
+            registerInteraction = registerInteraction,
+        ),
         clipboardAdapterPort = clipboardAdapterPort,
-        globalHotkeyAdapterPort = globalHotkeyAdapterPort,
         userInterfaceAdapterPort = userInterfaceAdapterPort,
-        registerInteraction = registerInteraction,
         liveYolkView = liveYolkView,
         commandExecutionTracker = commandExecutionTracker,
     )

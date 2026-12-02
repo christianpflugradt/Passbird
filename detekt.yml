@@ -24,18 +24,9 @@ complexity:
       - '**/PasswordImportExportService.kt'
       - '**/NestingGround.kt'
   LongParameterList:
-    # The constructors of the first eight files stay open until issue 452 is resolved. The JNA bindings in the
-    # hotkey package take the parameters of the native C functions, and the test fakers are builders with defaults,
-    # where a parameter object would hurt readability.
+    # The JNA bindings in the hotkey package take the parameters of the native C functions, and the test fakers
+    # are builders with defaults, where a parameter object would hurt readability.
     excludes:
-      - '**/PassbirdLauncher.kt'
-      - '**/PassbirdSetup.kt'
-      - '**/CommandFactory.kt'
-      - '**/ExportCommandHandler.kt'
-      - '**/UseCommandHandler.kt'
-      - '**/Egg.kt'
-      - '**/DiscardPasswordService.kt'
-      - '**/PasswordFacade.kt'
       - '**/adapter/userinterface/hotkey/**'
       - '**/src/test/**'
   # The JNA bindings in the hotkey package mirror the native C API.

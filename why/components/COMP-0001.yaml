@@ -22,6 +22,7 @@ files:
   - src/main/kotlin/de/pflugradts/passbird/application/Values.kt
   - src/main/kotlin/de/pflugradts/passbird/application/boot/Bootable.kt
   - src/main/kotlin/de/pflugradts/passbird/application/boot/launcher/LauncherGraph.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/boot/launcher/LaunchBoots.kt
   - src/main/kotlin/de/pflugradts/passbird/application/boot/launcher/PassbirdLauncher.kt
   - src/main/kotlin/de/pflugradts/passbird/application/boot/main/ApplicationGraph.kt
   - src/main/kotlin/de/pflugradts/passbird/application/boot/main/MacOsApplicationLoopGraph.kt
@@ -29,6 +30,7 @@ files:
   - src/main/kotlin/de/pflugradts/passbird/application/boot/migration/MigrationGraph.kt
   - src/main/kotlin/de/pflugradts/passbird/application/boot/migration/PassbirdMigration.kt
   - src/main/kotlin/de/pflugradts/passbird/application/boot/setup/PassbirdSetup.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/boot/setup/ConfigurationTarget.kt
   - src/main/kotlin/de/pflugradts/passbird/application/boot/setup/SetupGraph.kt
   - src/main/kotlin/de/pflugradts/passbird/application/boot/setup/SetupGuide.kt
   - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/QuitCommandHandler.kt

@@ -43,8 +43,7 @@ class PassbirdSetupTest {
     private val activeConfigurationDirectory = "home".toDirectory()
     private val passbirdSetup = PassbirdSetup(
         setupGuide = setupGuide,
-        configurationSync = configurationSync,
-        configurationDirectory = activeConfigurationDirectory,
+        configurationTarget = ConfigurationTarget(configurationSync, activeConfigurationDirectory),
         configuration = configuration,
         keyStoreAdapterPort = keyStoreAdapterPort,
         userInterfaceAdapterPort = userInterfaceAdapterPort,

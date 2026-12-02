@@ -3,11 +3,7 @@ package de.pflugradts.passbird.application.boot.launcher
 import de.pflugradts.passbird.application.RunContext
 import de.pflugradts.passbird.application.UserInterfaceAdapterPort
 import de.pflugradts.passbird.application.boot.Bootable
-import de.pflugradts.passbird.application.boot.main.ApplicationGraph
-import de.pflugradts.passbird.application.boot.migration.MigrationGraph
-import de.pflugradts.passbird.application.boot.setup.SetupGraph
 import de.pflugradts.passbird.application.configuration.ReadableConfiguration
-import de.pflugradts.passbird.application.process.migration.MigrationRequest
 import de.pflugradts.passbird.application.process.migration.PreLaunchMigrationLocator
 import de.pflugradts.passbird.application.toDirectory
 import de.pflugradts.passbird.application.toFileName
@@ -50,11 +46,7 @@ class PassbirdLauncher(
     private val runContext: RunContext,
     private val userInterfaceAdapterPort: UserInterfaceAdapterPort,
     private val systemOperation: SystemOperation,
-    private val setupBoot: (RunContext) -> Unit = { SetupGraph(it).bootable.boot() },
-    private val migrationBoot: (RunContext, MigrationRequest) -> Unit = { context, request ->
-        MigrationGraph(context, request).bootable.boot()
-    },
-    private val applicationBoot: (RunContext) -> Unit = { ApplicationGraph(it).bootable.boot() },
+    private val boots: LaunchBoots = LaunchBoots(),
 ) : Bootable {
 
     private val keyStoreLocation get() = configuration.adapter.keyStore.location
@@ -64,10 +56,10 @@ class PassbirdLauncher(
         sendLicenseNotice()
         sendBanner()
         if (!keystoreExists()) {
-            setupBoot(runContext)
+            boots.setup(runContext)
         } else {
             preLaunchMigrationLocator.detect().let { migrationRequest ->
-                if (migrationRequest.required) migrationBoot(runContext, migrationRequest) else applicationBoot(runContext)
+                if (migrationRequest.required) boots.migration(runContext, migrationRequest) else boots.application(runContext)
             }
         }
     }

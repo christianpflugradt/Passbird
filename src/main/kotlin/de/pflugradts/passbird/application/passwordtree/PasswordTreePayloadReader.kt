@@ -11,12 +11,14 @@ import de.pflugradts.passbird.application.util.scramble
 import de.pflugradts.passbird.application.yolk.totpAlgorithmAtOrdinal
 import de.pflugradts.passbird.domain.model.egg.Egg
 import de.pflugradts.passbird.domain.model.egg.Egg.Companion.createEgg
+import de.pflugradts.passbird.domain.model.egg.EggDetails
 import de.pflugradts.passbird.domain.model.egg.EggIdFavorites
 import de.pflugradts.passbird.domain.model.egg.EggIdMemory
 import de.pflugradts.passbird.domain.model.egg.FavoriteMap
 import de.pflugradts.passbird.domain.model.egg.MemoryMap
 import de.pflugradts.passbird.domain.model.egg.Protein
 import de.pflugradts.passbird.domain.model.egg.Protein.Companion.createProtein
+import de.pflugradts.passbird.domain.model.egg.TrashState
 import de.pflugradts.passbird.domain.model.egg.Yolk
 import de.pflugradts.passbird.domain.model.egg.Yolk.Companion.createYolk
 import de.pflugradts.passbird.domain.model.shell.EncryptedShell
@@ -208,10 +210,11 @@ class PasswordTreePayloadReader(
                     slot = nestSlot,
                     eggIdShell = eggIdShell,
                     passwordShell = passwordShell,
-                    proteins = proteins,
-                    yolk = yolk.first,
-                    trashed = trashed,
-                    deletionEpochDay = deletionEpochDay,
+                    details = EggDetails(
+                        proteins = proteins,
+                        yolk = yolk.first,
+                        trashState = TrashState(trashed = trashed, deletionEpochDay = deletionEpochDay),
+                    ),
                 ),
                 incrementedOffset,
             )

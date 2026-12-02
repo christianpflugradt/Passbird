@@ -28,8 +28,7 @@ class Egg private constructor(
     private val password: Password,
     val proteins: List<MutableOption<Protein>>,
     private val yolk: MutableOption<Yolk>,
-    private var trashed: Boolean,
-    private var deletionEpochDay: Int,
+    private var trashState: TrashState,
 ) : AggregateRoot() {
 
     init {
@@ -39,8 +38,8 @@ class Egg private constructor(
     fun viewEggId() = eggId.view()
     fun viewPassword() = password.view()
     fun hasYolk() = yolk.isPresent
-    fun isTrashed() = trashed
-    fun deletionEpochDay() = deletionEpochDay
+    fun isTrashed() = trashState.trashed
+    fun deletionEpochDay() = trashState.deletionEpochDay
     fun viewYolk() = yolk.map {
         createYolk(secret = it.viewSecret(), algorithm = it.algorithm, digits = it.digits, periodSeconds = it.periodSeconds)
     }
@@ -77,15 +76,13 @@ class Egg private constructor(
     }
 
     fun trash(epochDay: Int) {
-        trashed = true
-        deletionEpochDay = epochDay
+        trashState = TrashState(trashed = true, deletionEpochDay = epochDay)
         registerDomainEvent(EggTrashed(this))
     }
 
     fun restore(targetSlot: Slot) {
         slot = targetSlot
-        trashed = false
-        deletionEpochDay = 0
+        trashState = TrashState()
         registerDomainEvent(EggRestored(this))
     }
 
@@ -118,45 +115,33 @@ class Egg private constructor(
         yolk = yolk.mapMutable {
             createYolk(secret = it.viewSecret(), algorithm = it.algorithm, digits = it.digits, periodSeconds = it.periodSeconds)
         },
-        trashed = trashed,
-        deletionEpochDay = deletionEpochDay,
+        trashState = trashState,
     ).apply { clearDomainEvents() }
 
     override fun equals(other: Any?) = other is Egg && other.viewEggId() == viewEggId() && other.associatedNest() == slot
     override fun hashCode() = slot.hashCode() + 31 * eggId.hashCode()
 
     companion object {
-        fun createEgg(
-            slot: Slot,
-            eggIdShell: EncryptedShell,
-            passwordShell: EncryptedShell,
-            proteins: List<MutableOption<Protein>> = emptyProteins(),
-            yolk: MutableOption<Yolk> = mutableOptionOf(),
-            trashed: Boolean = false,
-            deletionEpochDay: Int = 0,
-        ) = Egg(
+        fun createEgg(slot: Slot, eggIdShell: EncryptedShell, passwordShell: EncryptedShell, details: EggDetails = EggDetails()) = Egg(
             slot = slot,
             eggId = createEggId(eggIdShell),
             password = createPassword(passwordShell),
-            proteins = proteins,
-            yolk = yolk,
-            trashed = trashed,
-            deletionEpochDay = deletionEpochDay,
+            proteins = details.proteins,
+            yolk = details.yolk,
+            trashState = details.trashState,
         )
     }
 }
 
-private val emptyProteins = {
-    listOf<MutableOption<Protein>>(
-        mutableOptionOf(),
-        mutableOptionOf(),
-        mutableOptionOf(),
-        mutableOptionOf(),
-        mutableOptionOf(),
-        mutableOptionOf(),
-        mutableOptionOf(),
-        mutableOptionOf(),
-        mutableOptionOf(),
-        mutableOptionOf(),
-    )
-}
+internal fun emptyProteins() = listOf<MutableOption<Protein>>(
+    mutableOptionOf(),
+    mutableOptionOf(),
+    mutableOptionOf(),
+    mutableOptionOf(),
+    mutableOptionOf(),
+    mutableOptionOf(),
+    mutableOptionOf(),
+    mutableOptionOf(),
+    mutableOptionOf(),
+    mutableOptionOf(),
+)

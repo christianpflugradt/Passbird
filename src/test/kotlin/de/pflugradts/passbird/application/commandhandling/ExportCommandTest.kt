@@ -5,6 +5,7 @@ import de.pflugradts.passbird.INTEGRATION
 import de.pflugradts.passbird.application.UserInterfaceAdapterPort
 import de.pflugradts.passbird.application.commandhandling.capabilities.CanListAvailableNests
 import de.pflugradts.passbird.application.commandhandling.handler.ExportCommandHandler
+import de.pflugradts.passbird.application.commandhandling.handler.ExportPasswordPrompt
 import de.pflugradts.passbird.application.configuration.Configuration
 import de.pflugradts.passbird.application.exchange.ImportExportService
 import de.pflugradts.passbird.application.fakeUserInterfaceAdapterPort
@@ -33,12 +34,11 @@ class ExportCommandTest {
     private val commandExecutionTracker = CommandExecutionTracker()
     private val exportCommandHandler = ExportCommandHandler(
         canListAvailableNests = CanListAvailableNests(nestService),
-        configuration = Configuration(),
         importExportService = importExportService,
         nestService = nestService,
-        passwordProvider = passwordProvider,
         userInterfaceAdapterPort = userInterfaceAdapterPort,
         commandExecutionTracker = commandExecutionTracker,
+        exportPasswordPrompt = ExportPasswordPrompt(Configuration(), passwordProvider, userInterfaceAdapterPort),
     )
     private val inputHandler = createInputHandlerFor(exportCommandHandler, commandExecutionTracker)
 

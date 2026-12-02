@@ -13,9 +13,8 @@ class DiscardPasswordService(
     eggRepository: EggRepository,
     eventRegistry: EventRegistry,
     memoryUpdateControl: MemoryUpdateControl,
-    private val trashRetentionDaysSupplier: () -> Int,
     private val nestService: NestService,
-    private val currentEpochDaySupplier: () -> Int,
+    private val trashRetention: TrashRetention,
 ) : CommonPasswordServiceCapabilities(cryptoProvider, eggRepository, eventRegistry, memoryUpdateControl) {
     fun discardEgg(eggIdShell: Shell, currentEpochDay: Int): TryResult<Unit> {
         findWithoutUpdatingMemory(eggIdShell).ifPresentOrElse(
@@ -67,7 +66,7 @@ class DiscardPasswordService(
         }
     }.orElse(success(RestoreEggResult.NOT_FOUND))
     fun cleanupTrash(onDiscarding: () -> Unit = {}): TryResult<Int> {
-        val thresholdEpochDay = currentEpochDaySupplier() - trashRetentionDaysSupplier()
+        val thresholdEpochDay = trashRetention.thresholdEpochDay()
         val trashedEggs = eggRepository.findAllTrashed().toList()
         val eggsToDiscard = trashedEggs.filter { thresholdEpochDay > it.deletionEpochDay() }
         if (eggsToDiscard.isNotEmpty()) {

@@ -21,8 +21,7 @@ fun createEggForTesting(
         slot = withSlot,
         eggIdShell = withEggIdShell.fakeEnc(),
         passwordShell = withPasswordShell.fakeEnc(),
-        trashed = withTrashed,
-        deletionEpochDay = withDeletionEpochDay,
+        details = EggDetails(trashState = TrashState(trashed = withTrashed, deletionEpochDay = withDeletionEpochDay)),
     )
     withProteins.forEach { (slot, pair) -> egg.updateProtein(slot, pair.first.fakeEnc(), pair.second.fakeEnc()) }
     withYolk?.let { yolk ->

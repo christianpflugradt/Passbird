@@ -29,8 +29,7 @@ class SetupGraph(val runContext: RunContext) {
     private val passbirdSetup by lazy {
         PassbirdSetup(
             setupGuide = setupGuide,
-            configurationSync = configurationSync,
-            configurationDirectory = runContext.homeDirectory,
+            configurationTarget = ConfigurationTarget(configurationSync, runContext.homeDirectory),
             configuration = configuration,
             keyStoreAdapterPort = keyStoreAdapterPort,
             userInterfaceAdapterPort = userInterfaceAdapterPort,

@@ -37,9 +37,8 @@ class DiscardPasswordServiceTest {
         eggRepository = eggRepository,
         eventRegistry = eventRegistry,
         memoryUpdateControl = MemoryUpdateControl(),
-        trashRetentionDaysSupplier = { Configuration.Trash().retentionDays },
         nestService = nestService,
-        currentEpochDaySupplier = { 100 },
+        trashRetention = TrashRetention({ Configuration.Trash().retentionDays }, { 100 }),
     )
 
     // @verifies REQ-0057
@@ -277,9 +276,8 @@ class DiscardPasswordServiceTest {
             eggRepository = eggRepository,
             eventRegistry = eventRegistry,
             memoryUpdateControl = MemoryUpdateControl(),
-            trashRetentionDaysSupplier = { 15 },
             nestService = nestService,
-            currentEpochDaySupplier = { 100 },
+            trashRetention = TrashRetention({ 15 }, { 100 }),
         )
         val expiredEgg = createEggForTesting(withEggIdShell = shellOf("expired"), withTrashed = true, withDeletionEpochDay = 80)
         val retainedEgg = createEggForTesting(withEggIdShell = shellOf("retained"), withTrashed = true, withDeletionEpochDay = 90)

@@ -20,6 +20,7 @@ files:
   - src/main/kotlin/de/pflugradts/passbird/adapter/exchange/Base32.kt
   - src/main/kotlin/de/pflugradts/passbird/application/ExchangeAdapterPort.kt
   - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/ExportCommandHandler.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/ExportPasswordPrompt.kt
   - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/ImportCommandHandler.kt
   - src/main/kotlin/de/pflugradts/passbird/application/exchange/ExchangeFactory.kt
   - src/main/kotlin/de/pflugradts/passbird/application/exchange/ImportExportService.kt

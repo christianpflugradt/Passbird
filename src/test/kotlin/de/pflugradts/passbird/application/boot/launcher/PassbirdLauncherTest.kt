@@ -38,9 +38,11 @@ class PassbirdLauncherTest {
         runContext = runContext,
         userInterfaceAdapterPort = userInterfaceAdapterPort,
         systemOperation = systemOperation,
-        setupBoot = { bootedRoutes.add("setup") },
-        migrationBoot = { _, _ -> bootedRoutes.add("migration") },
-        applicationBoot = { bootedRoutes.add("application") },
+        boots = LaunchBoots(
+            setup = { bootedRoutes.add("setup") },
+            migration = { _, _ -> bootedRoutes.add("migration") },
+            application = { bootedRoutes.add("application") },
+        ),
     )
 
     @BeforeEach

@@ -26,17 +26,10 @@ import de.pflugradts.passbird.application.commandhandling.RememberedCommandMemor
 import de.pflugradts.passbird.application.commandhandling.capabilities.CanListAvailableNests
 import de.pflugradts.passbird.application.commandhandling.capabilities.CanPrintInfo
 import de.pflugradts.passbird.application.commandhandling.factory.CommandFactory
-import de.pflugradts.passbird.application.commandhandling.factory.DiscardCommandFactory
-import de.pflugradts.passbird.application.commandhandling.factory.FavoriteCommandFactory
-import de.pflugradts.passbird.application.commandhandling.factory.ListCommandFactory
-import de.pflugradts.passbird.application.commandhandling.factory.MemoryCommandFactory
-import de.pflugradts.passbird.application.commandhandling.factory.NestCommandFactory
-import de.pflugradts.passbird.application.commandhandling.factory.ProteinCommandFactory
-import de.pflugradts.passbird.application.commandhandling.factory.SetCommandFactory
-import de.pflugradts.passbird.application.commandhandling.factory.YolkCommandFactory
 import de.pflugradts.passbird.application.commandhandling.handler.ChangeMasterPasswordCommandHandler
 import de.pflugradts.passbird.application.commandhandling.handler.CommandHandler
 import de.pflugradts.passbird.application.commandhandling.handler.ExportCommandHandler
+import de.pflugradts.passbird.application.commandhandling.handler.ExportPasswordPrompt
 import de.pflugradts.passbird.application.commandhandling.handler.HelpCommandHandler
 import de.pflugradts.passbird.application.commandhandling.handler.ImportCommandHandler
 import de.pflugradts.passbird.application.commandhandling.handler.ListCommandHandler
@@ -46,10 +39,12 @@ import de.pflugradts.passbird.application.commandhandling.handler.SetInfoCommand
 import de.pflugradts.passbird.application.commandhandling.handler.egg.CustomSetCommandHandler
 import de.pflugradts.passbird.application.commandhandling.handler.egg.DiscardCommandHandler
 import de.pflugradts.passbird.application.commandhandling.handler.egg.GetCommandHandler
+import de.pflugradts.passbird.application.commandhandling.handler.egg.GuidedFlowInteraction
 import de.pflugradts.passbird.application.commandhandling.handler.egg.OneTimeSetCommandHandler
 import de.pflugradts.passbird.application.commandhandling.handler.egg.RenameCommandHandler
 import de.pflugradts.passbird.application.commandhandling.handler.egg.SetCommandHandler
 import de.pflugradts.passbird.application.commandhandling.handler.egg.UseCommandHandler
+import de.pflugradts.passbird.application.commandhandling.handler.egg.UseFlowSteps
 import de.pflugradts.passbird.application.commandhandling.handler.egg.ViewCommandHandler
 import de.pflugradts.passbird.application.commandhandling.handler.egg.ViewTrashCommandHandler
 import de.pflugradts.passbird.application.commandhandling.handler.favorite.AddFavoriteCommandHandler
@@ -117,8 +112,10 @@ import de.pflugradts.passbird.domain.service.password.MemoryUpdateControl
 import de.pflugradts.passbird.domain.service.password.MovePasswordService
 import de.pflugradts.passbird.domain.service.password.PasswordFacade
 import de.pflugradts.passbird.domain.service.password.PasswordService
+import de.pflugradts.passbird.domain.service.password.PasswordServices
 import de.pflugradts.passbird.domain.service.password.PutPasswordService
 import de.pflugradts.passbird.domain.service.password.RenamePasswordService
+import de.pflugradts.passbird.domain.service.password.TrashRetention
 import de.pflugradts.passbird.domain.service.password.ViewPasswordService
 import de.pflugradts.passbird.domain.service.password.encryption.CryptoProvider
 import de.pflugradts.passbird.domain.service.password.provider.PasswordProvider
@@ -227,9 +224,8 @@ class ApplicationGraph(
             eggRepository = eggRepository,
             eventRegistry = eventRegistry,
             memoryUpdateControl = memoryUpdateControl,
-            trashRetentionDaysSupplier = { configuration.application.trash.retentionDays },
             nestService = nestService,
-            currentEpochDaySupplier = ::currentEpochDay,
+            trashRetention = TrashRetention({ configuration.application.trash.retentionDays }, ::currentEpochDay),
         )
     }
     private val favoritePasswordService by lazy {
@@ -275,12 +271,14 @@ class ApplicationGraph(
     }
     val passwordService: PasswordService by lazy {
         PasswordFacade(
-            favoritePasswordService = favoritePasswordService,
-            putPasswordService = putPasswordService,
-            viewPasswordService = viewPasswordService,
-            discardPasswordService = discardPasswordService,
-            renamePasswordService = renamePasswordService,
-            movePasswordService = movePasswordService,
+            services = PasswordServices(
+                favorite = favoritePasswordService,
+                put = putPasswordService,
+                view = viewPasswordService,
+                discard = discardPasswordService,
+                rename = renamePasswordService,
+                move = movePasswordService,
+            ),
             currentEpochDaySupplier = ::currentEpochDay,
         )
     }
@@ -293,16 +291,7 @@ class ApplicationGraph(
         )
     }
     private val commandFactory by lazy {
-        CommandFactory(
-            discardCommandFactory = DiscardCommandFactory(),
-            favoriteCommandFactory = FavoriteCommandFactory(),
-            listCommandFactory = ListCommandFactory(),
-            memoryCommandFactory = MemoryCommandFactory(),
-            nestCommandFactory = NestCommandFactory(),
-            proteinCommandFactory = ProteinCommandFactory(),
-            setCommandFactory = SetCommandFactory(),
-            yolkCommandFactory = YolkCommandFactory(),
-        )
+        CommandFactory()
     }
     private val rememberedCommandMemory by lazy { RememberedCommandMemory() }
     private val liveYolkView by lazy {
@@ -366,12 +355,11 @@ class ApplicationGraph(
             ),
             ExportCommandHandler(
                 canListAvailableNests = canListAvailableNests,
-                configuration = configuration,
                 importExportService = importExportService,
                 nestService = nestService,
-                passwordProvider = passwordProvider,
                 userInterfaceAdapterPort = userInterfaceAdapterPort,
                 commandExecutionTracker = commandExecutionTracker,
+                exportPasswordPrompt = ExportPasswordPrompt(configuration, passwordProvider, userInterfaceAdapterPort),
             ),
             FavoriteInfoCommandHandler(canPrintInfo, userInterfaceAdapterPort),
             GetFavoriteCommandHandler(
@@ -445,12 +433,15 @@ class ApplicationGraph(
                 commandExecutionTracker = commandExecutionTracker,
             ),
             UseCommandHandler(
-                configuration = configuration,
-                passwordService = passwordService,
+                useFlowSteps = UseFlowSteps(configuration, passwordService),
+                guidedFlowInteraction = GuidedFlowInteraction(
+                    configuration = configuration,
+                    globalHotkeyAdapterPort = globalHotkeyAdapterPort,
+                    userInterfaceAdapterPort = userInterfaceAdapterPort,
+                    registerInteraction = { resolveInactivityHandler().registerInteraction() },
+                ),
                 clipboardAdapterPort = clipboardAdapterPort,
-                globalHotkeyAdapterPort = globalHotkeyAdapterPort,
                 userInterfaceAdapterPort = userInterfaceAdapterPort,
-                registerInteraction = { resolveInactivityHandler().registerInteraction() },
                 liveYolkView = liveYolkView,
                 commandExecutionTracker = commandExecutionTracker,
             ),

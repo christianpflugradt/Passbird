@@ -20,14 +20,16 @@ import de.pflugradts.passbird.application.failure.CommandFailure
 import de.pflugradts.passbird.application.failure.reportFailure
 import de.pflugradts.passbird.domain.model.transfer.Input
 class CommandFactory(
-    private val discardCommandFactory: DiscardCommandFactory,
-    private val favoriteCommandFactory: FavoriteCommandFactory,
-    private val listCommandFactory: ListCommandFactory,
-    private val memoryCommandFactory: MemoryCommandFactory,
-    private val nestCommandFactory: NestCommandFactory,
-    private val proteinCommandFactory: ProteinCommandFactory,
-    private val setCommandFactory: SetCommandFactory,
-    private val yolkCommandFactory: YolkCommandFactory,
+    private val specialCommandFactories: Map<CommandType, SpecialCommandFactory> = mapOf(
+        CommandType.DISCARD to DiscardCommandFactory(),
+        CommandType.FAVORITE to FavoriteCommandFactory(),
+        CommandType.LIST to ListCommandFactory(),
+        CommandType.MEMORY to MemoryCommandFactory(),
+        CommandType.NEST to NestCommandFactory(),
+        CommandType.PROTEIN to ProteinCommandFactory(),
+        CommandType.SET to SetCommandFactory(),
+        CommandType.YOLK to YolkCommandFactory(),
+    ),
 ) {
     fun construct(commandType: CommandType, input: Input) = constructDirectly(commandType, input)
         ?: constructWithoutArguments(commandType, input)
@@ -90,37 +92,8 @@ class CommandFactory(
         CommandType.UNDEFINED,
         -> null
     }
-    private fun constructViaSpecialFactory(commandType: CommandType, input: Input) = when (commandType) {
-        CommandType.DISCARD -> constructSafely(discardCommandFactory, input)
-
-        CommandType.FAVORITE -> constructSafely(favoriteCommandFactory, input)
-
-        CommandType.LIST -> constructSafely(listCommandFactory, input)
-
-        CommandType.MEMORY -> constructSafely(memoryCommandFactory, input)
-
-        CommandType.NEST -> constructSafely(nestCommandFactory, input)
-
-        CommandType.PROTEIN -> constructSafely(proteinCommandFactory, input)
-
-        CommandType.SET -> constructSafely(setCommandFactory, input)
-
-        CommandType.YOLK -> constructSafely(yolkCommandFactory, input)
-
-        CommandType.CUSTOM_SET,
-        CommandType.EXPORT,
-        CommandType.GET,
-        CommandType.HELP,
-        CommandType.IMPORT,
-        CommandType.KEYSTORE,
-        CommandType.QUIT,
-        CommandType.REPEAT,
-        CommandType.RENAME,
-        CommandType.USE,
-        CommandType.VIEW,
-        CommandType.UNDEFINED,
-        -> null
-    }
+    private fun constructViaSpecialFactory(commandType: CommandType, input: Input) =
+        specialCommandFactories[commandType]?.let { constructSafely(it, input) }
     private fun unsupportedParameterMessage(input: Input) =
         "Parameter for command '${input.command.getChar(0)}' not supported: ${unsupportedParameter(input)}"
 

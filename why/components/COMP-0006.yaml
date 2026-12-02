@@ -16,7 +16,9 @@ must_not:
   - Do not make network requests to provision or generate a Yolk.
   - Do not leave a guided-flow hotkey registered after the flow ends.
 files:
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/egg/GuidedFlowInteraction.kt
   - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/egg/UseCommandHandler.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/egg/UseFlowSteps.kt
   - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/protein/DiscardProteinCommandHandler.kt
   - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/protein/GetProteinCommandHandler.kt
   - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/protein/GuidedSetProteinCommandHandler.kt

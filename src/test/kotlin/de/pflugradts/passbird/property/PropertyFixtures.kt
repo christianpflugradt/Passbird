@@ -4,10 +4,12 @@ import de.pflugradts.passbird.application.PasswordInfo
 import de.pflugradts.passbird.application.PasswordInfoMap
 import de.pflugradts.passbird.domain.model.egg.Egg
 import de.pflugradts.passbird.domain.model.egg.Egg.Companion.createEgg
+import de.pflugradts.passbird.domain.model.egg.EggDetails
 import de.pflugradts.passbird.domain.model.egg.EggIdFavorites
 import de.pflugradts.passbird.domain.model.egg.EggIdMemory
 import de.pflugradts.passbird.domain.model.egg.FavoriteMap
 import de.pflugradts.passbird.domain.model.egg.MemoryMap
+import de.pflugradts.passbird.domain.model.egg.TrashState
 import de.pflugradts.passbird.domain.model.nest.Nest.Companion.createNest
 import de.pflugradts.passbird.domain.model.shell.MAX_ASCII_VALUE
 import de.pflugradts.passbird.domain.model.shell.MIN_ASCII_VALUE
@@ -303,8 +305,7 @@ private fun PlainEggData.toEgg(cryptoProvider: CryptoProvider): Egg {
         slot = nestSlot,
         eggIdShell = cryptoProvider.encrypt(shellOf(eggId)),
         passwordShell = cryptoProvider.encrypt(shellOf(password)),
-        trashed = trashed,
-        deletionEpochDay = deletionEpochDay,
+        details = EggDetails(trashState = TrashState(trashed = trashed, deletionEpochDay = deletionEpochDay)),
     )
     proteins.forEach { (slot, protein) ->
         egg.updateProtein(slot, cryptoProvider.encrypt(shellOf(protein.first)), cryptoProvider.encrypt(shellOf(protein.second)))

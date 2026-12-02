@@ -108,16 +108,7 @@ class InvalidCommandTest {
 
     @Nested
     inner class CommandFactoryTest {
-        private val commandFactory = CommandFactory(
-            discardCommandFactory = DiscardCommandFactory(),
-            favoriteCommandFactory = FavoriteCommandFactory(),
-            listCommandFactory = ListCommandFactory(),
-            memoryCommandFactory = MemoryCommandFactory(),
-            nestCommandFactory = NestCommandFactory(),
-            proteinCommandFactory = ProteinCommandFactory(),
-            setCommandFactory = SetCommandFactory(),
-            yolkCommandFactory = YolkCommandFactory(),
-        )
+        private val commandFactory = CommandFactory()
 
         @ParameterizedTest
         @ValueSource(
