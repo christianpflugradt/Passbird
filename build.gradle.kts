@@ -182,6 +182,13 @@ pitest {
     timestampedReports.set(false)
 }
 
+val cleanMutationBackups = tasks.register<Delete>("cleanMutationBackups") {
+    description = "Removes backup files that mutants of the backup code leave in the project directory."
+    delete(fileTree(layout.projectDirectory) { include("passbird_*") })
+}
+
+tasks.named("pitest") { finalizedBy(cleanMutationBackups) }
+
 tasks.register("mutation") {
     group = VERIFICATION_GROUP
     description = "Runs mutation testing for high-risk persistence, exchange, backup, and security code."
