@@ -86,6 +86,7 @@ class FilePasswordExchangeIntegrationTest {
         expectThat(exchange.receive(password).getOrNull()) isEqualTo data
     }
 
+    // @verifies REQ-0094
     @Test
     fun exportsDecodedYolkSecretsAsCanonicalBase32AndRestoresTheirRawBytes() {
         val parsed = YolkInputParser().parse(shellOf("otpauth://totp/example?secret=mzxw6ytboi======&algorithm=SHA256&digits=8&period=45"))
@@ -111,6 +112,7 @@ class FilePasswordExchangeIntegrationTest {
             generator.generate(yolk.secret.toByteArray(), yolk.algorithm, yolk.digits, yolk.periodSeconds)
     }
 
+    // @verifies REQ-0093
     @Test
     fun exportsOnlyStoredProteinsAndDeployedNests() {
         val data = linkedMapOf(
@@ -189,7 +191,7 @@ class FilePasswordExchangeIntegrationTest {
         expectThat(exchange.receive(charArrayOf()).failure).isTrue()
     }
 
-    // @verifies REQ-0029
+    // @verifies REQ-0029, REQ-0096
     @Test
     fun rejectsPlainMixedAndNonAes256Archives() {
         val entries = baseEntries().entries.map { it.toPair() }

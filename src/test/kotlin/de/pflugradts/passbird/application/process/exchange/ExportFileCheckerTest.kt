@@ -25,6 +25,7 @@ class ExportFileCheckerTest {
     private val runContext = PassbirdRunContext("/tmp".toDirectory(), Slot.DEFAULT)
     private val exportFileChecker = ExportFileChecker(configuration, runContext, systemOperation, userInterfaceAdapterPort)
 
+    // @verifies REQ-0092
     @Test
     fun `should delete export file if confirmed`() {
         // given
@@ -48,6 +49,7 @@ class ExportFileCheckerTest {
         verify(exactly = 1) { systemOperation.delete(exportFile) }
     }
 
+    // @verifies REQ-0092
     @Test
     fun `should not delete export file if not confirmed`() {
         // given
@@ -71,6 +73,7 @@ class ExportFileCheckerTest {
         verify(exactly = 0) { systemOperation.delete(exportFile) }
     }
 
+    // @verifies REQ-0092
     @Test
     fun `should not offer to delete file if it does not exist`() {
         // given
@@ -94,6 +97,7 @@ class ExportFileCheckerTest {
         verify(exactly = 0) { systemOperation.delete(exportFile) }
     }
 
+    // @verifies REQ-0092
     @Test
     fun `should not offer to delete file if it configuration parameter is not enabled`() {
         // given

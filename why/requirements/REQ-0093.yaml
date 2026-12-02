@@ -1,0 +1,7 @@
+id: REQ-0093
+name: Export only live vault content
+description: >-
+  Passbird must export only Eggs that are not trashed, only deployed Nests and only populated Protein slots.
+rationale: >-
+  An export must reflect the live vault and must not bring back discarded data or empty placeholders.
+area: exchange

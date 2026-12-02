@@ -246,6 +246,7 @@ class PasswordImportExportServiceTest {
         expectThat(captureSystemErr.capture) isEqualTo "Password Tree could not be imported.\n"
     }
 
+    // @verifies REQ-0095
     @Test
     fun `should import proteins into their declared slots when imported data is sparse`() {
         // given
@@ -283,7 +284,7 @@ class PasswordImportExportServiceTest {
         expectThat(putProteinCalls[1]) isEqualTo PutProteinCall(shellOf("EggId"), S9, shellOf("type9"), shellOf("structure9"))
     }
 
-    // @verifies REQ-0030
+    // @verifies REQ-0030, REQ-0095
     @Test
     fun `should import one selected nest into a different target slot`() {
         // given
@@ -540,6 +541,7 @@ class PasswordImportExportServiceTest {
         verify(exactly = 1) { eventRegistry.clearEvents() }
     }
 
+    // @verifies REQ-0093
     @Test
     fun `should export passwords across multiple nests`() {
         // given
@@ -606,6 +608,7 @@ class PasswordImportExportServiceTest {
         verify(exactly = 0) { eventRegistry.register(any<DomainEvent>()) }
     }
 
+    // @verifies REQ-0094
     @Test
     fun `should import yolk when present`() {
         val exchangeAdapterPort = mockk<ExchangeAdapterPort>()

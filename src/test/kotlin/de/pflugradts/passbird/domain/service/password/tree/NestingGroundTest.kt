@@ -254,6 +254,19 @@ class NestingGroundTest {
         expectThat(actual.toList()).containsExactlyInAnyOrder(givenEgg1, givenEgg2)
     }
 
+    // @verifies REQ-0093
+    @Test
+    fun `should not find trashed eggs when finding all`() {
+        // given
+        nestingGround.findForTesting(givenEgg1.viewEggId().fakeDec()).get().trash(100)
+
+        // when
+        val actual = nestingGround.findAll()
+
+        // then
+        expectThat(actual.toList()).containsExactlyInAnyOrder(givenEgg2)
+    }
+
     @Test
     fun `should move nest state to target slot`() {
         // given

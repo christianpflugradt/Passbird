@@ -1,0 +1,8 @@
+id: REQ-0092
+name: Offer to delete a leftover export
+description: >-
+  When export file prompting is enabled and an export archive exists at startup, Passbird must ask whether to delete
+  it and must delete it only after explicit confirmation.
+rationale: >-
+  An export holds every credential, so a leftover one must be noticed but never removed unintentionally.
+area: exchange

@@ -1,0 +1,8 @@
+id: REQ-0095
+name: Import Proteins into declared slots
+description: >-
+  When Passbird imports Proteins, it must place each Protein in the slot declared in the archive and leave all other
+  slots empty, for a complete as well as for a single-Nest import.
+rationale: >-
+  Credentials must reappear in the positions the user knows them by.
+area: exchange

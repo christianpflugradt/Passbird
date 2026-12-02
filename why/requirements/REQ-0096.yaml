@@ -1,0 +1,8 @@
+id: REQ-0096
+name: Reject unencrypted archives before import
+description: >-
+  When an archive contains an entry that is not AES-256 encrypted, Passbird must reject it before presenting a
+  preview or changing the vault, regardless of what the manifest declares.
+rationale: >-
+  A manifest claim must not take the place of actual encryption.
+area: exchange

@@ -1,0 +1,8 @@
+id: REQ-0094
+name: Preserve Yolk secrets in exports
+description: >-
+  Passbird must export the secret of a Yolk as canonical Base32 together with its algorithm, digit count and period,
+  and importing that archive must restore the same Yolk parameters and codes.
+rationale: >-
+  Moving a vault between installations must not break second-factor codes.
+area: exchange
