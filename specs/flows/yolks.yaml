@@ -14,6 +14,7 @@ flows:
       - if the Egg has a stored yolk, Passbird opens the live Yolk view immediately
       - the live Yolk view first prints Press Enter to return.
       - the live Yolk view leaves one blank line before the displayed code line
+      - if copying the Yolk code to the clipboard fails, the view aborts with Yolk could not be copied to clipboard - Operation aborted.
       - the live Yolk view keeps the current TOTP code visible in the form <Code> (<Remaining>s), updates that same line once per second, and blocks until Enter is pressed
       - when a new TOTP code becomes valid while the live Yolk view remains open, Passbird replaces the displayed code on the same line with the newly valid code
       - if application.yolk.copyToClipboard is true, Passbird copies the currently displayed TOTP code to the clipboard when the live Yolk view opens and copies each newly displayed TOTP code again when it rolls over

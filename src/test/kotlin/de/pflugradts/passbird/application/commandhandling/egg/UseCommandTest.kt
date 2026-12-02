@@ -35,6 +35,7 @@ import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import strikt.api.expectThat
 import strikt.assertions.containsExactly
+import strikt.assertions.doesNotContain
 import strikt.assertions.isEqualTo
 import java.util.ArrayDeque
 
@@ -266,6 +267,52 @@ class UseCommandTest {
         )
         verify(exactly = 2) { clipboardAdapterPort.post(any()) }
         expectThat(commandExecutionTracker.lastCompletedOutcome()) isEqualTo CommandExecutionOutcome.ABORTED
+    }
+
+    // @verifies REQ-0078
+    @Test
+    fun `should abort without success message when yolk clipboard copy fails`() {
+        fakeConfiguration(instance = configuration, withFlowGlobalHotkeyEnabled = false)
+        every { clipboardAdapterPort.post(any()) } returnsMany
+            listOf(success(Unit), failure(IllegalStateException("clipboard unavailable")))
+        fakePasswordService(
+            instance = passwordService,
+            withEggs = listOf(
+                createEggForTesting(
+                    withEggIdShell = shellOf("egg"),
+                    withProteins = emptyMap(),
+                    withYolk = TestYolkData(shellOf("12345678901234567890")),
+                ),
+            ),
+        )
+
+        inputHandler.handleInput(inputOf(shellOf("uegg")))
+
+        expectThat(userInterfaceAdapterPort.sentOutputs.map { it.shell.asString() }).doesNotContain("Yolk")
+        expectThat(userInterfaceAdapterPort.sentOutputs.last().shell.asString())
+            .isEqualTo("Yolk could not be copied to clipboard - Operation aborted.")
+        expectThat(commandExecutionTracker.lastCompletedOutcome()) isEqualTo CommandExecutionOutcome.ABORTED
+    }
+
+    // @verifies REQ-0078
+    @Test
+    fun `should not report yolk copied when copying to clipboard is disabled`() {
+        fakeConfiguration(instance = configuration, withFlowGlobalHotkeyEnabled = false, withYolkCopyToClipboard = false)
+        fakePasswordService(
+            instance = passwordService,
+            withEggs = listOf(
+                createEggForTesting(
+                    withEggIdShell = shellOf("egg"),
+                    withProteins = emptyMap(),
+                    withYolk = TestYolkData(shellOf("12345678901234567890")),
+                ),
+            ),
+        )
+
+        inputHandler.handleInput(inputOf(shellOf("uegg")))
+
+        expectThat(userInterfaceAdapterPort.sentOutputs.map { it.shell.asString() }).doesNotContain("Yolk")
+        verify(exactly = 1) { clipboardAdapterPort.post(any()) }
     }
 
     // @verifies REQ-0077

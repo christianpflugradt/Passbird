@@ -10,6 +10,7 @@ import de.pflugradts.passbird.application.commandhandling.handler.TypedCommandHa
 import de.pflugradts.passbird.application.configuration.ReadableConfiguration
 import de.pflugradts.passbird.application.useScrambled
 import de.pflugradts.passbird.application.yolk.LiveYolkView
+import de.pflugradts.passbird.application.yolk.YolkClipboardException
 import de.pflugradts.passbird.domain.model.shell.Shell
 import de.pflugradts.passbird.domain.model.shell.Shell.Companion.shellOf
 import de.pflugradts.passbird.domain.model.slot.Slot.Companion.slotAt
@@ -148,19 +149,21 @@ class UseCommandHandler(
         return copied
     }
 
-    private fun showYolk(yolkView: YolkView, registeredHotkey: RegisteredGlobalHotkey?): Boolean {
+    private fun showYolk(yolkView: YolkView, registeredHotkey: RegisteredGlobalHotkey?): Boolean = try {
+        liveYolkView.show(yolkView, onCopied = ::reportYolkCopied) { awaitNextAction(registeredHotkey, it) }
+        true
+    } catch (_: YolkClipboardException) {
+        abort("Yolk could not be copied to clipboard")
+        false
+    } catch (_: Exception) {
+        abort("Yolk could not be displayed")
+        false
+    }
+
+    private fun reportYolkCopied() {
         userInterfaceAdapterPort.send(
             outputOf(shellOf("Yolk"), HIGHLIGHT),
             outputOf(shellOf(" copied to clipboard."), DEFAULT),
-        )
-        return runCatching {
-            liveYolkView.show(yolkView) { awaitNextAction(registeredHotkey, it) }
-        }.fold(
-            onSuccess = { true },
-            onFailure = {
-                abort("Yolk could not be displayed")
-                false
-            },
         )
     }
 

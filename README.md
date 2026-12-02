@@ -500,7 +500,7 @@ Yolk copied to clipboard.
 During the Yolk step, Passbird reuses the normal live Yolk behavior. The
 displayed token updates automatically whenever a new TOTP period begins
 and, if clipboard updates are enabled, the new token is copied
-automatically. Press `Ctrl+Shift+<key>` or `Enter` once more to return
+automatically. If copying the Yolk to the clipboard fails, Passbird aborts the flow and reports the failure. Press `Ctrl+Shift+<key>` or `Enter` once more to return
 to the normal Passbird prompt.
 
 #### macOS

@@ -5,6 +5,7 @@ import de.pflugradts.passbird.application.commandhandling.CommandExecutionTracke
 import de.pflugradts.passbird.application.commandhandling.command.ViewYolkCommand
 import de.pflugradts.passbird.application.commandhandling.handler.TypedCommandHandler
 import de.pflugradts.passbird.application.yolk.LiveYolkView
+import de.pflugradts.passbird.application.yolk.YolkClipboardException
 import de.pflugradts.passbird.domain.model.shell.Shell.Companion.shellOf
 import de.pflugradts.passbird.domain.model.transfer.Output.Companion.outputOf
 import de.pflugradts.passbird.domain.model.transfer.OutputFormatting.OPERATION_ABORTED
@@ -30,7 +31,14 @@ class ViewYolkCommandHandler(
     private fun showYolk(yolkView: YolkView) {
         userInterfaceAdapterPort.send(outputOf(shellOf("Press Enter to return.")))
         userInterfaceAdapterPort.sendLineBreak()
-        liveYolkView.show(yolkView, userInterfaceAdapterPort::receiveLineBreakWithin)
+        try {
+            liveYolkView.show(yolkView, awaitCompletion = userInterfaceAdapterPort::receiveLineBreakWithin)
+        } catch (_: YolkClipboardException) {
+            commandExecutionTracker.markAborted()
+            userInterfaceAdapterPort.send(
+                outputOf(shellOf("Yolk could not be copied to clipboard - Operation aborted."), OPERATION_ABORTED),
+            )
+        }
     }
 
     private fun abortMissingYolk() {

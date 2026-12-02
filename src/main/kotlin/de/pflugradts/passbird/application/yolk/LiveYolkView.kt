@@ -14,17 +14,18 @@ class LiveYolkView(
     private val userInterfaceAdapterPort: UserInterfaceAdapterPort,
     private val systemOperation: SystemOperation,
 ) {
-    fun show(yolkView: YolkView, awaitCompletion: (Long) -> Boolean) {
+    fun show(yolkView: YolkView, onCopied: () -> Unit = {}, awaitCompletion: (Long) -> Boolean) {
         val secretBytes = yolkView.secret.toByteArray()
         try {
             val totpGenerator = TotpGenerator(systemOperation.clock)
             var code = nextCode(totpGenerator, secretBytes, yolkView)
-            syncClipboard(code.value)
+            if (syncClipboard(code.value)) onCopied()
             userInterfaceAdapterPort.startEphemeralLine(outputOf(shellOf("${code.value} (${code.remainingValiditySeconds}s)")))
             while (!awaitCompletion(MILLI_SECONDS)) {
                 val nextCode = nextCode(totpGenerator, secretBytes, yolkView)
-                if (nextCode.value != code.value) {
-                    syncClipboard(nextCode.value)
+                if (nextCode.value != code.value && !tryRefreshClipboard(nextCode.value)) {
+                    userInterfaceAdapterPort.finishEphemeralLine()
+                    throw YolkClipboardException()
                 }
                 code = nextCode
                 userInterfaceAdapterPort.updateEphemeralLine(
@@ -38,11 +39,15 @@ class LiveYolkView(
         }
     }
 
-    private fun syncClipboard(code: String) {
-        if (configuration.application.yolk.copyToClipboard) {
-            clipboardAdapterPort.post(outputOf(shellOf(code)))
-        }
+    private fun syncClipboard(code: String): Boolean {
+        if (!configuration.application.yolk.copyToClipboard) return false
+        if (!post(code)) throw YolkClipboardException()
+        return true
     }
+
+    private fun tryRefreshClipboard(code: String) = !configuration.application.yolk.copyToClipboard || post(code)
+
+    private fun post(code: String) = clipboardAdapterPort.post(outputOf(shellOf(code))).success
 
     private fun nextCode(totpGenerator: TotpGenerator, secretBytes: ByteArray, yolkView: YolkView) = totpGenerator.generate(
         secret = secretBytes,
@@ -55,3 +60,5 @@ class LiveYolkView(
         private const val MILLI_SECONDS = 1000L
     }
 }
+
+class YolkClipboardException : RuntimeException("Yolk could not be copied to clipboard")

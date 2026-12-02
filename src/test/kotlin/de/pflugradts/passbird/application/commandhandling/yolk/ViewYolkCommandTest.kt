@@ -1,8 +1,10 @@
 package de.pflugradts.passbird.application.commandhandling.yolk
 
+import de.pflugradts.kotlinextensions.TryResult.Companion.failure
 import de.pflugradts.passbird.INTEGRATION
 import de.pflugradts.passbird.application.ClipboardAdapterPort
 import de.pflugradts.passbird.application.UserInterfaceAdapterPort
+import de.pflugradts.passbird.application.commandhandling.CommandExecutionOutcome
 import de.pflugradts.passbird.application.commandhandling.CommandExecutionTracker
 import de.pflugradts.passbird.application.commandhandling.createInputHandlerFor
 import de.pflugradts.passbird.application.commandhandling.handler.yolk.ViewYolkCommandHandler
@@ -165,6 +167,36 @@ class ViewYolkCommandTest {
         }
         verify(exactly = 0) { userInterfaceAdapterPort.startEphemeralLine(any()) }
         verify(exactly = 0) { clipboardAdapterPort.post(any()) }
+    }
+
+    // @verifies REQ-0078
+    @Test
+    fun `should abort when yolk clipboard copy fails`() {
+        fakeConfiguration(instance = configuration)
+        fakeSystemOperation(instance = systemOperation)
+        every { clipboardAdapterPort.post(any()) } returns failure(IllegalStateException("clipboard unavailable"))
+        fakePasswordService(
+            instance = passwordService,
+            withEggs = listOf(
+                createEggForTesting(
+                    withEggIdShell = shellOf("egg"),
+                    withYolk = TestYolkData(shellOf("12345678901234567890")),
+                ),
+            ),
+        )
+
+        inputHandler.handleInput(inputOf(shellOf("yegg")))
+
+        verify(exactly = 1) {
+            userInterfaceAdapterPort.send(
+                match<Output> {
+                    it.shell.asString() ==
+                        "Yolk could not be copied to clipboard - Operation aborted."
+                },
+            )
+        }
+        verify(exactly = 0) { userInterfaceAdapterPort.startEphemeralLine(any()) }
+        expectThat(commandExecutionTracker.lastCompletedOutcome()) isEqualTo CommandExecutionOutcome.ABORTED
     }
 
     @Test

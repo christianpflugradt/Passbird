@@ -26,7 +26,8 @@ flows:
         - the live Yolk line remains the final rendered line so it can be updated in place
       copied_value_feedback:
         - successful login and password copy steps print <Label> copied to clipboard. where only <Label> uses HIGHLIGHT
-        - the Yolk step first prints Yolk copied to clipboard. using the same formatting split and then opens the live Yolk display
+        - the Yolk step copies the current code first and, only when that copy succeeded, prints Yolk copied to clipboard. using the same formatting split before it opens the live Yolk display
+        - when application.yolk.copyToClipboard is disabled the Yolk step prints no copied-value line and only opens the live Yolk display
       continuation_inputs:
         - Enter and the optional global hotkey represent the same logical NEXT action
         - Enter advances the flow only while the Passbird terminal window has focus
@@ -47,6 +48,7 @@ flows:
         - this runtime registration failure path applies only after startup has already allowed the selected backend; macOS permission failures are handled earlier during startup only when quartz is explicitly selected
       failure_behavior:
         - if copying any login or password value to the clipboard fails, the flow aborts immediately with <Label> could not be copied to clipboard - Operation aborted.
+        - if copying the Yolk code to the clipboard fails, at the first copy or on a later code rollover, the flow aborts with Yolk could not be copied to clipboard - Operation aborted. and no Yolk copied to clipboard. line is printed for the failed copy
         - if the live Yolk step fails to start or another unexpected exception happens while the flow is active, the flow aborts with a user-relevant operation-aborted message
         - every aborted guided flow is still eligible for repetition through .
       delegated_reuse:
