@@ -15,6 +15,32 @@ complexity:
     allowedFunctionsPerInterface: 20
     allowedFunctionsPerObject: 20
     allowedFunctionsPerEnum: 20
+    # Open until issue 452 is resolved for the first five files; every test case is a function, so test classes are excluded.
+    excludes:
+      - '**/src/test/**'
+      - '**/CommandLineInterfaceService.kt'
+      - '**/ConfigurationYamlMapper.kt'
+      - '**/GuidedSetProteinCommandHandler.kt'
+      - '**/PasswordImportExportService.kt'
+      - '**/NestingGround.kt'
+  LongParameterList:
+    # The constructors of the first eight files stay open until issue 452 is resolved. The JNA bindings in the
+    # hotkey package take the parameters of the native C functions, and the test fakers are builders with defaults,
+    # where a parameter object would hurt readability.
+    excludes:
+      - '**/PassbirdLauncher.kt'
+      - '**/PassbirdSetup.kt'
+      - '**/CommandFactory.kt'
+      - '**/ExportCommandHandler.kt'
+      - '**/UseCommandHandler.kt'
+      - '**/Egg.kt'
+      - '**/DiscardPasswordService.kt'
+      - '**/PasswordFacade.kt'
+      - '**/adapter/userinterface/hotkey/**'
+      - '**/src/test/**'
+  # The JNA bindings in the hotkey package mirror the native C API.
+  ComplexInterface:
+    excludes: ['**/adapter/userinterface/hotkey/**']
 naming:
   FunctionNameMaxLength:
     maximumFunctionNameLength: 100
@@ -25,6 +51,12 @@ potential-bugs:
   # Duplicates NamedArguments and flags calls of standard library functions such as minOf.
   UnnamedParameterUse:
     active: false
+  # The rule cannot tell who owns a stream, so it flags delegation and Stream-returning APIs whose callers close them.
+  MissingUseCall:
+    active: false
+  # SystemOperation is the single place that wraps exiting the process.
+  ExitOutsideMain:
+    excludes: ['**/SystemOperation.kt']
 style:
   # Formatting belongs to ktlint; the rule disagrees with the layout that ktlint accepts.
   SpacingAfterPackageAndImports:
@@ -37,3 +69,15 @@ style:
   MagicNumber:
     ignoreEnums: true
     ignorePropertyDeclaration: true
+  # The configuration classes mirror the user-facing YAML structure, which is an API users expect to stay as it is.
+  DataClassShouldBeImmutable:
+    excludes: ['**/application/configuration/**']
+  # Same reason as DataClassShouldBeImmutable.
+  DataClassContainsFunctions:
+    excludes: ['**/application/configuration/**']
+  # JUnit 5 requires inner for @Nested test classes.
+  UnnecessaryInnerClass:
+    excludes: ['**/src/test/**']
+  # The ddd package holds only abstractions, which the architecture test enforces.
+  AbstractClassCanBeConcreteClass:
+    excludes: ['**/domain/model/ddd/**']

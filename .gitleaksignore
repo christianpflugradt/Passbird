@@ -1,6 +1,6 @@
 # Exact current-snapshot false positives; see .please/README.md.
-src/main/kotlin/de/pflugradts/passbird/adapter/exchange/FilePasswordExchange.kt:generic-api-key:162
-src/test/kotlin/de/pflugradts/passbird/adapter/exchange/FilePasswordExchangeIntegrationTest.kt:generic-api-key:205
-src/test/kotlin/de/pflugradts/passbird/adapter/exchange/FilePasswordExchangeIntegrationTest.kt:generic-api-key:332
-src/test/kotlin/de/pflugradts/passbird/adapter/keystore/KeyStorePersistenceTest.kt:generic-api-key:34
+src/main/kotlin/de/pflugradts/passbird/adapter/exchange/FilePasswordExchange.kt:generic-api-key:160
+src/test/kotlin/de/pflugradts/passbird/adapter/exchange/FilePasswordExchangeIntegrationTest.kt:generic-api-key:221
+src/test/kotlin/de/pflugradts/passbird/adapter/exchange/FilePasswordExchangeIntegrationTest.kt:generic-api-key:353
+src/test/kotlin/de/pflugradts/passbird/adapter/keystore/KeyStorePersistenceTest.kt:generic-api-key:35
 src/test/kotlin/de/pflugradts/passbird/application/yolk/TotpSupportTest.kt:generic-api-key:16
