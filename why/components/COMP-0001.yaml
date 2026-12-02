@@ -39,6 +39,10 @@ files:
   - src/main/kotlin/de/pflugradts/passbird/application/configuration/ConfigurationSync.kt
   - src/main/kotlin/de/pflugradts/passbird/application/configuration/ConfigurationSyncService.kt
   - src/main/kotlin/de/pflugradts/passbird/application/configuration/ConfigurationYamlMapper.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/configuration/AdapterDomainConfigurationReader.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/configuration/AdapterDomainConfigurationWriter.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/configuration/ApplicationConfigurationReader.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/configuration/ApplicationConfigurationWriter.kt
   - src/main/kotlin/de/pflugradts/passbird/application/configuration/ReadableConfiguration.kt
   - src/main/kotlin/de/pflugradts/passbird/application/configuration/UpdatableConfiguration.kt
   - src/main/kotlin/de/pflugradts/passbird/application/failure/FailureReporting.kt

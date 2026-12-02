@@ -78,6 +78,8 @@ files:
   - src/main/kotlin/de/pflugradts/passbird/domain/service/password/tree/EggRepository.kt
   - src/main/kotlin/de/pflugradts/passbird/domain/service/password/tree/EggStreamSupplier.kt
   - src/main/kotlin/de/pflugradts/passbird/domain/service/password/tree/NestingGround.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/service/password/tree/NestMetadataStores.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/service/password/tree/PasswordTree.kt
   - src/main/kotlin/de/pflugradts/passbird/domain/service/password/tree/PasswordTreeAdapterPort.kt
   - src/main/kotlin/de/pflugradts/passbird/domain/service/password/tree/PasswordTreeSyncService.kt
 depends_on: []

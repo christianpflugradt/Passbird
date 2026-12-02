@@ -21,6 +21,7 @@ files:
   - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/egg/UseFlowSteps.kt
   - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/protein/DiscardProteinCommandHandler.kt
   - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/protein/GetProteinCommandHandler.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/protein/GuidedProteinEntryCollector.kt
   - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/protein/GuidedSetProteinCommandHandler.kt
   - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/protein/ProteinInfoCommandHandler.kt
   - src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/protein/SetProteinCommandHandler.kt

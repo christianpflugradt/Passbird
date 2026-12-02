@@ -15,14 +15,9 @@ complexity:
     allowedFunctionsPerInterface: 20
     allowedFunctionsPerObject: 20
     allowedFunctionsPerEnum: 20
-    # Open until issue 452 is resolved for the first five files; every test case is a function, so test classes are excluded.
+    # Every test case is a function, so test classes are excluded.
     excludes:
       - '**/src/test/**'
-      - '**/CommandLineInterfaceService.kt'
-      - '**/ConfigurationYamlMapper.kt'
-      - '**/GuidedSetProteinCommandHandler.kt'
-      - '**/PasswordImportExportService.kt'
-      - '**/NestingGround.kt'
   LongParameterList:
     # The JNA bindings in the hotkey package take the parameters of the native C functions, and the test fakers
     # are builders with defaults, where a parameter object would hurt readability.

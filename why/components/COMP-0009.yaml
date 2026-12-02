@@ -25,6 +25,7 @@ files:
   - src/main/kotlin/de/pflugradts/passbird/application/exchange/ExchangeFactory.kt
   - src/main/kotlin/de/pflugradts/passbird/application/exchange/ImportExportService.kt
   - src/main/kotlin/de/pflugradts/passbird/application/exchange/PasswordImportExportService.kt
+  - src/main/kotlin/de/pflugradts/passbird/application/exchange/EggImporter.kt
   - src/main/kotlin/de/pflugradts/passbird/application/process/exchange/ExportFileChecker.kt
 depends_on:
   - COMP-0001

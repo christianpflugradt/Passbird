@@ -20,6 +20,7 @@ files:
   - src/main/kotlin/de/pflugradts/passbird/adapter/clipboard/ClipboardService.kt
   - src/main/kotlin/de/pflugradts/passbird/adapter/userinterface/ColorMapping.kt
   - src/main/kotlin/de/pflugradts/passbird/adapter/userinterface/CommandLineInterfaceService.kt
+  - src/main/kotlin/de/pflugradts/passbird/adapter/userinterface/TerminalInputReader.kt
   - src/main/kotlin/de/pflugradts/passbird/adapter/userinterface/TerminalInputGateway.kt
   - src/main/kotlin/de/pflugradts/passbird/adapter/userinterface/hotkey/GlobalHotkeyService.kt
   - src/main/kotlin/de/pflugradts/passbird/adapter/userinterface/hotkey/NativeFunctionMapper.kt

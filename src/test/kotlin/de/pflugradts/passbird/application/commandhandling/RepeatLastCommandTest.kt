@@ -288,22 +288,14 @@ class RepeatLastCommandTest {
         useInputHandler = createInputHandlerFor(
             CommandHandlerBus(
                 setOf(
-                    UseCommandHandler(
-                        useFlowSteps = UseFlowSteps(configuration, passwordService),
-                        guidedFlowInteraction = GuidedFlowInteraction(
-                            configuration = configuration,
-                            globalHotkeyAdapterPort = globalHotkeyAdapterPort,
-                            userInterfaceAdapterPort = useUserInterfaceAdapterPort,
-                            registerInteraction = registerInteraction,
-                        ),
+                    createUseCommandHandler(
+                        configuration = configuration,
+                        passwordService = passwordService,
                         clipboardAdapterPort = clipboardAdapterPort,
+                        globalHotkeyAdapterPort = globalHotkeyAdapterPort,
                         userInterfaceAdapterPort = useUserInterfaceAdapterPort,
-                        liveYolkView = LiveYolkView(
-                            configuration = configuration,
-                            clipboardAdapterPort = clipboardAdapterPort,
-                            userInterfaceAdapterPort = useUserInterfaceAdapterPort,
-                            systemOperation = systemOperation,
-                        ),
+                        registerInteraction = registerInteraction,
+                        systemOperation = systemOperation,
                         commandExecutionTracker = commandExecutionTracker,
                     ),
                     RepeatLastCommandHandler(
@@ -329,6 +321,34 @@ class RepeatLastCommandTest {
     }
 
     private fun inputHandlerProvider() = { inputHandler }
+
+    private fun createUseCommandHandler(
+        configuration: Configuration,
+        passwordService: PasswordService,
+        clipboardAdapterPort: ClipboardAdapterPort,
+        globalHotkeyAdapterPort: GlobalHotkeyAdapterPort,
+        userInterfaceAdapterPort: UserInterfaceAdapterPort,
+        registerInteraction: () -> Unit,
+        systemOperation: SystemOperation,
+        commandExecutionTracker: CommandExecutionTracker,
+    ) = UseCommandHandler(
+        useFlowSteps = UseFlowSteps(configuration, passwordService),
+        guidedFlowInteraction = GuidedFlowInteraction(
+            configuration = configuration,
+            globalHotkeyAdapterPort = globalHotkeyAdapterPort,
+            userInterfaceAdapterPort = userInterfaceAdapterPort,
+            registerInteraction = registerInteraction,
+        ),
+        clipboardAdapterPort = clipboardAdapterPort,
+        userInterfaceAdapterPort = userInterfaceAdapterPort,
+        liveYolkView = LiveYolkView(
+            configuration = configuration,
+            clipboardAdapterPort = clipboardAdapterPort,
+            userInterfaceAdapterPort = userInterfaceAdapterPort,
+            systemOperation = systemOperation,
+        ),
+        commandExecutionTracker = commandExecutionTracker,
+    )
 }
 
 private class DelegatingInputHandler : InputHandler {
