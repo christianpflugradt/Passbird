@@ -87,7 +87,7 @@ class ViewTrashCommandTest {
     @Test
     fun `should align trash rows with formatted columns`() {
         // given
-        nestService.place(shellOf("very-long-nest-name"), S2)
+        nestService.place(shellOf("verylongnestname"), S2)
         every { passwordService.viewTrash() } returns listOf(
             TrashEggView(shellOf("some-very-long-egg-id"), S2, 365),
         )
@@ -107,7 +107,7 @@ class ViewTrashCommandTest {
                             Trash
 
                             Index   Days    Nest/EggId
-                            [0]     365     very-long-nest-name/some-very-long-egg-id
+                            [0]     365     verylongnestname/some-very-long-egg-id
 
                             Enter index to restore Egg or just press enter to abort: 
                             """.trimIndent(),

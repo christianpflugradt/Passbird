@@ -4,6 +4,7 @@ import de.pflugradts.kotlinextensions.tryCatching
 import de.pflugradts.passbird.application.security.fakeCryptoProvider
 import de.pflugradts.passbird.domain.model.egg.Egg
 import de.pflugradts.passbird.domain.model.egg.InvalidEggIdException
+import de.pflugradts.passbird.domain.model.egg.InvalidProteinTypeException
 import de.pflugradts.passbird.domain.model.egg.createEggForTesting
 import de.pflugradts.passbird.domain.model.shell.Shell.Companion.emptyShell
 import de.pflugradts.passbird.domain.model.shell.Shell.Companion.shellOf
@@ -26,6 +27,7 @@ import org.junit.jupiter.api.Test
 import strikt.api.expectThat
 import strikt.assertions.isA
 import strikt.assertions.isEqualTo
+import strikt.assertions.isFalse
 import strikt.assertions.isNotNull
 import strikt.assertions.isTrue
 import java.io.IOException
@@ -253,6 +255,57 @@ class PutPasswordServiceTest {
         verify(exactly = 0) { eggRepository.add(any()) }
         verify(exactly = 1) { eggRepository.sync() }
         verify(exactly = 1) { eventRegistry.processEvents() }
+    }
+
+    // @verifies REQ-0099
+    @Test
+    fun `should reject invalid protein type`() {
+        // given
+        val eggId = shellOf("EggWithProtein")
+        fakeCryptoProvider(instance = cryptoProvider)
+        fakeEggRepository(instance = eggRepository, withEggs = listOf(createEggForTesting(withEggIdShell = eggId)))
+
+        listOf("", "1type", "type!", "my type").forEach { invalidType ->
+            // when
+            val actual = tryCatching {
+                passwordService.putProtein(
+                    eggIdShell = eggId,
+                    slot = Slot.S1,
+                    typeShell = shellOf(invalidType),
+                    structureShell = shellOf("structure"),
+                )
+            }
+
+            // then
+            expectThat(actual.exceptionOrNull()).isNotNull().isA<InvalidProteinTypeException>()
+        }
+        verify(exactly = 0) { eggRepository.sync() }
+    }
+
+    // @verifies REQ-0099
+    @Test
+    fun `should reject proteins with invalid type before changing any protein`() {
+        // given
+        val eggId = shellOf("EggWithProtein")
+        val egg = createEggForTesting(withEggIdShell = eggId)
+        fakeCryptoProvider(instance = cryptoProvider)
+        fakeEggRepository(instance = eggRepository, withEggs = listOf(egg))
+
+        // when
+        val actual = tryCatching {
+            passwordService.putProteins(
+                eggId,
+                listOf(
+                    ProteinEntry(Slot.S1, shellOf("valid"), shellOf("structure")),
+                    ProteinEntry(Slot.S2, shellOf("in valid"), shellOf("structure")),
+                ),
+            )
+        }
+
+        // then
+        expectThat(actual.exceptionOrNull()).isNotNull().isA<InvalidProteinTypeException>()
+        expectThat(egg.proteins[Slot.S1.index()].isPresent).isFalse()
+        verify(exactly = 0) { eggRepository.sync() }
     }
 
     @Test

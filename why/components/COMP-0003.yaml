@@ -35,9 +35,11 @@ files:
   - src/main/kotlin/de/pflugradts/passbird/domain/model/egg/Password.kt
   - src/main/kotlin/de/pflugradts/passbird/domain/model/egg/PasswordRequirements.kt
   - src/main/kotlin/de/pflugradts/passbird/domain/model/egg/Protein.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/model/egg/InvalidProteinTypeException.kt
   - src/main/kotlin/de/pflugradts/passbird/domain/model/egg/Yolk.kt
   - src/main/kotlin/de/pflugradts/passbird/domain/model/event/Events.kt
   - src/main/kotlin/de/pflugradts/passbird/domain/model/nest/Nest.kt
+  - src/main/kotlin/de/pflugradts/passbird/domain/model/nest/InvalidNestNameException.kt
   - src/main/kotlin/de/pflugradts/passbird/domain/model/shell/EncryptedShell.kt
   - src/main/kotlin/de/pflugradts/passbird/domain/model/shell/PlainShell.kt
   - src/main/kotlin/de/pflugradts/passbird/domain/model/shell/PlainValue.kt
@@ -96,3 +98,4 @@ requirements:
   - REQ-0057
   - REQ-0058
   - REQ-0059
+  - REQ-0099

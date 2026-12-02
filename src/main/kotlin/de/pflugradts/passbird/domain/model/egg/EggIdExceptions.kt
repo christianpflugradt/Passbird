@@ -8,10 +8,12 @@ class EggIdAlreadyExistsException(val eggIdShell: Shell) : EggIdException("EggId
 class InvalidEggIdException(val eggIdShell: Shell) : EggIdException("EggId '${eggIdShell.asString()}' contains non alphabetic characters")
 
 fun requireValidEggId(shell: Shell) {
-    if (shell.isEmpty || plainValueOf(shell.getByte(0)).isDigit || shell.hasSymbol()) {
+    if (!shell.isIdentifier()) {
         throw InvalidEggIdException(shell)
     }
 }
+
+fun Shell.isIdentifier() = !(isEmpty || plainValueOf(getByte(0)).isDigit || hasSymbol())
 
 private fun Shell.hasSymbol(): Boolean {
     val shell = copy()

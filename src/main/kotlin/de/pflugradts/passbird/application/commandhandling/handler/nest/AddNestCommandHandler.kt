@@ -1,8 +1,10 @@
 package de.pflugradts.passbird.application.commandhandling.handler.nest
+import de.pflugradts.kotlinextensions.orNullText
 import de.pflugradts.passbird.application.UserInterfaceAdapterPort
 import de.pflugradts.passbird.application.commandhandling.CommandExecutionTracker
 import de.pflugradts.passbird.application.commandhandling.command.AddNestCommand
 import de.pflugradts.passbird.application.commandhandling.handler.TypedCommandHandler
+import de.pflugradts.passbird.domain.model.nest.InvalidNestNameException
 import de.pflugradts.passbird.domain.model.shell.Shell.Companion.shellOf
 import de.pflugradts.passbird.domain.model.slot.Slot.DEFAULT
 import de.pflugradts.passbird.domain.model.transfer.Output.Companion.outputOf
@@ -30,8 +32,13 @@ class AddNestCommandHandler(
             commandExecutionTracker.markAborted()
             userInterfaceAdapterPort.send(outputOf(shellOf("Empty input - Operation aborted."), OPERATION_ABORTED))
         } else {
-            if (nestService.place(input.shell, command.slot).failure) {
-                commandExecutionTracker.markFailure()
+            try {
+                if (nestService.place(input.shell, command.slot).failure) {
+                    commandExecutionTracker.markFailure()
+                }
+            } catch (ex: InvalidNestNameException) {
+                commandExecutionTracker.markAborted()
+                userInterfaceAdapterPort.send(outputOf(shellOf("${ex.message.orNullText()} - Operation aborted."), OPERATION_ABORTED))
             }
         }
         input.invalidate()

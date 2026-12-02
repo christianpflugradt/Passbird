@@ -2,6 +2,8 @@ package de.pflugradts.passbird.domain.service.nest
 
 import de.pflugradts.kotlinextensions.TryResult.Companion.failure
 import de.pflugradts.kotlinextensions.TryResult.Companion.success
+import de.pflugradts.kotlinextensions.tryCatching
+import de.pflugradts.passbird.domain.model.nest.InvalidNestNameException
 import de.pflugradts.passbird.domain.model.nest.Nest.Companion.DEFAULT
 import de.pflugradts.passbird.domain.model.shell.Shell
 import de.pflugradts.passbird.domain.model.shell.Shell.Companion.emptyShell
@@ -18,6 +20,7 @@ import io.mockk.verify
 import org.junit.jupiter.api.Test
 import strikt.api.expectThat
 import strikt.assertions.hasSize
+import strikt.assertions.isA
 import strikt.assertions.isEqualTo
 import strikt.assertions.isFalse
 import strikt.assertions.isNotEqualTo
@@ -114,6 +117,20 @@ class NestingGroundServiceTest {
             expectThat(actual[it].isEmpty).isTrue()
         }
         verify(exactly = 0) { passwordTreeAdapterPort.restore() }
+    }
+
+    // @verifies REQ-0099
+    @Test
+    fun `should reject invalid nest name without changing nests`() {
+        listOf("", "1nest", "nest!", "my nest").forEach { invalidName ->
+            // when
+            val actual = tryCatching { nestingGroundService.place(shellOf(invalidName), Slot.S1) }
+
+            // then
+            expectThat(actual.exceptionOrNull()).isNotNull().isA<InvalidNestNameException>()
+        }
+        expectThat(nestingGroundService.atNestSlot(Slot.S1).isEmpty).isTrue()
+        verify(exactly = 0) { passwordTreeSyncService.sync() }
     }
 
     @Test

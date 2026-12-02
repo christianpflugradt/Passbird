@@ -1,5 +1,7 @@
 package de.pflugradts.passbird.application.commandhandling.handler.protein
 
+import de.pflugradts.kotlinextensions.orNullText
+import de.pflugradts.kotlinextensions.tryCatching
 import de.pflugradts.passbird.application.SecureInputUnavailableException
 import de.pflugradts.passbird.application.UserInterfaceAdapterPort
 import de.pflugradts.passbird.application.commandhandling.CommandExecutionTracker
@@ -7,6 +9,7 @@ import de.pflugradts.passbird.application.commandhandling.command.GuidedSetProte
 import de.pflugradts.passbird.application.commandhandling.handler.TypedCommandHandler
 import de.pflugradts.passbird.application.configuration.ReadableConfiguration
 import de.pflugradts.passbird.application.eventhandling.ProteinEventOutputControl
+import de.pflugradts.passbird.domain.model.egg.InvalidProteinTypeException
 import de.pflugradts.passbird.domain.model.shell.Shell
 import de.pflugradts.passbird.domain.model.shell.Shell.Companion.shellOf
 import de.pflugradts.passbird.domain.model.slot.Slot
@@ -119,13 +122,26 @@ class GuidedSetProteinCommandHandler(
 
     private fun persistProteinEntries(eggIdShell: Shell, proteinEntries: List<ProteinEntry>) {
         proteinEventOutputControl.suppress {
-            if (passwordService.putProteins(eggIdShell, proteinEntries).failure) {
-                commandExecutionTracker.markFailure()
-            } else {
-                userInterfaceAdapterPort.sendLineBreak()
-                userInterfaceAdapterPort.send(
-                    outputOf(shellOf("Proteins for egg '${eggIdShell.asString()}' successfully updated."), EVENT_HANDLED),
-                )
+            val result = tryCatching { passwordService.putProteins(eggIdShell, proteinEntries) }
+            val invalidType = result.exceptionOrNull() as? InvalidProteinTypeException
+            when {
+                invalidType != null -> {
+                    commandExecutionTracker.markAborted()
+                    userInterfaceAdapterPort.send(
+                        outputOf(shellOf("${invalidType.message.orNullText()} - Operation aborted."), OPERATION_ABORTED),
+                    )
+                }
+
+                result.failure -> {
+                    commandExecutionTracker.markFailure()
+                }
+
+                else -> {
+                    userInterfaceAdapterPort.sendLineBreak()
+                    userInterfaceAdapterPort.send(
+                        outputOf(shellOf("Proteins for egg '${eggIdShell.asString()}' successfully updated."), EVENT_HANDLED),
+                    )
+                }
             }
         }
     }

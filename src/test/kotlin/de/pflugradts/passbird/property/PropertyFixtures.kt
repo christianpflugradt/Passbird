@@ -80,7 +80,7 @@ fun passwordTreeFixtures(): Arb<PasswordTreeFixture> = explicitNests().flatMap {
 }
 
 fun exchangeFixtures(): Arb<ExchangeFixture> = exchangeSlots().flatMap { slots ->
-    Arb.list(nonBlankTextValues(), slots.size..slots.size).flatMap { nestIds ->
+    Arb.list(eggIdValues(), slots.size..slots.size).flatMap { nestIds ->
         Arb.list(plainPasswordInfoLists(), slots.size..slots.size).map { eggLists ->
             ExchangeFixture(
                 slots.indices.associate { index ->
@@ -203,7 +203,7 @@ fun normalizePasswordInfoMap(passwordInfoMap: PasswordInfoMap): ExchangeFixture 
 )
 
 private fun explicitNests(): Arb<Map<Slot, String>> = nonDefaultSlots().flatMap { slots ->
-    Arb.list(nonBlankTextValues(), slots.size..slots.size).map { nestIds ->
+    Arb.list(eggIdValues(), slots.size..slots.size).map { nestIds ->
         slots.zip(nestIds).toMap().toSortedMap(compareBy(Slot::index))
     }
 }
@@ -275,7 +275,7 @@ private fun PasswordTreeFixture.toNestShells() = Slot.entries
     .filterNot { it == Slot.DEFAULT }
     .map { slot -> nests[slot]?.let(::shellOf) ?: emptyShell() }
 
-private fun nonEmptyProteinPairs(): Arb<Pair<String, String>> = Arb.bind(nonEmptyTextValues(), nonEmptyTextValues(), ::Pair)
+private fun nonEmptyProteinPairs(): Arb<Pair<String, String>> = Arb.bind(eggIdValues(), nonEmptyTextValues(), ::Pair)
 
 private fun yolkEntries(): Arb<PlainYolkData?> = Arb.bind(
     genA = Arb.boolean(),
@@ -286,11 +286,6 @@ private fun yolkEntries(): Arb<PlainYolkData?> = Arb.bind(
 ) { present, secret, algorithm, digits, periodSeconds ->
     if (present) PlainYolkData(secret = secret, algorithm = algorithm, digits = digits, periodSeconds = periodSeconds) else null
 }
-
-private fun nonBlankTextValues(): Arb<String> = Arb.bind(
-    Arb.string(0..15, ALLOWED_TEXT_CHARACTERS),
-    Arb.element(NON_BLANK_TEXT_CHARACTERS.toList()),
-) { prefix, marker -> prefix + marker }
 
 private fun nonEmptyTextValues(): Arb<String> = Arb.string(1..16, ALLOWED_TEXT_CHARACTERS)
 
@@ -361,7 +356,6 @@ private fun PlainPasswordInfoData.toPasswordInfo() = PasswordInfo(
 )
 
 private val ALLOWED_TEXT_CHARACTERS = (MIN_ASCII_VALUE..MAX_ASCII_VALUE).map(Int::toChar).joinToString("")
-private val NON_BLANK_TEXT_CHARACTERS = ALLOWED_TEXT_CHARACTERS.filterNot(Char::isWhitespace)
 private const val EGG_ID_FIRST_CHARACTERS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
 private const val EGG_ID_REMAINING_CHARACTERS = EGG_ID_FIRST_CHARACTERS + "0123456789"
 private val nonDefaultSlotEntries = Slot.entries.filterNot { it == Slot.DEFAULT }

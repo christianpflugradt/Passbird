@@ -193,6 +193,38 @@ class FilePasswordExchangeIntegrationTest {
         )
     }
 
+    // @verifies REQ-0099
+    @Test
+    fun rejectsImportWithInvalidNestName() {
+        listOf("my nest", "1nest", "nest!").forEach { invalidName ->
+            writeArchive(
+                baseEntries().entries.map { (name, content) ->
+                    if (name == "nests.csv") name to """nest_slot,nest_name${LF}0,"$invalidName"$LF""" else name to content
+                },
+            )
+
+            expectThat(exchange.receive(password).failure).isTrue()
+        }
+    }
+
+    // @verifies REQ-0099
+    @Test
+    fun rejectsImportWithInvalidProteinType() {
+        listOf("my type", "1type", "type!").forEach { invalidType ->
+            writeArchive(
+                baseEntries().entries.map { (name, content) ->
+                    if (name == "proteins.csv") {
+                        name to """egg_id,nest_slot,slot,type,structure${LF}email,0,0,"$invalidType",value$LF"""
+                    } else {
+                        name to content
+                    }
+                },
+            )
+
+            expectThat(exchange.receive(password).failure).isTrue()
+        }
+    }
+
     // @verifies REQ-0029
     @Test
     fun rejectsIncorrectZipPassword() {

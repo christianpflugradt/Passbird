@@ -130,7 +130,7 @@ class PasswordTreeFacadeTest {
         // given
         val nest1 = shellOf("nest1")
         val nest3 = shellOf("Nest3")
-        val nest9 = shellOf("+neSt*9")
+        val nest9 = shellOf("neSt9")
         nestService.place(nest1, S1)
         nestService.place(nest3, S3)
         nestService.place(nest9, S9)

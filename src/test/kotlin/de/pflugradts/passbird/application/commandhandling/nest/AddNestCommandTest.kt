@@ -96,6 +96,24 @@ class AddNestCommandTest {
         expectThat(nestService.atNestSlot(nestSlotFromInput).isEmpty).isTrue()
     }
 
+    // @verifies REQ-0099
+    @Test
+    fun `should abort for invalid nest name`() {
+        // given
+        val nestSlotFromInput = slotAt(1)
+        fakeUserInterfaceAdapterPort(instance = userInterfaceAdapterPort, withTheseInputs = listOf(inputOf(shellOf("my nest"))))
+        val outputSlot = slot<Output>()
+
+        // when
+        inputHandler.handleInput(inputOf(shellOf("n+1")))
+
+        // then
+        verify { userInterfaceAdapterPort.send(capture(outputSlot)) }
+        expectThat(outputSlot.captured.shell.asString()) isEqualTo
+            "Nest name must start with a letter and contain only letters and digits - Operation aborted."
+        expectThat(nestService.atNestSlot(nestSlotFromInput).isEmpty).isTrue()
+    }
+
     // @verifies REQ-0067
     @Test
     fun `should handle add nest command for default nestSlot`() {

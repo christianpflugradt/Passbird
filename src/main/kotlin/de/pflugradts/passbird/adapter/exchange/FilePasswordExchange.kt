@@ -15,7 +15,9 @@ import de.pflugradts.passbird.application.util.SystemOperation
 import de.pflugradts.passbird.application.util.withScrambledBytes
 import de.pflugradts.passbird.application.yolk.normalizeTotpAlgorithm
 import de.pflugradts.passbird.domain.model.egg.requireValidEggId
+import de.pflugradts.passbird.domain.model.egg.requireValidProteinType
 import de.pflugradts.passbird.domain.model.nest.Nest.Companion.createNest
+import de.pflugradts.passbird.domain.model.nest.requireValidNestName
 import de.pflugradts.passbird.domain.model.shell.Shell
 import de.pflugradts.passbird.domain.model.shell.Shell.Companion.emptyShell
 import de.pflugradts.passbird.domain.model.shell.Shell.Companion.shellOf
@@ -165,7 +167,7 @@ private fun Map<String, CsvDocument>.toPasswordInfoMap(): PasswordInfoMap {
     val nestRows = records(NESTS, NEST_HEADER)
     val nests = nestRows.associate { row ->
         val slot = row[0].metadataInt().toSlot()
-        slot to createNest(row[1].copy().also { require(it.isNotEmpty) }, slot)
+        slot to createNest(row[1].copy().also(::requireValidNestName), slot)
     }
     require(nests.size == nestRows.size) { "Duplicate nest slot in import file" }
     val eggs = records(EGGS, EGG_HEADER).map { row ->
@@ -206,6 +208,7 @@ private fun List<List<Shell>>?.toProteins(): List<ShellPair> {
         require(row[3].isEmpty == row[4].isEmpty) { "Partial protein record" }
         slot to ShellPair(row[3].copy(), row[4].copy())
     }.filter { (_, protein) -> protein.first.isNotEmpty }
+    presentRecords.forEach { (_, protein) -> requireValidProteinType(protein.first) }
     val bySlot = presentRecords.toMap()
     require(bySlot.size == presentRecords.size) { "Duplicate protein slot" }
     return Slot.entries.indices.map { bySlot[it] ?: ShellPair(emptyShell(), emptyShell()) }

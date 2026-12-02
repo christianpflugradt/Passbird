@@ -1,10 +1,12 @@
 package de.pflugradts.passbird.application.commandhandling.handler.protein
+import de.pflugradts.kotlinextensions.orNullText
 import de.pflugradts.passbird.application.SecureInputUnavailableException
 import de.pflugradts.passbird.application.UserInterfaceAdapterPort
 import de.pflugradts.passbird.application.commandhandling.CommandExecutionTracker
 import de.pflugradts.passbird.application.commandhandling.command.SetProteinCommand
 import de.pflugradts.passbird.application.commandhandling.handler.TypedCommandHandler
 import de.pflugradts.passbird.application.configuration.ReadableConfiguration
+import de.pflugradts.passbird.domain.model.egg.InvalidProteinTypeException
 import de.pflugradts.passbird.domain.model.shell.Shell
 import de.pflugradts.passbird.domain.model.shell.Shell.Companion.shellOf
 import de.pflugradts.passbird.domain.model.slot.Slot
@@ -130,6 +132,9 @@ class SetProteinCommandHandler(
             ) {
                 commandExecutionTracker.markFailure()
             }
+        } catch (ex: InvalidProteinTypeException) {
+            commandExecutionTracker.markAborted()
+            userInterfaceAdapterPort.send(outputOf(shellOf("${ex.message.orNullText()} - Operation aborted."), OPERATION_ABORTED))
         } finally {
             typeShell.scramble()
             structureShell.scramble()

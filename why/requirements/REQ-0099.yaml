@@ -1,0 +1,9 @@
+id: REQ-0099
+name: Validate Nest names and Protein types on every entry path
+description: >-
+  When a Nest is named or renamed, a Protein Type is set, or either is imported with a value that is empty, starts with
+  a digit or contains a symbol, Passbird must reject the value and leave the vault unchanged.
+rationale: >-
+  Passbird supports only ASCII letters and digits in names and types, so unsupported characters are rejected instead of
+  being stored as inconsistent byte sequences.
+area: vault

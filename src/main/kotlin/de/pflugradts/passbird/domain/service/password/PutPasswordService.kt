@@ -2,6 +2,7 @@ package de.pflugradts.passbird.domain.service.password
 import de.pflugradts.kotlinextensions.TryResult
 import de.pflugradts.kotlinextensions.TryResult.Companion.success
 import de.pflugradts.passbird.domain.model.egg.Egg.Companion.createEgg
+import de.pflugradts.passbird.domain.model.egg.requireValidProteinType
 import de.pflugradts.passbird.domain.model.shell.Shell
 import de.pflugradts.passbird.domain.model.shell.ShellPair
 import de.pflugradts.passbird.domain.model.slot.Slot
@@ -39,6 +40,7 @@ class PutPasswordService(
         putProtein(eggIdShell = eggIdShell, slot = slot, typeShell = typeShell, structureShell = structureShell, sync = true)
 
     fun putProteins(eggIdShell: Shell, proteins: List<ProteinEntry>): TryResult<Unit> {
+        proteins.forEach { requireValidProteinType(it.typeShell) }
         proteins.forEach {
             putProtein(eggIdShell = eggIdShell, slot = it.slot, typeShell = it.typeShell, structureShell = it.structureShell, sync = false)
         }
@@ -58,6 +60,7 @@ class PutPasswordService(
     }
 
     private fun putProtein(eggIdShell: Shell, slot: Slot, typeShell: Shell, structureShell: Shell, sync: Boolean): TryResult<Unit> {
+        requireValidProteinType(typeShell)
         if (eggExists(eggIdShell, CREATE_ENTRY_NOT_EXISTS_EVENT)) {
             findWithoutUpdatingMemory(eggIdShell).get().updateProtein(slot, encrypted(typeShell), encrypted(structureShell))
         }

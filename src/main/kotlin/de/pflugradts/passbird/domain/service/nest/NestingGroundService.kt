@@ -7,6 +7,7 @@ import de.pflugradts.kotlinextensions.TryResult
 import de.pflugradts.kotlinextensions.TryResult.Companion.success
 import de.pflugradts.passbird.domain.model.nest.Nest
 import de.pflugradts.passbird.domain.model.nest.Nest.Companion.createNest
+import de.pflugradts.passbird.domain.model.nest.requireValidNestName
 import de.pflugradts.passbird.domain.model.shell.Shell
 import de.pflugradts.passbird.domain.model.shell.Shell.Companion.emptyShell
 import de.pflugradts.passbird.domain.model.slot.Slot
@@ -34,6 +35,7 @@ class NestingGroundService(
     }
     override fun place(nestShell: Shell, slot: Slot) = place(nestShell, slot, true)
     fun place(nestShell: Shell, slot: Slot, publish: Boolean): TryResult<Unit> {
+        requireValidNestName(nestShell)
         restoreIfNeeded()
         val snapshot = nestSnapshot()
         val currentNestSnapshot = currentNest
