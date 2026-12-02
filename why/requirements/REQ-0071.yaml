@@ -1,0 +1,8 @@
+id: REQ-0071
+name: Honor the Favorite Memory preference
+description: >-
+  When the user runs a command through a Favorite slot, Passbird must update the Memory for the forwarded command
+  only if the Memory update on Favorite use is enabled.
+rationale: >-
+  Users choose whether shortcut use counts as recent use of an Egg.
+area: vault

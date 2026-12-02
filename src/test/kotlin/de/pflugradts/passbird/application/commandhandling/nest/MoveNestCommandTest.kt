@@ -32,6 +32,7 @@ class MoveNestCommandTest {
     private val moveNestCommandHandler = MoveNestCommandHandler(nestService, userInterfaceAdapterPort, commandExecutionTracker)
     private val inputHandler = createInputHandlerFor(moveNestCommandHandler, commandExecutionTracker)
 
+    // @verifies REQ-0068
     @Test
     fun `should move nest to free slot`() {
         // given
@@ -63,6 +64,7 @@ class MoveNestCommandTest {
         expectThat(outputs.single().shell.asString()) contains "Available free Nest Slots: 1, 3, 5, 6, 7, 8, 9"
     }
 
+    // @verifies REQ-0067
     @Test
     fun `should abort moving default nest`() {
         // given
@@ -76,6 +78,7 @@ class MoveNestCommandTest {
         expectThat(outputs.single().shell.asString()) isEqualTo "Default Nest cannot be moved - Operation aborted."
     }
 
+    // @verifies REQ-0068
     @Test
     fun `should abort moving missing nest`() {
         // given
@@ -107,6 +110,7 @@ class MoveNestCommandTest {
         expectThat(nestService.atNestSlot(Slot.S2).get().viewNestId().asString()) isEqualTo "Nest"
     }
 
+    // @verifies REQ-0068
     @Test
     fun `should abort moving nest when target slot is not free`() {
         // given
@@ -125,6 +129,7 @@ class MoveNestCommandTest {
         expectThat(nestService.atNestSlot(Slot.S2).get().viewNestId().asString()) isEqualTo "Nest"
     }
 
+    // @verifies REQ-0068
     @Test
     fun `should keep moved nest current`() {
         // given

@@ -1,0 +1,8 @@
+id: REQ-0066
+name: Create and rename custom Nests
+description: >-
+  When the user adds a Nest at a chosen custom slot, Passbird must create the Nest there, or rename it when a Nest
+  already exists at that slot.
+rationale: >-
+  Users organize credentials by naming Nests and must be able to correct a name without losing the Nest's content.
+area: vault

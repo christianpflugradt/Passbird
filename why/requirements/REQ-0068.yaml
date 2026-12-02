@@ -1,0 +1,8 @@
+id: REQ-0068
+name: Move a Nest only to a free custom slot
+description: >-
+  When the user moves a custom Nest, Passbird must accept only a free custom slot as destination and must keep the
+  moved Nest selected if it was selected.
+rationale: >-
+  A relocation must neither overwrite another Nest nor strand the user in a different Nest.
+area: vault

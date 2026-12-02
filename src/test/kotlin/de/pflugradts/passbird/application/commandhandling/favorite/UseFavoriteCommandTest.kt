@@ -20,6 +20,9 @@ import io.mockk.spyk
 import io.mockk.verify
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
+import strikt.api.expectThat
+import strikt.assertions.isFalse
+import strikt.assertions.isTrue
 
 @Tag(INTEGRATION)
 class UseFavoriteCommandTest {
@@ -39,6 +42,7 @@ class UseFavoriteCommandTest {
         )
     private val inputHandler = createInputHandlerFor(useFavoriteCommandHandler, commandExecutionTracker)
 
+    // @verifies REQ-0071
     @Test
     fun `should handle use favorite command`() {
         val favoritedEggId = "eggId"
@@ -53,6 +57,7 @@ class UseFavoriteCommandTest {
         verify(exactly = 1) { userInterfaceAdapterPort.sendLineBreak() }
     }
 
+    // @verifies REQ-0071
     @Test
     fun `should suppress memory updates during delegated favorite command when configured`() {
         val favoritedEggId = "eggId"
@@ -67,11 +72,17 @@ class UseFavoriteCommandTest {
         )
         val configuredInputHandler = createInputHandlerFor(handler, commandExecutionTracker)
         fakePasswordService(instance = passwordService, withFavorites = mapOf(S1 to favoritedEggId))
-        every { mockedInputHandler.handleInput(any()) } answers { userInterfaceAdapterPort.sendLineBreak() }
+        var updatesEnabledWhileForwarding = true
+        every { mockedInputHandler.handleInput(any()) } answers {
+            updatesEnabledWhileForwarding = memoryUpdateControl.updatesEnabled()
+            userInterfaceAdapterPort.sendLineBreak()
+        }
 
         configuredInputHandler.handleInput(inputOf(shellOf("f1$forwardCommand")))
 
         verify(exactly = 1) { mockedInputHandler.handleInput(inputOf(shellOf("$forwardCommand$favoritedEggId"))) }
+        expectThat(updatesEnabledWhileForwarding).isFalse()
+        expectThat(memoryUpdateControl.updatesEnabled()).isTrue()
     }
 
     @Test

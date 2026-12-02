@@ -1,0 +1,8 @@
+id: REQ-0069
+name: Move an Egg to another existing Nest
+description: >-
+  When the user moves an Egg to another Nest, Passbird must move it only to an existing Nest other than its current
+  one and must abort without changes when the target Nest already holds the same EggId.
+rationale: >-
+  A move must never overwrite an unrelated credential or send an Egg to a Nest that does not exist.
+area: vault

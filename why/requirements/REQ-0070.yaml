@@ -1,0 +1,8 @@
+id: REQ-0070
+name: Dismantle a populated Nest safely
+description: >-
+  Before discarding a Nest that contains Eggs, Passbird must require the user to choose an existing destination Nest
+  and must abort without moving or discarding anything when an EggId exists in both Nests.
+rationale: >-
+  Removing a Nest must not destroy or overwrite credentials.
+area: vault

@@ -1,0 +1,7 @@
+id: REQ-0067
+name: Protect the Default Nest
+description: >-
+  Passbird must refuse to replace, move or discard the Default Nest and must leave it unchanged.
+rationale: >-
+  The Default Nest is the guaranteed fallback context, which keeps every vault navigable.
+area: vault

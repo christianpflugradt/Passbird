@@ -44,6 +44,7 @@ class MoveToNestCommandTest {
     )
     private val inputHandler = createInputHandlerFor(moveToNestCommandHandler, commandExecutionTracker)
 
+    // @verifies REQ-0069
     @Test
     fun `should handle assign nest command`() {
         // given
@@ -65,6 +66,7 @@ class MoveToNestCommandTest {
         expectThat(givenInput) isNotEqualTo referenceInput
     }
 
+    // @verifies REQ-0069
     @Test
     fun `should handle egg not exists`() {
         // given
@@ -139,6 +141,7 @@ class MoveToNestCommandTest {
         expectThat(givenInput) isNotEqualTo referenceInput
     }
 
+    // @verifies REQ-0069
     @Test
     fun `should handle current nest entered`() {
         // given
@@ -165,6 +168,7 @@ class MoveToNestCommandTest {
         expectThat(givenInput) isNotEqualTo referenceInput
     }
 
+    // @verifies REQ-0069, REQ-0069
     @Test
     fun `should handle empty nest entered`() {
         // given
@@ -221,6 +225,7 @@ class MoveToNestCommandTest {
         expectThat(givenInput) isNotEqualTo referenceInput
     }
 
+    // @verifies REQ-0069
     @Test
     fun `should handle other password with same eggId in target nest`() {
         // given

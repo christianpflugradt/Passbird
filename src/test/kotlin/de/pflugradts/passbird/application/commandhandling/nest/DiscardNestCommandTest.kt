@@ -60,6 +60,7 @@ class DiscardNestCommandTest {
         expectThat(nestService.atNestSlot(nestSlotFromInput).isEmpty).isTrue()
     }
 
+    // @verifies REQ-0067
     @Test
     fun `should abort discard nest if specified nest is default nest`() {
         // given
@@ -140,6 +141,7 @@ class DiscardNestCommandTest {
         expectThat(nestService.currentNest().slot) isEqualTo DEFAULT
     }
 
+    // @verifies REQ-0070
     @Test
     fun `should move eggs to specified nest if discarded nest is not empty`() {
         // given
@@ -206,6 +208,7 @@ class DiscardNestCommandTest {
         expectThat(nestService.atNestSlot(nestSlotFromInput).isEmpty).isTrue()
     }
 
+    // @verifies REQ-0070
     @Test
     fun `should abort if target nest for eggs to move does not exist`() {
         // given
@@ -242,6 +245,7 @@ class DiscardNestCommandTest {
         expectThat(nestService.atNestSlot(nestSlotFromInput).isEmpty).isFalse()
     }
 
+    // @verifies REQ-0070
     @Test
     fun `should abort if target nest contains eggs present in nest to be discarded`() {
         // given

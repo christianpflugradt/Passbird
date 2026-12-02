@@ -34,6 +34,7 @@ class AddNestCommandTest {
     private val addNestCommandHandler = AddNestCommandHandler(nestService, userInterfaceAdapterPort, commandExecutionTracker)
     private val inputHandler = createInputHandlerFor(addNestCommandHandler, commandExecutionTracker)
 
+    // @verifies REQ-0066
     @Test
     fun `should handle add nest command`() {
         // given
@@ -53,6 +54,7 @@ class AddNestCommandTest {
         expectThat(givenNest) isNotEqualTo referenceNest
     }
 
+    // @verifies REQ-0066
     @Test
     fun `should update existing nest`() {
         // given
@@ -94,6 +96,7 @@ class AddNestCommandTest {
         expectThat(nestService.atNestSlot(nestSlotFromInput).isEmpty).isTrue()
     }
 
+    // @verifies REQ-0067
     @Test
     fun `should handle add nest command for default nestSlot`() {
         // given
