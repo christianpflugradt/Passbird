@@ -1,0 +1,8 @@
+id: REQ-0085
+name: Apply backup retention per file
+description: >-
+  Passbird must apply the backup enablement and retention of each file independently, so that the settings of one
+  file do not affect the backups of another.
+rationale: >-
+  Limiting or disabling one kind of backup must not shrink the recovery copies of the others.
+area: storage

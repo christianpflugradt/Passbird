@@ -1,0 +1,8 @@
+id: REQ-0081
+name: Distinguish an absent from an empty password tree
+description: >-
+  When no password-tree file exists, Passbird must start with an empty vault without reporting a failure. When a
+  zero-byte password-tree file exists, Passbird must report a restore failure and terminate.
+rationale: >-
+  A first run must work, but a truncated vault must never be mistaken for a new one.
+area: storage

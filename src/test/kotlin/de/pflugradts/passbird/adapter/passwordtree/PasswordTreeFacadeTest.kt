@@ -216,6 +216,7 @@ class PasswordTreeFacadeTest {
         expectThat(restoredMemoryEntry(actual)).isEqualTo("")
     }
 
+    // @verifies REQ-0081
     @Test
     fun `should create empty tree if file does not exist without reporting a failure`() {
         // given
@@ -230,7 +231,7 @@ class PasswordTreeFacadeTest {
         verify(exactly = 0) { systemOperation.exit(any()) }
     }
 
-    // @verifies REQ-0008
+    // @verifies REQ-0008, REQ-0081
     @Test
     fun `should shut down on empty password tree instead of falling back to empty tree`() {
         // given
@@ -370,6 +371,7 @@ class PasswordTreeFacadeTest {
             verify(exactly = 1) { systemOperation.exit(FAILURE_EXIT_STATUS) }
         }
 
+        // @verifies REQ-0082
         @Test
         fun `should report failure on invalid signature with verifySignature set to false`() {
             // given
@@ -426,6 +428,7 @@ class PasswordTreeFacadeTest {
             verify(exactly = 1) { systemOperation.exit(FAILURE_EXIT_STATUS) }
         }
 
+        // @verifies REQ-0082
         @Test
         fun `should report failure on invalid checksum with verifyChecksum set to false`() {
             // given

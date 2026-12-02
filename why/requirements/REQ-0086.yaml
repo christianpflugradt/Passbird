@@ -1,0 +1,8 @@
+id: REQ-0086
+name: Inherit shared backup settings
+description: >-
+  When the backup location or number of backups of a file is omitted, Passbird must use the shared backup setting for
+  that file.
+rationale: >-
+  Users configure shared defaults once and override only what differs.
+area: storage

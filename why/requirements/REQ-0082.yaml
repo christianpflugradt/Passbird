@@ -1,0 +1,8 @@
+id: REQ-0082
+name: Warn about disabled integrity checks
+description: >-
+  When a password-tree signature or checksum check has been explicitly disabled and fails, Passbird must report a
+  warning and continue restoring the tree.
+rationale: >-
+  Users can accept a known mismatch, but never without being told.
+area: storage

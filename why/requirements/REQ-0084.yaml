@@ -1,0 +1,8 @@
+id: REQ-0084
+name: Keep same-second backups distinct
+description: >-
+  When backups of different content of the same file are created within the same second, Passbird must keep each of
+  them as a separate backup file.
+rationale: >-
+  A quick successive backup must never overwrite an earlier recovery copy.
+area: storage

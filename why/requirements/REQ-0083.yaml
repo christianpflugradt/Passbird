@@ -1,0 +1,8 @@
+id: REQ-0083
+name: Create a missing tree before backup
+description: >-
+  When the password-tree file is missing at shutdown and its backup is enabled, Passbird must write the tree from the
+  restored state before attempting the backup.
+rationale: >-
+  A first session must still leave a recovery copy of the vault.
+area: storage

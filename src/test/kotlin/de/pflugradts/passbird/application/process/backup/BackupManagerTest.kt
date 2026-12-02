@@ -130,6 +130,7 @@ class BackupManagerTest {
         }
     }
 
+    // @verifies REQ-0083
     @Test
     fun `should try to materialize missing password tree before backup`() {
         // given
@@ -187,6 +188,7 @@ class BackupManagerTest {
         expectThat(backupFiles(PASSWORD_TREE_FILENAME)) hasSize 2
     }
 
+    // @verifies REQ-0084
     @Test
     fun `should create distinct backups for changed files in the same second`() {
         // given
@@ -205,6 +207,7 @@ class BackupManagerTest {
         expectThat(backupContents()) isEqualTo listOf("first", "second")
     }
 
+    // @verifies REQ-0084
     @Test
     fun `should remove oldest same-second backup when retention limit is exceeded`() {
         // given
@@ -309,6 +312,46 @@ class BackupManagerTest {
         expectThat(backupsBefore) hasSize 2
         expectThat(backupFiles(PASSWORD_TREE_FILENAME).sorted()) isEqualTo backupsBefore
         expectThat(backupContents()) isEqualTo listOf("first", "second")
+    }
+
+    // @verifies REQ-0085
+    @Test
+    fun `should apply retention to each file independently`() {
+        // given
+        every { treeBackupSettings.enabled } returns true
+        every { treeBackupSettings.numberOfBackups } returns 2
+        every { configurationBackupSettings.enabled } returns true
+        every { configurationBackupSettings.numberOfBackups } returns 1
+        val configurationFile = Paths.get("$tempWorkingDirectory/$CONFIGURATION_FILENAME")
+
+        // when
+        listOf("first", "second", "third").forEach {
+            Files.writeString(configurationFile, "configuration $it")
+            updatePasswordTreeFileContent(it)
+            backupManager.run()
+        }
+
+        // then
+        expectThat(backupFiles(CONFIGURATION_FILENAME)) hasSize 1
+        expectThat(backupFiles(PASSWORD_TREE_FILENAME)) hasSize 2
+    }
+
+    // @verifies REQ-0086
+    @Test
+    fun `should use shared backup settings when file settings are omitted`() {
+        // given
+        every { treeBackupSettings.enabled } returns true
+        every { treeBackupSettings.numberOfBackups } returns null
+        every { treeBackupSettings.location } returns null
+        every { configuration.application.backup.numberOfBackups } returns 3
+        every { configuration.application.backup.location } returns "shared-backups"
+        val backupDirectory = Paths.get(tempWorkingDirectory).resolve("shared-backups")
+
+        // when
+        backupManager.run()
+
+        // then
+        expectThat(backupFiles(PASSWORD_TREE_FILENAME, backupDirectory.toString())) hasSize 1
     }
 
     @Test

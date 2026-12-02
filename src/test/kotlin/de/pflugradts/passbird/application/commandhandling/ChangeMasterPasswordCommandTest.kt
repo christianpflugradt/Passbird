@@ -52,6 +52,7 @@ class ChangeMasterPasswordCommandTest {
     )
     private val inputHandler = createInputHandlerFor(changeMasterPasswordCommandHandler, commandExecutionTracker)
 
+    // @verifies REQ-0079
     @Test
     fun `should abort master password change when current password authentication fails`() {
         // given
@@ -71,6 +72,7 @@ class ChangeMasterPasswordCommandTest {
         }
     }
 
+    // @verifies REQ-0079
     @Test
     fun `should abort master password change when secure input is unavailable during current password authentication`() {
         // given
@@ -110,6 +112,7 @@ class ChangeMasterPasswordCommandTest {
         expectThat(key) isNotEqualTo reference
     }
 
+    // @verifies REQ-0079
     @Test
     fun `should abort master password change when first new password input is empty`() {
         // given
@@ -130,6 +133,7 @@ class ChangeMasterPasswordCommandTest {
         expectThat(key) isNotEqualTo reference
     }
 
+    // @verifies REQ-0079
     @Test
     fun `should abort master password change when second new password input is empty`() {
         // given
@@ -148,6 +152,7 @@ class ChangeMasterPasswordCommandTest {
         verify(exactly = 1) { userInterfaceAdapterPort.send(outputOf(shellOf("Empty input - Operation aborted."), OPERATION_ABORTED)) }
     }
 
+    // @verifies REQ-0079
     @Test
     fun `should abort master password change when new password inputs do not match`() {
         // given
@@ -169,6 +174,32 @@ class ChangeMasterPasswordCommandTest {
         verify(exactly = 1) {
             userInterfaceAdapterPort.send(outputOf(shellOf("Your inputs do not match - Operation aborted."), OPERATION_ABORTED))
         }
+    }
+
+    // @verifies REQ-0080
+    @Test
+    fun `should not report success when replacing the keystore fails`() {
+        // given
+        val key = shellOf("existing-key")
+        val path = fakePath()
+        every { keyStoreAuthenticationService.authenticate(1, "Enter current key: ") } returns success(key)
+        every { keyStoreAuthenticationService.keyStorePath() } returns path
+        every { keyStoreAdapterPort.storeExistingKey(any(), any(), any()) } throws IllegalStateException("disk full")
+        fakeUserInterfaceAdapterPort(
+            instance = userInterfaceAdapterPort,
+            withTheseSecureInputs = listOf(
+                inputOf(shellOf("new-password-3")),
+                inputOf(shellOf("new-password-3")),
+            ),
+        )
+
+        // when
+        inputHandler.handleInput(inputOf(shellOf("k")))
+
+        // then
+        verify(exactly = 0) { userInterfaceAdapterPort.send(outputOf(shellOf("Keystore successfully updated."), EVENT_HANDLED)) }
+        verify(exactly = 1) { userInterfaceAdapterPort.send(outputOf(shellOf("Operation aborted."), OPERATION_ABORTED)) }
+        expectThat(commandExecutionTracker.lastCompletedOutcome()) isNotEqualTo CommandExecutionOutcome.SUCCESS
     }
 
     @Test
