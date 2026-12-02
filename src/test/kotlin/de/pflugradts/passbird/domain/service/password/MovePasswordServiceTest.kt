@@ -36,6 +36,7 @@ internal class MovePasswordServiceTest {
         MemoryUpdateControl(),
     )
 
+    // @verifies REQ-0057
     @Test
     fun `should move egg`() {
         // given
@@ -76,6 +77,7 @@ internal class MovePasswordServiceTest {
         verify(exactly = 1) { passbirdEventRegistry.processEvents() }
     }
 
+    // @verifies REQ-0055
     @Test
     fun `should not move egg if eggId already exists in target nest`() {
         // given

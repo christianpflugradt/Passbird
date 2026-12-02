@@ -1,0 +1,9 @@
+id: REQ-0059
+name: Honor password character classes
+description: >-
+  When Passbird generates a password, it must include at least one character of every enabled character class and no
+  character of a disabled class or of an excluded special character.
+rationale: >-
+  Generated passwords must satisfy the character rules the user configured, including sites that reject certain
+  characters.
+area: vault

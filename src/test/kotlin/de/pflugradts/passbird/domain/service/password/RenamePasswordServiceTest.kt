@@ -88,6 +88,7 @@ class RenamePasswordServiceTest {
         expectThat(givenEgg.viewEggId().fakeDec()) isEqualTo oldEggId isNotEqualTo newEggId
     }
 
+    // @verifies REQ-0054
     @Test
     fun `should reject invalid eggId`() {
         // given

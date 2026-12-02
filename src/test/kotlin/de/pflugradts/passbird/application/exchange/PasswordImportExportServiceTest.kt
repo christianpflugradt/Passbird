@@ -403,7 +403,7 @@ class PasswordImportExportServiceTest {
         }
     }
 
-    // @verifies REQ-0029
+    // @verifies REQ-0029, REQ-0054
     @Test
     fun `should reject invalid egg id before preview or import mutation`() {
         // given

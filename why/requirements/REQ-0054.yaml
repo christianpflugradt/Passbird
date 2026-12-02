@@ -1,0 +1,9 @@
+id: REQ-0054
+name: Validate EggIds on every entry path
+description: >-
+  When an Egg is created, renamed or imported with an EggId that is empty, starts with a digit or contains a symbol,
+  Passbird must reject the EggId and leave the vault unchanged.
+rationale: >-
+  An EggId that cannot be typed as a command argument would make its Egg unreachable, regardless of how it entered
+  the vault.
+area: vault

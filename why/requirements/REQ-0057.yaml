@@ -1,0 +1,8 @@
+id: REQ-0057
+name: Drop references when an Egg leaves its Nest
+description: >-
+  When an Egg is moved to another Nest or discarded, Passbird must remove its EggId from the Favorite slots and the
+  Memory of the source Nest.
+rationale: >-
+  Shortcuts and history must not resolve to an Egg that is no longer in the Nest.
+area: vault

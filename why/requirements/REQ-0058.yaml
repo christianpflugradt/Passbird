@@ -1,0 +1,8 @@
+id: REQ-0058
+name: Choose the restore target Nest
+description: >-
+  When a trashed Egg is restored, Passbird must place it in its original Nest if that Nest still exists and otherwise
+  in the Default Nest, and must keep it trashed when the target Nest already holds the same EggId.
+rationale: >-
+  A restore must never overwrite a current credential or lose the restored one.
+area: vault

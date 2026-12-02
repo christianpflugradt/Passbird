@@ -1,0 +1,8 @@
+id: REQ-0055
+name: Scope EggId identity to its Nest
+description: >-
+  Passbird must treat an EggId as unique only within its Nest and must reject moving an Egg into a Nest that already
+  holds the same EggId, leaving both Eggs unchanged.
+rationale: >-
+  Separate credential groups may reuse a name, but a move must never overwrite an unrelated credential.
+area: vault

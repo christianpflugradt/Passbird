@@ -197,6 +197,7 @@ class PutPasswordServiceTest {
         expectThat(passwordService.find(eggIdShell = existingEggId).orNull()?.viewPassword()?.fakeDec()) isEqualTo originalPassword
     }
 
+    // @verifies REQ-0054
     @Test
     fun `should reject invalid eggId`() {
         // given

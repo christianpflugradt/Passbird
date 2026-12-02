@@ -1,0 +1,8 @@
+id: REQ-0056
+name: Keep Favorites on rename
+description: >-
+  When an Egg is renamed, Passbird must update every Favorite slot of its Nest that referred to the old EggId so that
+  it refers to the new EggId.
+rationale: >-
+  A shortcut must keep opening the same credential after the credential is renamed.
+area: vault

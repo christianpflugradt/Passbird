@@ -29,6 +29,7 @@ class RandomPasswordProviderTest {
         }
     }
 
+    // @verifies REQ-0059
     @Test
     fun `should include digits`() {
         // given
@@ -43,6 +44,7 @@ class RandomPasswordProviderTest {
         }
     }
 
+    // @verifies REQ-0059
     @Test
     fun `should not include digits if disabled`() {
         // given
@@ -57,6 +59,7 @@ class RandomPasswordProviderTest {
         }
     }
 
+    // @verifies REQ-0059
     @Test
     fun `should include uppercase`() {
         // given
@@ -71,6 +74,7 @@ class RandomPasswordProviderTest {
         }
     }
 
+    // @verifies REQ-0059
     @Test
     fun `should not include uppercase if disabled`() {
         // given
@@ -85,6 +89,7 @@ class RandomPasswordProviderTest {
         }
     }
 
+    // @verifies REQ-0059
     @Test
     fun `should include lowercase`() {
         // given
@@ -99,6 +104,7 @@ class RandomPasswordProviderTest {
         }
     }
 
+    // @verifies REQ-0059
     @Test
     fun `should not include lowercase if disabled`() {
         // given
@@ -113,6 +119,7 @@ class RandomPasswordProviderTest {
         }
     }
 
+    // @verifies REQ-0059
     @Test
     fun `should include special characters`() {
         // given
@@ -127,7 +134,7 @@ class RandomPasswordProviderTest {
         }
     }
 
-    // @verifies REQ-0015
+    // @verifies REQ-0015, REQ-0059
     @Test
     fun `should not include special characters if disabled`() {
         // given
@@ -142,6 +149,7 @@ class RandomPasswordProviderTest {
         }
     }
 
+    // @verifies REQ-0059
     @Test
     fun `should not include unused if disabled`() {
         // given

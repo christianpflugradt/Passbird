@@ -312,6 +312,7 @@ class NestingGroundTest {
             expectThat(actual.toList()).containsExactlyInAnyOrder(egg1, egg2)
         }
 
+        // @verifies REQ-0055
         @Test
         fun `should store multiple eggs with identical eggIds in different nests`() {
             // given

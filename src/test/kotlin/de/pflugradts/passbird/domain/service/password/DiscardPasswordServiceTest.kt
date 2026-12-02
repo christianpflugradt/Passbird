@@ -44,6 +44,7 @@ class DiscardPasswordServiceTest {
         currentEpochDaySupplier = { 100 },
     )
 
+    // @verifies REQ-0057
     @Test
     fun `should discard egg`() {
         // given
@@ -61,6 +62,7 @@ class DiscardPasswordServiceTest {
         verify(exactly = 1) { eventRegistry.processEvents() }
         verify(exactly = 1) { eggRepository.sync() }
         verify(exactly = 1) { eggRepository.discardFavorites(givenEgg.associatedNest(), givenEgg.viewEggId()) }
+        verify(exactly = 1) { eggRepository.discardMemory(givenEgg.associatedNest(), givenEgg.viewEggId()) }
         expectThat(givenEgg.viewPassword()) isEqualTo givenPassword.fakeEnc()
         expectThat(givenEgg.isTrashed()).isTrue()
     }
@@ -167,7 +169,7 @@ class DiscardPasswordServiceTest {
         verify(exactly = 1) { eggRepository.sync() }
     }
 
-    // @verifies REQ-0012
+    // @verifies REQ-0012, REQ-0058
     @Test
     fun `should restore trashed egg into original nest and update memory`() {
         // given
@@ -188,6 +190,7 @@ class DiscardPasswordServiceTest {
         verify(exactly = 1) { eggRepository.sync() }
     }
 
+    // @verifies REQ-0058
     @Test
     fun `should restore trashed egg to default nest when original nest no longer exists`() {
         // given
@@ -206,7 +209,7 @@ class DiscardPasswordServiceTest {
         verify(exactly = 1) { eggRepository.updateMemory(trashedEgg, any(), false) }
     }
 
-    // @verifies REQ-0012
+    // @verifies REQ-0012, REQ-0058
     @Test
     fun `should abort restoring trashed egg when target nest already contains same eggId`() {
         // given
@@ -227,6 +230,7 @@ class DiscardPasswordServiceTest {
         verify(exactly = 0) { eggRepository.sync() }
     }
 
+    // @verifies REQ-0058
     @Test
     fun `should abort restoring to default nest when fallback target already contains same eggId`() {
         // given
