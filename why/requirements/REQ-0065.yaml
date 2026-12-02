@@ -1,0 +1,8 @@
+id: REQ-0065
+name: Signal clipboard copy failure
+description: >-
+  When copying a password to the clipboard fails, Passbird must signal the failure of the command and must not tell
+  the user that the password was copied.
+rationale: >-
+  A false success message would make the user paste a stale or missing credential.
+area: vault

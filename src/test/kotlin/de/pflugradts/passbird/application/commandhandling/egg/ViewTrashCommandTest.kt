@@ -118,6 +118,7 @@ class ViewTrashCommandTest {
         }
     }
 
+    // @verifies REQ-0061
     @Test
     fun `should exit trash view on empty input`() {
         // given
@@ -134,6 +135,7 @@ class ViewTrashCommandTest {
         verify(exactly = 0) { userInterfaceAdapterPort.send(eq(outputOf(shellOf("Operation aborted.")))) }
     }
 
+    // @verifies REQ-0062
     @Test
     fun `should abort restore on invalid trash index`() {
         // given
@@ -155,6 +157,7 @@ class ViewTrashCommandTest {
         verify(exactly = 0) { passwordService.restoreEgg(any()) }
     }
 
+    // @verifies REQ-0060
     @Test
     fun `should abort restore when confirmation is rejected`() {
         // given

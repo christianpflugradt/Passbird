@@ -5,6 +5,7 @@ import de.pflugradts.kotlinextensions.TryResult.Companion.success
 import de.pflugradts.passbird.INTEGRATION
 import de.pflugradts.passbird.application.ClipboardAdapterPort
 import de.pflugradts.passbird.application.UserInterfaceAdapterPort
+import de.pflugradts.passbird.application.commandhandling.CommandExecutionOutcome
 import de.pflugradts.passbird.application.commandhandling.CommandExecutionTracker
 import de.pflugradts.passbird.application.commandhandling.createInputHandlerFor
 import de.pflugradts.passbird.application.commandhandling.handler.egg.GetCommandHandler
@@ -92,6 +93,7 @@ class GetCommandTest {
         expectThat(command) isNotEqualTo reference
     }
 
+    // @verifies REQ-0065
     @Test
     fun `should not report successful clipboard copy when clipboard update fails`() {
         // given
@@ -118,6 +120,7 @@ class GetCommandTest {
         verify { clipboardAdapterPort.post(any()) }
         expectThat(outputSlot.captured.shell) isNotEqualTo expectedPassword
         verify(exactly = 0) { userInterfaceAdapterPort.send(any()) }
+        expectThat(commandExecutionTracker.lastCompletedOutcome()) isEqualTo CommandExecutionOutcome.FAILURE
         expectThat(command) isNotEqualTo reference
     }
 }

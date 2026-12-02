@@ -1,0 +1,8 @@
+id: REQ-0060
+name: Confirm discard and restore
+description: >-
+  When removal prompting is enabled, Passbird must require explicit confirmation before moving an Egg to the trash or
+  restoring one from it, and must leave the vault unchanged when the user declines.
+rationale: >-
+  Moving a credential in or out of reach should not happen from a mistyped command.
+area: vault

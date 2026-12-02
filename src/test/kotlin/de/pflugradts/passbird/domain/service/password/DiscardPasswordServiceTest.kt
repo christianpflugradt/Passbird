@@ -270,7 +270,7 @@ class DiscardPasswordServiceTest {
         verify(exactly = 1) { eggRepository.discardMemory(givenEgg.associatedNest(), givenEgg.viewEggId()) }
     }
 
-    // @verifies REQ-0012
+    // @verifies REQ-0012, REQ-0063
     @Test
     fun `should clean up trashed eggs older than retention`() {
         // given

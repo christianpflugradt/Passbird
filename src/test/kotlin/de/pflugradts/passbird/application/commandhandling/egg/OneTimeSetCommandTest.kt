@@ -101,6 +101,7 @@ class OneTimeSetCommandTest {
         expectThat(shell) isNotEqualTo reference
     }
 
+    // @verifies REQ-0064
     @Test
     fun `should handle one-time set command with empty password length entered`() {
         // given

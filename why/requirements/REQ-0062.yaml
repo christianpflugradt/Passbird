@@ -1,0 +1,8 @@
+id: REQ-0062
+name: Reject an invalid trash selection
+description: >-
+  When the user selects a trash entry that does not exist, Passbird must report the operation as aborted and must
+  restore no Egg.
+rationale: >-
+  A mistyped index must never restore a different entry than the one intended.
+area: vault

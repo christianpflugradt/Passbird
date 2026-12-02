@@ -1,0 +1,8 @@
+id: REQ-0063
+name: Expire the trash at startup
+description: >-
+  When Passbird starts, it must permanently discard trashed Eggs that are older than the configured retention period
+  and must keep trashed Eggs that are still within it.
+rationale: >-
+  Deleted secrets stay recoverable for a bounded time only, while the retention window remains usable.
+area: vault

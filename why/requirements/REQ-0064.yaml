@@ -1,0 +1,8 @@
+id: REQ-0064
+name: Cancel one-time generation on empty length
+description: >-
+  When the user submits an empty password length for one-time generation, Passbird must cancel the operation and must
+  neither generate a password nor store or change an Egg.
+rationale: >-
+  An empty answer is a way out and must not produce an unintended credential.
+area: vault

@@ -1,0 +1,7 @@
+id: REQ-0061
+name: Leave the trash view without a change
+description: >-
+  When the user submits empty input in the trash view, Passbird must close the view and leave every Egg unchanged.
+rationale: >-
+  Users need a harmless way out of a view that offers restoring.
+area: vault

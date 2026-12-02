@@ -15,6 +15,7 @@ class TrashCleanupTest {
     private val passwordService = mockk<PasswordService>()
     private val userInterfaceAdapterPort = mockk<UserInterfaceAdapterPort>(relaxed = true)
 
+    // @verifies REQ-0063
     @Test
     fun `should trigger trash cleanup during initialization`() {
         fakePasswordService(instance = passwordService)
