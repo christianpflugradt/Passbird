@@ -56,7 +56,7 @@ agent_contains_dependency_check() {
 agent_contains_hook_managed_check() {
   for agent_arg in "$@"; do
     case "$agent_arg" in
-    ktlintCheck | detekt | checkLicense | jacocoTestCoverageVerification | allTests | preCommitCheck | prePushCheck | :ktlintCheck | :detekt | :checkLicense | :jacocoTestCoverageVerification | :allTests | :preCommitCheck | :prePushCheck)
+    ktlintCheck | detektMain | detektTest | checkLicense | jacocoTestCoverageVerification | allTests | preCommitCheck | prePushCheck | :ktlintCheck | :detektMain | :detektTest | :checkLicense | :jacocoTestCoverageVerification | :allTests | :preCommitCheck | :prePushCheck)
       return 0
       ;;
     esac

@@ -31,11 +31,11 @@ quality_gates:
     - Git, Bash, desktop support, the published governor and credentials remain external prerequisites
   formatting_and_style:
     - Please Behave only checks formatting and never rewrites files; after a failed formatting check run mise run format, which rewrites Kotlin, Python and shell sources
-    - pre-commit hook checks Python formatting through the imported python-format rule (ruff format --check); pre-push and check also run the imported python-stack, python-lint and python-types rules (Ruff ALL and basedpyright all mode, configured in .ruff.toml and pyrightconfig.json without inline suppressions); shell scripts are verified by the imported shell-scripts rule; pre-push and check also run format-kotlin (./gradlew ktlintCheck)
+    - pre-commit hook checks Python formatting through the imported python-format rule (ruff format --check); pre-push and check also run the imported python-stack, python-lint and python-types rules (Ruff ALL and basedpyright all mode, configured in .ruff.toml and pyrightconfig.json without inline suppressions); shell scripts are verified by the imported shell-scripts rule; pre-push and check also run the imported kotlin-stack, kotlin-format (./gradlew ktlintCheck), kotlin-lint (./gradlew detektMain detektTest) and kotlin-suppressions rules
     - pre-commit hook verifies .agent/scripts and specification wiring
     - the imported Why rules verify artifacts, links, test citations, and component ownership at pre-commit, pre-push, and check
-    - pre-commit rules stay fast (about two seconds in total); slower gradle rules, including format-kotlin, run at pre-push and check
-    - pre-push hook runs ./gradlew detekt, compileKotlin and compileTestKotlin
+    - pre-commit rules stay fast (about two seconds in total); slower gradle rules, including kotlin-format, run at pre-push and check
+    - pre-push hook runs ./gradlew detektMain detektTest, compileKotlin and compileTestKotlin
   warning_enforcement:
     - Kotlin compilation treats warnings as errors across main and test sources
     - Gradle deprecations are monitored through build output and CI logs, but they do not fail the build by default because third-party plugins may emit warnings outside repository control
@@ -83,7 +83,7 @@ local_verification_policy:
   pre_push_hook:
     covers:
       - ./gradlew ktlintCheck
-      - ./gradlew detekt
+      - ./gradlew detektMain detektTest
       - ./gradlew compileKotlin
       - ./gradlew compileTestKotlin
       - ./gradlew checkLicense
@@ -203,7 +203,7 @@ change_rules:
   - keep changes small and intention-revealing in this security-sensitive codebase
   - add or update tests with behavior changes; do not rely on docs alone
   - treat reasonable automated coverage for all newly introduced code paths and important branches as mandatory for releasable work
-  - never suppress detekt or ktlint findings in source code; fix the code or adjust the shared tool configuration instead
+  - never suppress detekt or ktlint findings in source code; fix the code or add a commented exception to detekt.yml or .editorconfig
   - update README for user-visible command, workflow, or migration changes
   - update CONFIGURATION.md for any configuration-schema or default-value change
   - update specs docs whenever agent-facing guidance would otherwise become stale

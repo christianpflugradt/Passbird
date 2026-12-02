@@ -27,3 +27,10 @@ ij_continuation_indent_size = 4
 ij_kotlin_packages_to_use_import_on_demand = 10
 ij_kotlin_allow_trailing_comma = true
 ij_kotlin_allow_trailing_comma_on_call_site = true
+ktlint_code_style = intellij_idea
+# The rule wraps class signatures that the intellij_idea style leaves to the author.
+ktlint_standard_class-signature = disabled
+
+[src/main/kotlin/**/hotkey/**.kt]
+# JNA bindings carry the names of native functions.
+ktlint_standard_function-naming = disabled

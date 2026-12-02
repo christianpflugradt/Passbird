@@ -52,6 +52,11 @@ git = "https://github.com/christianpflugradt/repository-catalog.git"
 path = "rulesets/python"
 ref = "8dc23000cba1d6c4c12ad0d8d5d3de2f40ddb32d"
 
+[[imports]]
+git = "https://github.com/christianpflugradt/repository-catalog.git"
+path = "rulesets/kotlin"
+ref = "71bef79f803dbc7d50c8a256fedeb35e01968f2a"
+
 [[adapter_imports]]
 id = "gemini-flash-lite"
 git = "https://github.com/christianpflugradt/repository-catalog.git"

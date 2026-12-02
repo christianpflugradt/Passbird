@@ -1,34 +1,39 @@
-complexity:
-  active: true
-  CyclomaticComplexMethod:
-    active: true
-  LongMethod:
-    active: true
-  NestedBlockDepth:
-    active: true
-  TooManyFunctions:
-    active: false
-
 comments:
-  active: false
-
-coroutines:
-  active: false
-
-empty-blocks:
-  active: false
-
-exceptions:
-  active: true
-
+  # Readable code and names instead of comments; documentation only where the code cannot say it.
+  UndocumentedPublicClass:
+    active: false
+  # Same reason as UndocumentedPublicClass.
+  UndocumentedPublicFunction:
+    active: false
+  # Same reason as UndocumentedPublicClass.
+  UndocumentedPublicProperty:
+    active: false
+complexity:
+  TooManyFunctions:
+    allowedFunctionsPerFile: 20
+    allowedFunctionsPerClass: 20
+    allowedFunctionsPerInterface: 20
+    allowedFunctionsPerObject: 20
+    allowedFunctionsPerEnum: 20
 naming:
-  active: false
-
-performance:
-  active: false
-
+  FunctionNameMaxLength:
+    maximumFunctionNameLength: 100
+  # The is/has/are prefix forces unnatural names such as isEnabled for a property that reads well as enabled.
+  BooleanPropertyNaming:
+    active: false
 potential-bugs:
-  active: true
-
+  # Duplicates NamedArguments and flags calls of standard library functions such as minOf.
+  UnnamedParameterUse:
+    active: false
 style:
-  active: false
+  # Formatting belongs to ktlint; the rule disagrees with the layout that ktlint accepts.
+  SpacingAfterPackageAndImports:
+    active: false
+  # Same reason as SpacingAfterPackageAndImports.
+  MultilineRawStringIndentation:
+    active: false
+  MaxLineLength:
+    maxLineLength: 140
+  MagicNumber:
+    ignoreEnums: true
+    ignorePropertyDeclaration: true

@@ -41,9 +41,9 @@ repositories {
 
 detekt {
     buildUponDefaultConfig = true
+    allRules = true
     config.setFrom("$projectDir/detekt.yml")
     parallel = true
-    source.setFrom("src/main/kotlin", "src/test/kotlin")
 }
 
 val jnaVersion = "5.19.1"
@@ -123,13 +123,6 @@ tasks.withType<KotlinJvmCompile>().configureEach {
 ktlint.version = "1.8.0"
 
 ktlint {
-    additionalEditorconfig.set(
-        mapOf(
-            "ktlint_code_style" to "intellij_idea",
-            "ktlint_standard_curly-spacing" to "disabled",
-            "ktlint_standard_class-signature" to "disabled",
-        ),
-    )
     reporters { reporter(HTML) }
 }
 
@@ -324,7 +317,8 @@ tasks.register("preCommitCheck") {
 
     dependsOn(
         "ktlintCheck",
-        "detekt",
+        "detektMain",
+        "detektTest",
         "compileKotlin",
         "compileTestKotlin",
     )

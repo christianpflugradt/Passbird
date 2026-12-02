@@ -353,7 +353,7 @@ class PasswordTreeFacadeTest {
 
             mockkStatic(::signature)
             every { signature() } returns manipulatedSignature
-            passwordTreeFacade.sync(EggStreamSupplier({ eggs.stream()}))
+            passwordTreeFacade.sync(EggStreamSupplier({ eggs.stream() }))
             expectThat(File(passwordTreeFilename)).exists()
             unmockkAll()
 
@@ -382,7 +382,7 @@ class PasswordTreeFacadeTest {
 
             mockkStatic(::signature)
             every { signature() } returns manipulatedSignature
-            passwordTreeFacade.sync(EggStreamSupplier({ eggs.stream()}))
+            passwordTreeFacade.sync(EggStreamSupplier({ eggs.stream() }))
             expectThat(File(passwordTreeFilename)).exists()
             unmockkAll()
 
@@ -410,7 +410,7 @@ class PasswordTreeFacadeTest {
             every { systemOperation.exit(any()) } returns Unit
             fakeConfiguration(instance = configuration, withPasswordTreeLocation = tempPasswordTreeDirectory, withVerifyChecksum = true)
 
-            passwordTreeFacade.sync(EggStreamSupplier({ eggs.stream()}))
+            passwordTreeFacade.sync(EggStreamSupplier({ eggs.stream() }))
             expectThat(File(passwordTreeFilename)).exists()
             corruptStoredChecksum()
 
@@ -436,7 +436,7 @@ class PasswordTreeFacadeTest {
             every { systemOperation.exit(any()) } returns Unit
             fakeConfiguration(instance = configuration, withPasswordTreeLocation = tempPasswordTreeDirectory, withVerifyChecksum = false)
 
-            passwordTreeFacade.sync(EggStreamSupplier({ eggs.stream()}))
+            passwordTreeFacade.sync(EggStreamSupplier({ eggs.stream() }))
             expectThat(File(passwordTreeFilename)).exists()
             corruptStoredChecksum()
 

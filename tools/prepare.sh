@@ -11,4 +11,4 @@ if [ "${CI:-}" = true ] && [ "$(uname -s)" = Linux ] && ! command -v xvfb-run >/
   sudo apt-get install --yes xauth xclip xvfb
 fi
 ./gradlew --no-configuration-cache prepareValidationDependencies
-./gradlew --no-configuration-cache --dry-run jar allTests ktlintCheck detekt checkLicense jacocoTestCoverageVerification jacocoTestReport mutation
+./gradlew --no-configuration-cache --dry-run jar allTests ktlintCheck detektMain detektTest checkLicense jacocoTestCoverageVerification jacocoTestReport mutation
