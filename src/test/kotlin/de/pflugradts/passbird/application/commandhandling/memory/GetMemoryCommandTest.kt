@@ -50,7 +50,12 @@ class GetMemoryCommandTest {
     private val passwordService = mockk<PasswordService>()
     private val commandExecutionTracker = CommandExecutionTracker()
     private val getMemoryCommandHandler =
-        GetMemoryCommandHandler(passwordService, clipboardAdapterPort, userInterfaceAdapterPort, commandExecutionTracker)
+        GetMemoryCommandHandler(
+            passwordService = passwordService,
+            clipboardAdapterPort = clipboardAdapterPort,
+            userInterfaceAdapterPort = userInterfaceAdapterPort,
+            commandExecutionTracker = commandExecutionTracker,
+        )
     private val inputHandler = createInputHandlerFor(getMemoryCommandHandler, commandExecutionTracker)
 
     @BeforeEach
@@ -61,7 +66,7 @@ class GetMemoryCommandTest {
     // @verifies REQ-0019
     @ParameterizedTest
     @MethodSource("providedMemory")
-    fun `should handle get memory command`(slot: Slot, eggId: String) {
+    fun `should handle get memory command`(slot: Slot) {
         // given
         val command = shellOf("m${slot.index()}")
         fakePasswordService(instance = passwordService, withMemory = testMemoryData())
@@ -118,7 +123,7 @@ class GetMemoryCommandTest {
 
     companion object {
         @JvmStatic
-        private fun providedMemory(): Stream<Arguments> = testMemoryData().map { Arguments.of(it.key, it.value) }.stream()
+        fun providedMemory(): Stream<Arguments> = testMemoryData().map { Arguments.of(it.key, it.value) }.stream()
     }
 }
 

@@ -11,7 +11,6 @@ import de.pflugradts.passbird.application.fakeUserInterfaceAdapterPort
 import de.pflugradts.passbird.domain.model.shell.Shell.Companion.shellOf
 import de.pflugradts.passbird.domain.model.slot.Slot.DEFAULT
 import de.pflugradts.passbird.domain.model.slot.Slot.S2
-import de.pflugradts.passbird.domain.model.slot.Slot.S5
 import de.pflugradts.passbird.domain.model.transfer.Input.Companion.inputOf
 import de.pflugradts.passbird.domain.service.nest.createNestServiceForTesting
 import de.pflugradts.passbird.domain.service.password.provider.PasswordProvider
@@ -27,27 +26,27 @@ import strikt.assertions.isEqualTo
 @Tag(INTEGRATION)
 class ExportCommandTest {
 
-    @BeforeEach
-    fun setup() {
-        fakePasswordProvider(passwordProvider, shellOf("generated"))
-        fakeUserInterfaceAdapterPort(userInterfaceAdapterPort, withTheseInputs = listOf(inputOf(shellOf("y"))))
-    }
-
     private val importExportService = mockk<ImportExportService>(relaxed = true)
     private val userInterfaceAdapterPort = mockk<UserInterfaceAdapterPort>(relaxed = true)
     private val nestService = createNestServiceForTesting()
     private val passwordProvider = mockk<PasswordProvider>()
     private val commandExecutionTracker = CommandExecutionTracker()
     private val exportCommandHandler = ExportCommandHandler(
-        CanListAvailableNests(nestService),
-        Configuration(),
-        importExportService,
-        nestService,
-        passwordProvider,
-        userInterfaceAdapterPort,
-        commandExecutionTracker,
+        canListAvailableNests = CanListAvailableNests(nestService),
+        configuration = Configuration(),
+        importExportService = importExportService,
+        nestService = nestService,
+        passwordProvider = passwordProvider,
+        userInterfaceAdapterPort = userInterfaceAdapterPort,
+        commandExecutionTracker = commandExecutionTracker,
     )
     private val inputHandler = createInputHandlerFor(exportCommandHandler, commandExecutionTracker)
+
+    @BeforeEach
+    fun setup() {
+        fakePasswordProvider(passwordProvider, shellOf("generated"))
+        fakeUserInterfaceAdapterPort(userInterfaceAdapterPort, withTheseInputs = listOf(inputOf(shellOf("y"))))
+    }
 
     @Test
     fun `should handle export command`() {

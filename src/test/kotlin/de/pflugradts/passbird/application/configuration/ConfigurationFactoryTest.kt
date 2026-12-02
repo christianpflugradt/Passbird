@@ -19,6 +19,8 @@ import strikt.assertions.isEqualTo
 import strikt.assertions.isNotEqualTo
 import strikt.assertions.isNotNull
 import strikt.assertions.isTrue
+import java.nio.file.Files
+import java.nio.file.Path
 
 class ConfigurationFactoryTest {
     private val homeDirectory = "/tmp"
@@ -39,7 +41,7 @@ class ConfigurationFactoryTest {
                 fakePath(),
             ),
         )
-        every { systemOperation.exists(any<java.nio.file.Path>()) } returns false
+        every { systemOperation.exists(any<Path>()) } returns false
 
         // when
         val captureSystemErr = CapturedOutputPrintStream.captureSystemErr()
@@ -59,10 +61,10 @@ class ConfigurationFactoryTest {
 
     // @verifies REQ-0046
     @Test
-    fun `should report failure and exit when existing configuration file cannot be parsed`(@TempDir tempDir: java.nio.file.Path) {
+    fun `should report failure and exit when existing configuration file cannot be parsed`(@TempDir tempDir: Path) {
         // given
         val configurationFile = tempDir.resolve(ReadableConfiguration.CONFIGURATION_FILENAME)
-        java.nio.file.Files.writeString(configurationFile, "application: [unclosed")
+        Files.writeString(configurationFile, "application: [unclosed")
         fakeSystemOperation(
             instance = systemOperation,
             withDirectoryResolvingToFileName = Triple(
@@ -71,7 +73,7 @@ class ConfigurationFactoryTest {
                 configurationFile,
             ),
         )
-        every { systemOperation.exists(any<java.nio.file.Path>()) } returns true
+        every { systemOperation.exists(any<Path>()) } returns true
         every { systemOperation.exit(any()) } returns Unit
 
         // when

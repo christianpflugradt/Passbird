@@ -193,7 +193,7 @@ class MainTest {
 
     companion object {
         @JvmStatic
-        private fun expectedValidNestSlotMapping() = Stream.of(
+        fun expectedValidNestSlotMapping(): Stream<Arguments> = Stream.of(
             Arguments.of("1", S1),
             Arguments.of("2", S2),
             Arguments.of("3", S3),
@@ -206,7 +206,7 @@ class MainTest {
         )
 
         @JvmStatic
-        private fun expectedInvalidNestSlotParameters() = Stream.of(
+        fun expectedInvalidNestSlotParameters(): Stream<Arguments> = Stream.of(
             Arguments.of(""),
             Arguments.of("0"),
             Arguments.of("-1"),
@@ -216,7 +216,7 @@ class MainTest {
         )
 
         @JvmStatic
-        private fun expectedLauncherHotkeyResolution() = Stream.of(
+        fun expectedLauncherHotkeyResolution(): Stream<Arguments> = Stream.of(
             Arguments.of(false, GlobalHotkeyBackend.AUTO),
             Arguments.of(true, GlobalHotkeyBackend.QUARTZ),
             Arguments.of(true, GlobalHotkeyBackend.CARBON),

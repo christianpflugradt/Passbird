@@ -180,9 +180,13 @@ class CommandLineInterfaceServiceTest {
             var readCount = 0
             every { terminalInputGateway.readCharFromStdin() } answers {
                 when (++readCount) {
-                    1 -> 'c'
+                    1 -> {
+                        'c'
+                    }
 
-                    2 -> '\n'
+                    2 -> {
+                        '\n'
+                    }
 
                     else -> {
                         nextPromptInputRead.countDown()
@@ -305,17 +309,13 @@ class CommandLineInterfaceServiceTest {
             val releaseRead = CountDownLatch(1)
             var readCount = 0
             every { terminalInputGateway.readCharFromStdin() } answers {
-                when (++readCount) {
-                    1 -> {
-                        readStarted.countDown()
-                        releaseRead.await(1, TimeUnit.SECONDS)
-                        '\n'
-                    }
-
-                    else -> {
-                        Thread.sleep(200)
-                        'x'
-                    }
+                if (++readCount == 1) {
+                    readStarted.countDown()
+                    releaseRead.await(1, TimeUnit.SECONDS)
+                    '\n'
+                } else {
+                    Thread.sleep(200)
+                    'x'
                 }
             }
 
@@ -357,7 +357,7 @@ class CommandLineInterfaceServiceTest {
 
         @Test
         fun `should abort waiting for line break when inactivity termination is requested`() {
-            val inactivityTerminationSignal = InactivityTerminationSignal().also { it.request() }
+            val inactivityTerminationSignal = InactivityTerminationSignal().apply { request() }
             val commandLineInterfaceService =
                 CommandLineInterfaceService(terminalInputGateway, configuration, inactivityTerminationSignal)
 

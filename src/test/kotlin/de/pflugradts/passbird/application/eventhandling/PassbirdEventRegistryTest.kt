@@ -164,7 +164,7 @@ class PassbirdEventRegistryTest {
         override fun handle(domainEvent: DomainEvent) {
             if (shouldFail) {
                 shouldFail = false
-                throw IllegalStateException("event failed")
+                error("event failed")
             }
             events.add(domainEvent)
         }

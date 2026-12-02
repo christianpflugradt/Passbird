@@ -1,7 +1,8 @@
-package de.pflugradts.passbird.application.commandhandling
+package de.pflugradts.passbird.application.commandhandling.handler
 
 import de.pflugradts.passbird.application.UserInterfaceAdapterPort
-import de.pflugradts.passbird.application.commandhandling.handler.ImportCommandHandler
+import de.pflugradts.passbird.application.commandhandling.CommandExecutionTracker
+import de.pflugradts.passbird.application.commandhandling.createInputHandlerFor
 import de.pflugradts.passbird.application.configuration.Configuration
 import de.pflugradts.passbird.application.configuration.fakeConfiguration
 import de.pflugradts.passbird.application.exchange.ImportExportService
@@ -12,7 +13,6 @@ import de.pflugradts.passbird.domain.service.nest.createNestServiceForTesting
 import de.pflugradts.passbird.domain.service.password.PasswordService
 import io.mockk.every
 import io.mockk.mockk
-import io.mockk.verify
 import org.junit.jupiter.api.Test
 import strikt.api.expectThat
 import strikt.assertions.isEqualTo
@@ -22,12 +22,12 @@ class ImportCommandHandlerTest {
     private val userInterface = mockk<UserInterfaceAdapterPort>()
     private val configuration = mockk<Configuration>()
     private val handler = ImportCommandHandler(
-        configuration,
-        exchange,
-        createNestServiceForTesting(),
-        mockk<PasswordService>(),
-        userInterface,
-        CommandExecutionTracker(),
+        configuration = configuration,
+        importExportService = exchange,
+        nestService = createNestServiceForTesting(),
+        passwordService = mockk<PasswordService>(),
+        userInterfaceAdapterPort = userInterface,
+        commandExecutionTracker = CommandExecutionTracker(),
     )
     private val inputHandler = createInputHandlerFor(handler, CommandExecutionTracker())
 

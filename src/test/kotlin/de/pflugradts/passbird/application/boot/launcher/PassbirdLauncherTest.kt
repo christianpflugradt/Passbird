@@ -11,7 +11,6 @@ import de.pflugradts.passbird.application.process.migration.PendingMigration
 import de.pflugradts.passbird.application.process.migration.PreLaunchMigrationLocator
 import de.pflugradts.passbird.application.toDirectory
 import de.pflugradts.passbird.application.toFileName
-import de.pflugradts.passbird.application.unmockMain
 import de.pflugradts.passbird.application.util.SystemOperation
 import de.pflugradts.passbird.application.util.fakePath
 import de.pflugradts.passbird.application.util.fakeSystemOperation
@@ -23,6 +22,7 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import strikt.api.expectThat
 import strikt.assertions.containsExactly
+import java.nio.file.Path
 
 class PassbirdLauncherTest {
 
@@ -33,11 +33,11 @@ class PassbirdLauncherTest {
     private val systemOperation = mockk<SystemOperation>(relaxed = true)
     private val bootedRoutes = mutableListOf<String>()
     private val passbirdLauncher = PassbirdLauncher(
-        configuration,
-        preLaunchMigrationLocator,
-        runContext,
-        userInterfaceAdapterPort,
-        systemOperation,
+        configuration = configuration,
+        preLaunchMigrationLocator = preLaunchMigrationLocator,
+        runContext = runContext,
+        userInterfaceAdapterPort = userInterfaceAdapterPort,
+        systemOperation = systemOperation,
         setupBoot = { bootedRoutes.add("setup") },
         migrationBoot = { _, _ -> bootedRoutes.add("migration") },
         applicationBoot = { bootedRoutes.add("application") },
@@ -63,7 +63,7 @@ class PassbirdLauncherTest {
                 fakePath(),
             ),
         )
-        every { systemOperation.exists(any<java.nio.file.Path>()) } returns true
+        every { systemOperation.exists(any<Path>()) } returns true
 
         // when
         passbirdLauncher.boot()

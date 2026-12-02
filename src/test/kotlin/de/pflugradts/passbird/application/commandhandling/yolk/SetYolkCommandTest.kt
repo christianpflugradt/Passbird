@@ -31,7 +31,12 @@ class SetYolkCommandTest {
     private val passwordService = mockk<PasswordService>()
     private val commandExecutionTracker = CommandExecutionTracker()
     private val setYolkCommandHandler =
-        SetYolkCommandHandler(configuration, passwordService, userInterfaceAdapterPort, commandExecutionTracker)
+        SetYolkCommandHandler(
+            configuration = configuration,
+            passwordService = passwordService,
+            userInterfaceAdapterPort = userInterfaceAdapterPort,
+            commandExecutionTracker = commandExecutionTracker,
+        )
     private val inputHandler = createInputHandlerFor(setYolkCommandHandler, commandExecutionTracker)
 
     // @verifies REQ-0021
@@ -83,7 +88,15 @@ class SetYolkCommandTest {
 
         inputHandler.handleInput(inputOf(shellOf("y+EggId")))
 
-        verify(exactly = 1) { passwordService.putYolk(eq(shellOf("EggId")), any(), eq("SHA1"), eq(6), eq(30)) }
+        verify(exactly = 1) {
+            passwordService.putYolk(
+                eggIdShell = eq(shellOf("EggId")),
+                secretShell = any(),
+                algorithm = eq("SHA1"),
+                digits = eq(6),
+                periodSeconds = eq(30),
+            )
+        }
     }
 
     // @verifies REQ-0075
@@ -104,7 +117,15 @@ class SetYolkCommandTest {
         inputHandler.handleInput(inputOf(shellOf("y+EggId")))
 
         verify(exactly = 1) { userInterfaceAdapterPort.send(outputOf(shellOf("Operation aborted."), OPERATION_ABORTED)) }
-        verify(exactly = 0) { passwordService.putYolk(eq(shellOf("EggId")), any(), any(), any(), any()) }
+        verify(exactly = 0) {
+            passwordService.putYolk(
+                eggIdShell = eq(shellOf("EggId")),
+                secretShell = any(),
+                algorithm = any(),
+                digits = any(),
+                periodSeconds = any(),
+            )
+        }
     }
 
     @Test
@@ -116,7 +137,15 @@ class SetYolkCommandTest {
         inputHandler.handleInput(inputOf(shellOf("y+EggId")))
 
         verify(exactly = 1) { userInterfaceAdapterPort.send(outputOf(shellOf("Operation aborted."), OPERATION_ABORTED)) }
-        verify(exactly = 0) { passwordService.putYolk(eq(shellOf("EggId")), any(), any(), any(), any()) }
+        verify(exactly = 0) {
+            passwordService.putYolk(
+                eggIdShell = eq(shellOf("EggId")),
+                secretShell = any(),
+                algorithm = any(),
+                digits = any(),
+                periodSeconds = any(),
+            )
+        }
     }
 
     @Test
@@ -133,6 +162,14 @@ class SetYolkCommandTest {
         verify(exactly = 1) {
             userInterfaceAdapterPort.send(outputOf(shellOf("Invalid Base32 secret - Operation aborted."), OPERATION_ABORTED))
         }
-        verify(exactly = 0) { passwordService.putYolk(eq(shellOf("EggId")), any(), any(), any(), any()) }
+        verify(exactly = 0) {
+            passwordService.putYolk(
+                eggIdShell = eq(shellOf("EggId")),
+                secretShell = any(),
+                algorithm = any(),
+                digits = any(),
+                periodSeconds = any(),
+            )
+        }
     }
 }

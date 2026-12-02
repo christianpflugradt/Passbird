@@ -32,10 +32,10 @@ class ViewProteinTypesCommandTest {
     private val passwordService = mockk<PasswordService>()
     private val commandExecutionTracker = CommandExecutionTracker()
     private val viewProteinTypesCommandHandler = ViewProteinTypesCommandHandler(
-        CanPrintInfo(),
-        passwordService,
-        commandLineInterfaceService,
-        commandExecutionTracker,
+        canPrintInfo = CanPrintInfo(),
+        passwordService = passwordService,
+        userInterfaceAdapterPort = commandLineInterfaceService,
+        commandExecutionTracker = commandExecutionTracker,
     )
     private val inputHandler = createInputHandlerFor(viewProteinTypesCommandHandler, commandExecutionTracker)
 

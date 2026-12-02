@@ -5,7 +5,6 @@ import de.pflugradts.passbird.application.PassbirdRunContext
 import de.pflugradts.passbird.application.toDirectory
 import de.pflugradts.passbird.application.util.SystemOperation
 import de.pflugradts.passbird.domain.model.slot.Slot
-import de.pflugradts.passbird.property.ExchangeFixture
 import de.pflugradts.passbird.property.exchangeFixtures
 import de.pflugradts.passbird.property.normalizePasswordInfoMap
 import de.pflugradts.passbird.property.orThrow

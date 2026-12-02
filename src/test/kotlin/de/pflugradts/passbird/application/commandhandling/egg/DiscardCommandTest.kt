@@ -11,6 +11,7 @@ import de.pflugradts.passbird.application.fakeUserInterfaceAdapterPort
 import de.pflugradts.passbird.domain.model.egg.createEggForTesting
 import de.pflugradts.passbird.domain.model.shell.Shell.Companion.shellOf
 import de.pflugradts.passbird.domain.model.transfer.Input.Companion.inputOf
+import de.pflugradts.passbird.domain.model.transfer.Output
 import de.pflugradts.passbird.domain.model.transfer.Output.Companion.outputOf
 import de.pflugradts.passbird.domain.service.fakePasswordService
 import de.pflugradts.passbird.domain.service.password.PasswordService
@@ -30,7 +31,12 @@ class DiscardCommandTest {
     private val passwordService = mockk<PasswordService>()
     private val commandExecutionTracker = CommandExecutionTracker()
     private val discardCommandHandler =
-        DiscardCommandHandler(configuration, passwordService, userInterfaceAdapterPort, commandExecutionTracker)
+        DiscardCommandHandler(
+            configuration = configuration,
+            passwordService = passwordService,
+            userInterfaceAdapterPort = userInterfaceAdapterPort,
+            commandExecutionTracker = commandExecutionTracker,
+        )
     private val inputHandler = createInputHandlerFor(discardCommandHandler, commandExecutionTracker)
 
     @Test
@@ -195,7 +201,7 @@ class DiscardCommandTest {
         verify(exactly = 1) {
             passwordService.eggExists(eq(shellOf(args)), any<PasswordService.EggNotExistsAction>())
         }
-        verify(exactly = 0) { userInterfaceAdapterPort.send(any()) }
+        verify(exactly = 0) { userInterfaceAdapterPort.send(any<Output>()) }
         verify(exactly = 0) { userInterfaceAdapterPort.receiveConfirmation(any()) }
         verify(exactly = 0) { passwordService.discardEgg(eq(shellOf(args))) }
         expectThat(shell) isNotEqualTo reference

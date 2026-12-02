@@ -15,6 +15,7 @@ import strikt.assertions.isEqualTo
 import strikt.assertions.isTrue
 import java.io.ByteArrayOutputStream
 import java.io.IOException
+import java.io.OutputStream
 import java.nio.file.Paths
 
 class ConfigurationSyncServiceTest {
@@ -59,7 +60,7 @@ class ConfigurationSyncServiceTest {
             systemOperation.resolvePath(configurationDirectory, CONFIGURATION_FILENAME.toFileName())
         } returns configurationPath
         every { systemOperation.writeToSensitiveFile(configurationPath, any()) } answers {
-            secondArg<(java.io.OutputStream) -> Unit>().invoke(ByteArrayOutputStream())
+            secondArg<(OutputStream) -> Unit>().invoke(ByteArrayOutputStream())
             configurationPath
         }
 

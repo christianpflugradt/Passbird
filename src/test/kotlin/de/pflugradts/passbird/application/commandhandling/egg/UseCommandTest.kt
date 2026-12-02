@@ -48,17 +48,23 @@ class UseCommandTest {
     private val userInterfaceAdapterPort = RecordingUseUserInterfaceAdapterPort()
     private val systemOperation = mockk<SystemOperation>()
     private val registerInteraction = mockk<() -> Unit>(relaxed = true)
-    private val liveYolkView = LiveYolkView(configuration, clipboardAdapterPort, userInterfaceAdapterPort, systemOperation)
+    private val liveYolkView =
+        LiveYolkView(
+            configuration = configuration,
+            clipboardAdapterPort = clipboardAdapterPort,
+            userInterfaceAdapterPort = userInterfaceAdapterPort,
+            systemOperation = systemOperation,
+        )
     private val commandExecutionTracker = CommandExecutionTracker()
     private val commandHandler = UseCommandHandler(
-        configuration,
-        passwordService,
-        clipboardAdapterPort,
-        globalHotkeyAdapterPort,
-        userInterfaceAdapterPort,
-        registerInteraction,
-        liveYolkView,
-        commandExecutionTracker,
+        configuration = configuration,
+        passwordService = passwordService,
+        clipboardAdapterPort = clipboardAdapterPort,
+        globalHotkeyAdapterPort = globalHotkeyAdapterPort,
+        userInterfaceAdapterPort = userInterfaceAdapterPort,
+        registerInteraction = registerInteraction,
+        liveYolkView = liveYolkView,
+        commandExecutionTracker = commandExecutionTracker,
     )
     private val inputHandler = createInputHandlerFor(commandHandler, commandExecutionTracker)
 
@@ -329,7 +335,11 @@ private class RecordingUseUserInterfaceAdapterPort : UserInterfaceAdapterPort {
     }
 
     override fun send(vararg output: Output) {
-        sentOutputs += output
+        send(output.asList())
+    }
+
+    override fun send(outputs: List<Output>) {
+        sentOutputs += outputs
     }
 
     override fun startEphemeralLine(output: Output) {

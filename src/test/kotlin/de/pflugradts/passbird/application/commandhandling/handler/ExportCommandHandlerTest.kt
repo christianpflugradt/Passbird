@@ -1,8 +1,9 @@
-package de.pflugradts.passbird.application.commandhandling
+package de.pflugradts.passbird.application.commandhandling.handler
 
 import de.pflugradts.passbird.application.UserInterfaceAdapterPort
+import de.pflugradts.passbird.application.commandhandling.CommandExecutionTracker
 import de.pflugradts.passbird.application.commandhandling.capabilities.CanListAvailableNests
-import de.pflugradts.passbird.application.commandhandling.handler.ExportCommandHandler
+import de.pflugradts.passbird.application.commandhandling.createInputHandlerFor
 import de.pflugradts.passbird.application.configuration.Configuration
 import de.pflugradts.passbird.application.exchange.ImportExportService
 import de.pflugradts.passbird.application.fakeUserInterfaceAdapterPort
@@ -11,6 +12,7 @@ import de.pflugradts.passbird.domain.model.slot.Slot
 import de.pflugradts.passbird.domain.model.slot.Slot.DEFAULT
 import de.pflugradts.passbird.domain.model.slot.Slot.S2
 import de.pflugradts.passbird.domain.model.transfer.Input.Companion.inputOf
+import de.pflugradts.passbird.domain.model.transfer.Output
 import de.pflugradts.passbird.domain.service.nest.createNestServiceForTesting
 import de.pflugradts.passbird.domain.service.password.provider.PasswordProvider
 import de.pflugradts.passbird.domain.service.password.provider.fakePasswordProvider
@@ -27,13 +29,13 @@ class ExportCommandHandlerTest {
     private val nestService = createNestServiceForTesting()
     private val passwordProvider = mockk<PasswordProvider>()
     private val handler = ExportCommandHandler(
-        CanListAvailableNests(nestService),
-        Configuration(),
-        exchange,
-        nestService,
-        passwordProvider,
-        userInterface,
-        CommandExecutionTracker(),
+        canListAvailableNests = CanListAvailableNests(nestService),
+        configuration = Configuration(),
+        importExportService = exchange,
+        nestService = nestService,
+        passwordProvider = passwordProvider,
+        userInterfaceAdapterPort = userInterface,
+        commandExecutionTracker = CommandExecutionTracker(),
     )
     private val inputHandler = createInputHandlerFor(handler, CommandExecutionTracker())
 
@@ -51,7 +53,7 @@ class ExportCommandHandlerTest {
         inputHandler.handleInput(inputOf(shellOf("e")))
 
         expectThat(capturedPassword.concatToString()) isEqualTo "generated"
-        verify { userInterface.send(match { it.shell.asString() == "Your export password: generated" }) }
+        verify { userInterface.send(match<Output> { it.shell.asString() == "Your export password: generated" }) }
     }
 
     @Test
@@ -66,7 +68,7 @@ class ExportCommandHandlerTest {
 
         verify(exactly = 0) { exchange.exportEggs(any<CharArray>()) }
         verify(exactly = 1) { userInterface.receiveSecurely(any()) }
-        verify { userInterface.send(match { it.shell.asString() == "Operation aborted." }) }
+        verify { userInterface.send(match<Output> { it.shell.asString() == "Operation aborted." }) }
     }
 
     // @verifies REQ-0028
@@ -81,7 +83,7 @@ class ExportCommandHandlerTest {
         inputHandler.handleInput(inputOf(shellOf("e")))
 
         verify(exactly = 0) { exchange.exportEggs(any<CharArray>()) }
-        verify { userInterface.send(match { it.shell.asString() == "Export passwords do not match. Operation aborted." }) }
+        verify { userInterface.send(match<Output> { it.shell.asString() == "Export passwords do not match. Operation aborted." }) }
     }
 
     // @verifies REQ-0028
@@ -101,7 +103,7 @@ class ExportCommandHandlerTest {
         inputHandler.handleInput(inputOf(shellOf("e")))
 
         expectThat(capturedPassword.concatToString()) isEqualTo "manual"
-        verify(exactly = 0) { userInterface.send(match { it.shell.asString().startsWith("Your export password:") }) }
+        verify(exactly = 0) { userInterface.send(match<Output> { it.shell.asString().startsWith("Your export password:") }) }
     }
 
     @Test
@@ -112,7 +114,7 @@ class ExportCommandHandlerTest {
 
         inputHandler.handleInput(inputOf(shellOf("e")))
 
-        verify(exactly = 0) { userInterface.send(match { it.shell.asString().startsWith("Your export password:") }) }
+        verify(exactly = 0) { userInterface.send(match<Output> { it.shell.asString().startsWith("Your export password:") }) }
     }
 
     @Test
@@ -194,8 +196,8 @@ class ExportCommandHandlerTest {
         verify { userInterface.receive(match { it.shell.asString() == "Specify Nest Slots separated by ','.\nYour input: " }) }
         verify(exactly = 0) {
             userInterface.receive(
-                match {
-                    it.shell.asString() ==
+                match { argument ->
+                    argument.shell.asString() ==
                         "\nInput 1 to export only selected Nests or 2 to export all Nests except selected Nests.\nYour input: "
                 },
             )
@@ -212,6 +214,6 @@ class ExportCommandHandlerTest {
         inputHandler.handleInput(inputOf(shellOf("e*")))
 
         verify(exactly = 0) { exchange.exportEggs(any<Set<Slot>>(), any<CharArray>()) }
-        verify { userInterface.send(match { it.shell.asString() == "Operation aborted." }) }
+        verify { userInterface.send(match<Output> { it.shell.asString() == "Operation aborted." }) }
     }
 }

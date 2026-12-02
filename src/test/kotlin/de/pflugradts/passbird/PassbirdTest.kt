@@ -50,9 +50,9 @@ private const val USERINTERFACE_ADAPTER = "userinterface"
 
 @Tag(ARCHITECTURE)
 class PassbirdTest {
-    private var productionClasses = ClassFileImporter().withImportOption(DoNotIncludeTests()).importPackages(ROOT)
-    private var passbirdClasses = ClassFileImporter().withImportOption(DoNotIncludeTests()).importPackages(PASSBIRD_ROOT)
-    private var allClasses = ClassFileImporter().importPackages(ROOT)
+    private val productionClasses = ClassFileImporter().withImportOption(DoNotIncludeTests()).importPackages(ROOT)
+    private val passbirdClasses = ClassFileImporter().withImportOption(DoNotIncludeTests()).importPackages(PASSBIRD_ROOT)
+    private val allClasses = ClassFileImporter().importPackages(ROOT)
     private fun path(vararg segments: String) = "${segments.joinToString(".")}.."
 
     // @verifies REQ-0033
@@ -83,13 +83,16 @@ class PassbirdTest {
             "java.nio.channels.AsynchronousServerSocketChannel",
         )
         val networkApi = DescribedPredicate.describe<JavaClass>("perform network operations") { dependency ->
-            (dependency.name.startsWith("java.net.") && dependency.name !in localUtilities) || dependency.name in networkChannels
+            val isRemoteNetType = dependency.name.startsWith("java.net.") && dependency.name !in localUtilities
+            isRemoteNetType || dependency.name in networkChannels
         }
 
         noClasses().should().dependOnClassesThat(networkApi).check(productionClasses)
         // The launcher reads version information from its own JAR code source.
         noClasses().that().doNotHaveFullyQualifiedName("$BOOT_ROOT.launcher.PassbirdLauncherKt")
-            .should().dependOnClassesThat().haveFullyQualifiedName("java.net.URL")
+            .should()
+            .dependOnClassesThat()
+            .haveFullyQualifiedName("java.net.URL")
             .check(productionClasses)
     }
 
@@ -118,21 +121,27 @@ class PassbirdTest {
         @Test
         fun `no classes should depend on guice`() {
             noClasses()
-                .should().dependOnClassesThat().resideInAPackage("com.google.inject..")
+                .should()
+                .dependOnClassesThat()
+                .resideInAPackage("com.google.inject..")
                 .check(allClasses)
         }
 
         @Test
         fun `no classes should depend on jakarta inject`() {
             noClasses()
-                .should().dependOnClassesThat().resideInAPackage("jakarta.inject..")
+                .should()
+                .dependOnClassesThat()
+                .resideInAPackage("jakarta.inject..")
                 .check(allClasses)
         }
 
         @Test
         fun `command handling should not depend on thread local state`() {
             noClasses().that().resideInAPackage(path(APPLICATION_ROOT, "commandhandling"))
-                .should().dependOnClassesThat().haveFullyQualifiedName("java.lang.ThreadLocal")
+                .should()
+                .dependOnClassesThat()
+                .haveFullyQualifiedName("java.lang.ThreadLocal")
                 .check(passbirdClasses)
         }
 
@@ -167,32 +176,39 @@ class PassbirdTest {
         @Test
         fun `clipboard platform access should stay in clipboard adapter`() {
             noClasses().that().resideOutsideOfPackage(path(ADAPTER_ROOT, CLIPBOARD_ADAPTER))
-                .should().dependOnClassesThat().resideInAPackage("java.awt..")
+                .should()
+                .dependOnClassesThat()
+                .resideInAPackage("java.awt..")
                 .check(passbirdClasses)
         }
 
         @Test
         fun `terminal input access should stay in userinterface adapter`() {
             noClasses().that().resideOutsideOfPackage(path(ADAPTER_ROOT, USERINTERFACE_ADAPTER))
-                .should().accessField(System::class.java, "in")
+                .should()
+                .accessField(System::class.java, "in")
                 .check(passbirdClasses)
 
             noClasses().that().resideOutsideOfPackage(path(ADAPTER_ROOT, USERINTERFACE_ADAPTER))
-                .should().callMethod(System::class.java, "console")
+                .should()
+                .callMethod(System::class.java, "console")
                 .check(passbirdClasses)
         }
 
         @Test
         fun `keystore construction should stay in keystore adapter`() {
             noClasses().that().resideOutsideOfPackage(path(ADAPTER_ROOT, KEYSTORE_ADAPTER))
-                .should().dependOnClassesThat().haveFullyQualifiedName("java.security.KeyStore")
+                .should()
+                .dependOnClassesThat()
+                .haveFullyQualifiedName("java.security.KeyStore")
                 .check(passbirdClasses)
         }
 
         @Test
         fun `process exit should stay in system operation`() {
             noClasses().that(areNotSystemOperation())
-                .should().callMethod(System::class.java, "exit", Int::class.javaPrimitiveType)
+                .should()
+                .callMethod(System::class.java, "exit", Int::class.javaPrimitiveType)
                 .check(passbirdClasses)
         }
     }
@@ -202,7 +218,10 @@ class PassbirdTest {
         @Test
         fun `no functions outside of main should use main functions`() {
             methods().that().haveNameMatching("^main.*")
-                .should().onlyBeCalled().byClassesThat().haveNameMatching(".*MainKt$")
+                .should()
+                .onlyBeCalled()
+                .byClassesThat()
+                .haveNameMatching(".*MainKt$")
                 .check(passbirdClasses)
         }
     }
@@ -213,8 +232,10 @@ class PassbirdTest {
         fun `adapter port implementations should be in adapter packages`() {
             classes().that()
                 .areAssignableTo(JavaClass.Predicates.INTERFACES.and(simpleNameEndingWith("AdapterPort")))
-                .and().areNotInterfaces()
-                .should().resideInAPackage(path(ADAPTER_ROOT))
+                .and()
+                .areNotInterfaces()
+                .should()
+                .resideInAPackage(path(ADAPTER_ROOT))
                 .check(passbirdClasses)
         }
 
@@ -229,16 +250,22 @@ class PassbirdTest {
         @Test
         fun `password tree persistence should not depend on nest service`() {
             noClasses().that().haveFullyQualifiedName("$DOMAIN_SERVICES.password.tree.NestingGround")
-                .or().haveFullyQualifiedName("$ADAPTER_ROOT.passwordtree.PasswordTreeReader")
-                .or().haveFullyQualifiedName("$ADAPTER_ROOT.passwordtree.PasswordTreeWriter")
-                .should().dependOnClassesThat().haveFullyQualifiedName("$DOMAIN_SERVICES.nest.NestService")
+                .or()
+                .haveFullyQualifiedName("$ADAPTER_ROOT.passwordtree.PasswordTreeReader")
+                .or()
+                .haveFullyQualifiedName("$ADAPTER_ROOT.passwordtree.PasswordTreeWriter")
+                .should()
+                .dependOnClassesThat()
+                .haveFullyQualifiedName("$DOMAIN_SERVICES.nest.NestService")
                 .check(passbirdClasses)
         }
 
         @Test
         fun `nest service should not depend on egg repository`() {
             noClasses().that().haveFullyQualifiedName("$DOMAIN_SERVICES.nest.NestingGroundService")
-                .should().dependOnClassesThat().haveFullyQualifiedName("$DOMAIN_SERVICES.password.tree.EggRepository")
+                .should()
+                .dependOnClassesThat()
+                .haveFullyQualifiedName("$DOMAIN_SERVICES.password.tree.EggRepository")
                 .check(passbirdClasses)
         }
     }
@@ -248,7 +275,9 @@ class PassbirdTest {
         @Test
         fun `repositories should only be accessed from domain services`() {
             classes().that().areAssignableTo(Repository::class.java)
-                .should().onlyBeAccessed().byClassesThat(areDomainServicesOrCompositionRoots())
+                .should()
+                .onlyBeAccessed()
+                .byClassesThat(areDomainServicesOrCompositionRoots())
                 .check(passbirdClasses)
         }
     }
@@ -258,42 +287,50 @@ class PassbirdTest {
         @Test
         fun `ddd package should only contain interfaces and abstract classes`() {
             classes().that().resideInAPackage(path(DOMAIN_MODELS, "ddd"))
-                .should().beInterfaces().orShould().haveModifier(JavaModifier.ABSTRACT)
+                .should()
+                .beInterfaces()
+                .orShould()
+                .haveModifier(JavaModifier.ABSTRACT)
                 .check(passbirdClasses)
         }
 
         @Test
         fun `aggregate roots should reside in domain model package`() {
             classes().that().areAssignableTo(AggregateRoot::class.java).and().areNotInterfaces()
-                .should().resideInAPackage(path(DOMAIN_MODELS))
+                .should()
+                .resideInAPackage(path(DOMAIN_MODELS))
                 .check(passbirdClasses)
         }
 
         @Test
         fun `domain entities should reside in domain model package`() {
             classes().that().areAssignableTo(DomainEntity::class.java).and().areNotInterfaces()
-                .should().resideInAPackage(path(DOMAIN_MODELS))
+                .should()
+                .resideInAPackage(path(DOMAIN_MODELS))
                 .check(passbirdClasses)
         }
 
         @Test
         fun `value objects should reside in domain model package`() {
             classes().that().areAssignableTo(ValueObject::class.java).and().areNotInterfaces()
-                .should().resideInAPackage(path(DOMAIN_MODELS))
+                .should()
+                .resideInAPackage(path(DOMAIN_MODELS))
                 .check(passbirdClasses)
         }
 
         @Test
         fun `repositories should reside in domain model package`() {
             classes().that().areAssignableTo(Repository::class.java).and().areNotInterfaces()
-                .should().resideInAPackage(path(DOMAIN_SERVICES))
+                .should()
+                .resideInAPackage(path(DOMAIN_SERVICES))
                 .check(passbirdClasses)
         }
 
         @Test
         fun `domain events should reside in domain model event package`() {
             classes().that().areAssignableTo(DomainEvent::class.java).and().areNotInterfaces()
-                .should().resideInAPackage(path(DOMAIN_MODELS, "event"))
+                .should()
+                .resideInAPackage(path(DOMAIN_MODELS, "event"))
                 .check(passbirdClasses)
         }
 
@@ -315,15 +352,18 @@ class PassbirdTest {
         @Test
         fun `command handlers should use typed command handler contract`() {
             classes().that().areAssignableTo(CommandHandler::class.java).and().areNotInterfaces()
-                .should().beAssignableTo(TypedCommandHandler::class.java)
+                .should()
+                .beAssignableTo(TypedCommandHandler::class.java)
                 .check(passbirdClasses)
         }
 
         @Test
         fun `event handlers should expose direct handle entrypoint`() {
             methods().that().areDeclaredInClassesThat().areAssignableTo(EventHandler::class.java)
-                .and().haveNameMatching("^handle$")
-                .should().bePublic()
+                .and()
+                .haveNameMatching("^handle$")
+                .should()
+                .bePublic()
                 .check(passbirdClasses)
         }
     }
@@ -350,7 +390,9 @@ class PassbirdTest {
 }
 
 private fun noProductionClassesExceptOptionBridgeShouldDependOnOptional(): ArchRule = noClasses().that(areNotTheOptionalBridge())
-    .should().dependOnClassesThat().haveFullyQualifiedName("java.util.Optional")
+    .should()
+    .dependOnClassesThat()
+    .haveFullyQualifiedName("java.util.Optional")
 
 private fun noClassesMayHaveNameEndingWithImpl(): ArchRule = noClasses().should().haveSimpleNameEndingWith("Impl")
 

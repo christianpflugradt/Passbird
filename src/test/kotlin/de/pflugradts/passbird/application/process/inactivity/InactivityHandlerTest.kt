@@ -43,7 +43,13 @@ class InactivityHandlerTest {
     @Test
     fun `should request termination when inactivity limit is exceeded`() {
         // given
-        val inactivityHandler = InactivityHandler(commandBus, configuration, inactivityTerminationSignal, systemOperation)
+        val inactivityHandler =
+            InactivityHandler(
+                commandBus = commandBus,
+                configuration = configuration,
+                inactivityTerminationSignal = inactivityTerminationSignal,
+                systemOperation = systemOperation,
+            )
         inactivityHandler.registerInteraction()
 
         // when
@@ -59,7 +65,13 @@ class InactivityHandlerTest {
     @Test
     fun `should not request termination when inactivity limit is not exceeded`() {
         // given
-        val inactivityHandler = InactivityHandler(commandBus, configuration, inactivityTerminationSignal, systemOperation)
+        val inactivityHandler =
+            InactivityHandler(
+                commandBus = commandBus,
+                configuration = configuration,
+                inactivityTerminationSignal = inactivityTerminationSignal,
+                systemOperation = systemOperation,
+            )
         inactivityHandler.registerInteraction()
 
         // when
@@ -75,7 +87,13 @@ class InactivityHandlerTest {
     @Test
     fun `should send quit command when pending termination is handled`() {
         // given
-        val inactivityHandler = InactivityHandler(commandBus, configuration, inactivityTerminationSignal, systemOperation)
+        val inactivityHandler =
+            InactivityHandler(
+                commandBus = commandBus,
+                configuration = configuration,
+                inactivityTerminationSignal = inactivityTerminationSignal,
+                systemOperation = systemOperation,
+            )
         val commandSlot = slot<QuitCommand>()
         inactivityTerminationSignal.request()
 
@@ -92,7 +110,13 @@ class InactivityHandlerTest {
     @Test
     fun `should handle pending termination only once`() {
         // given
-        val inactivityHandler = InactivityHandler(commandBus, configuration, inactivityTerminationSignal, systemOperation)
+        val inactivityHandler =
+            InactivityHandler(
+                commandBus = commandBus,
+                configuration = configuration,
+                inactivityTerminationSignal = inactivityTerminationSignal,
+                systemOperation = systemOperation,
+            )
         inactivityTerminationSignal.request()
 
         // when

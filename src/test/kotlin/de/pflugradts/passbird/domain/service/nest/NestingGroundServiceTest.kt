@@ -3,6 +3,7 @@ package de.pflugradts.passbird.domain.service.nest
 import de.pflugradts.kotlinextensions.TryResult.Companion.failure
 import de.pflugradts.kotlinextensions.TryResult.Companion.success
 import de.pflugradts.passbird.domain.model.nest.Nest.Companion.DEFAULT
+import de.pflugradts.passbird.domain.model.shell.Shell
 import de.pflugradts.passbird.domain.model.shell.Shell.Companion.emptyShell
 import de.pflugradts.passbird.domain.model.shell.Shell.Companion.shellOf
 import de.pflugradts.passbird.domain.model.slot.Slot
@@ -40,13 +41,23 @@ class NestingGroundServiceTest {
     private val eventRegistry = mockk<EventRegistry>(relaxed = true)
     private val nestStateMover = mockk<NestStateMover>(relaxed = true)
     private val nestingGroundService =
-        NestingGroundService(passwordTreeAdapterPort, passwordTreeSyncService, eventRegistry, nestStateMover)
+        NestingGroundService(
+            passwordTreeAdapterPort = passwordTreeAdapterPort,
+            passwordTreeSyncService = passwordTreeSyncService,
+            eventRegistry = eventRegistry,
+            nestStateMover = nestStateMover,
+        )
 
     // @verifies REQ-0013
     @Test
     fun `should have 9 empty nest slots upon initialisation`() {
         // given / when
-        val actual = NestingGroundService(mockk(relaxed = true), passwordTreeSyncService, eventRegistry, nestStateMover)
+        val actual = NestingGroundService(
+            passwordTreeAdapterPort = mockk(relaxed = true),
+            passwordTreeSyncService = passwordTreeSyncService,
+            eventRegistry = eventRegistry,
+            nestStateMover = nestStateMover,
+        )
             .populateAndList(emptyList())
 
         // then
@@ -60,9 +71,9 @@ class NestingGroundServiceTest {
         val actual = nestingGroundService.all().toList()
 
         // then
-        intArrayOf(1, 3, 7).forEach {
-            expectThat(actual[it].isPresent).isTrue()
-            expectThat(actual[it].get().viewNestId()) isEqualTo restoredNests[it]
+        intArrayOf(1, 3, 7).forEach { element ->
+            expectThat(actual[element].isPresent).isTrue()
+            expectThat(actual[element].get().viewNestId()) isEqualTo restoredNests[element]
         }
         intArrayOf(0, 2, 4, 5, 6, 8).forEach { expectThat(actual[it].isPresent).isFalse() }
         verify(exactly = 1) { passwordTreeAdapterPort.restore() }
@@ -82,9 +93,9 @@ class NestingGroundServiceTest {
         val actual = nestingGroundService.all().toList()
 
         // then
-        intArrayOf(1, 3, 7).forEach {
-            expectThat(actual[it].isPresent).isTrue()
-            expectThat(actual[it].get().viewNestId()) isEqualTo nestShells[it]
+        intArrayOf(1, 3, 7).forEach { element ->
+            expectThat(actual[element].isPresent).isTrue()
+            expectThat(actual[element].get().viewNestId()) isEqualTo nestShells[element]
         }
         intArrayOf(0, 2, 4, 5, 6, 8).forEach { expectThat(actual[it].isPresent).isFalse() }
     }
@@ -242,6 +253,6 @@ class NestingGroundServiceTest {
     }
 }
 
-private fun NestingGroundService.populateAndList(nestShells: List<de.pflugradts.passbird.domain.model.shell.Shell>) = apply {
+private fun NestingGroundService.populateAndList(nestShells: List<Shell>) = apply {
     populate(nestShells)
 }.all().toList()

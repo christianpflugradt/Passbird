@@ -26,7 +26,6 @@ import org.junit.jupiter.api.Test
 import strikt.api.expectThat
 import strikt.assertions.isA
 import strikt.assertions.isEqualTo
-import strikt.assertions.isFalse
 import strikt.assertions.isNotNull
 import strikt.assertions.isTrue
 import java.io.IOException
@@ -39,11 +38,11 @@ class PutPasswordServiceTest {
     private val eventRegistry = mockk<EventRegistry>(relaxed = true)
     private val nestService = createNestServiceForTesting()
     private val passwordService = PutPasswordService(
-        cryptoProvider,
-        eggRepository,
-        eventRegistry,
-        MemoryUpdateControl(),
-        nestService,
+        cryptoProvider = cryptoProvider,
+        eggRepository = eggRepository,
+        eventRegistry = eventRegistry,
+        memoryUpdateControl = MemoryUpdateControl(),
+        nestService = nestService,
     )
 
     @Nested
@@ -155,7 +154,7 @@ class PutPasswordServiceTest {
         verify(exactly = 1) { cryptoProvider.encrypt(newPassword) }
         verify(exactly = 1) { eggRepository.sync() }
         verify(exactly = 1) { eventRegistry.processEvents() }
-        expectThat(passwordService.find(eggIdShell = existingEggId).orNull()?.viewPassword()?.fakeDec()) isEqualTo newPassword
+        expectThat(passwordService.find(eggIdShell = existingEggId).orNull()?.run { viewPassword().fakeDec() }) isEqualTo newPassword
     }
 
     // @verifies REQ-0010
@@ -177,11 +176,11 @@ class PutPasswordServiceTest {
             eventRegistry = eventRegistry,
         )
         val passwordService = PutPasswordService(
-            cryptoProvider,
-            failingEggRepository,
-            eventRegistry,
-            MemoryUpdateControl(),
-            nestService,
+            cryptoProvider = cryptoProvider,
+            eggRepository = failingEggRepository,
+            eventRegistry = eventRegistry,
+            memoryUpdateControl = MemoryUpdateControl(),
+            nestService = nestService,
         )
         fakeCryptoProvider(instance = cryptoProvider)
 
@@ -194,7 +193,7 @@ class PutPasswordServiceTest {
         verify(exactly = 1) { passwordTreeAdapterPort.sync(any()) }
         verify(exactly = 0) { eventRegistry.processEvents() }
         verify(atLeast = 1) { eventRegistry.clearEvents() }
-        expectThat(passwordService.find(eggIdShell = existingEggId).orNull()?.viewPassword()?.fakeDec()) isEqualTo originalPassword
+        expectThat(passwordService.find(eggIdShell = existingEggId).orNull()?.run { viewPassword().fakeDec() }) isEqualTo originalPassword
     }
 
     // @verifies REQ-0054
@@ -267,7 +266,7 @@ class PutPasswordServiceTest {
         val structure = shellOf("structureA")
 
         // when
-        passwordService.putProtein(eggId, Slot.S1, type, structure)
+        passwordService.putProtein(eggIdShell = eggId, slot = Slot.S1, typeShell = type, structureShell = structure)
 
         // then
         verify(exactly = 1) { cryptoProvider.encrypt(type) }
@@ -314,7 +313,7 @@ class PutPasswordServiceTest {
         val structure = shellOf("structureB")
 
         // when
-        passwordService.putProtein(missingEggId, Slot.S2, type, structure)
+        passwordService.putProtein(eggIdShell = missingEggId, slot = Slot.S2, typeShell = type, structureShell = structure)
 
         // then
         verify(exactly = 0) { cryptoProvider.encrypt(type) }

@@ -27,7 +27,12 @@ class UseMemoryCommandTest {
     private val mockedInputHandler = mockk<InputHandler>()
     private val commandExecutionTracker = CommandExecutionTracker()
     private val useMemoryCommandHandler =
-        UseMemoryCommandHandler({ mockedInputHandler }, passwordService, userInterfaceAdapterPort, commandExecutionTracker)
+        UseMemoryCommandHandler(
+            inputHandler = { mockedInputHandler },
+            passwordService = passwordService,
+            userInterfaceAdapterPort = userInterfaceAdapterPort,
+            commandExecutionTracker = commandExecutionTracker,
+        )
     private val inputHandler = createInputHandlerFor(useMemoryCommandHandler, commandExecutionTracker)
 
     @Test

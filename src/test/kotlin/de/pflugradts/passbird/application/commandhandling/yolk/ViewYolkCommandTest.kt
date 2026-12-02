@@ -39,12 +39,18 @@ class ViewYolkCommandTest {
     private val passwordService = mockk<PasswordService>()
     private val systemOperation = mockk<SystemOperation>()
     private val commandExecutionTracker = CommandExecutionTracker()
-    private val liveYolkView = LiveYolkView(configuration, clipboardAdapterPort, userInterfaceAdapterPort, systemOperation)
+    private val liveYolkView =
+        LiveYolkView(
+            configuration = configuration,
+            clipboardAdapterPort = clipboardAdapterPort,
+            userInterfaceAdapterPort = userInterfaceAdapterPort,
+            systemOperation = systemOperation,
+        )
     private val viewYolkCommandHandler = ViewYolkCommandHandler(
-        passwordService,
-        userInterfaceAdapterPort,
-        liveYolkView,
-        commandExecutionTracker,
+        passwordService = passwordService,
+        userInterfaceAdapterPort = userInterfaceAdapterPort,
+        liveYolkView = liveYolkView,
+        commandExecutionTracker = commandExecutionTracker,
     )
     private val inputHandler = createInputHandlerFor(viewYolkCommandHandler, commandExecutionTracker)
 
@@ -155,7 +161,7 @@ class ViewYolkCommandTest {
         inputHandler.handleInput(inputOf(shellOf("yegg")))
 
         verify(exactly = 1) {
-            userInterfaceAdapterPort.send(match { it.shell.asString() == "Yolk not found - Operation aborted." })
+            userInterfaceAdapterPort.send(match<Output> { it.shell.asString() == "Yolk not found - Operation aborted." })
         }
         verify(exactly = 0) { userInterfaceAdapterPort.startEphemeralLine(any()) }
         verify(exactly = 0) { clipboardAdapterPort.post(any()) }
@@ -168,7 +174,7 @@ class ViewYolkCommandTest {
 
         inputHandler.handleInput(inputOf(shellOf("yegg")))
 
-        verify(exactly = 0) { userInterfaceAdapterPort.send(any()) }
+        verify(exactly = 0) { userInterfaceAdapterPort.send(any<Output>()) }
         verify(exactly = 0) { userInterfaceAdapterPort.startEphemeralLine(any()) }
         verify(exactly = 0) { clipboardAdapterPort.post(any()) }
     }

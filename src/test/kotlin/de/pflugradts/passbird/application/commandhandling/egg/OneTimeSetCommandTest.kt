@@ -39,7 +39,13 @@ class OneTimeSetCommandTest {
     private val passwordProvider = mockk<PasswordProvider>()
     private val commandExecutionTracker = CommandExecutionTracker()
     private val oneTimeSetCommandHandler =
-        OneTimeSetCommandHandler(configuration, passwordService, passwordProvider, userInterfaceAdapterPort, commandExecutionTracker)
+        OneTimeSetCommandHandler(
+            configuration = configuration,
+            passwordService = passwordService,
+            passwordProvider = passwordProvider,
+            userInterfaceAdapterPort = userInterfaceAdapterPort,
+            commandExecutionTracker = commandExecutionTracker,
+        )
     private val inputHandler = createInputHandlerFor(oneTimeSetCommandHandler, commandExecutionTracker)
 
     // @verifies REQ-0015

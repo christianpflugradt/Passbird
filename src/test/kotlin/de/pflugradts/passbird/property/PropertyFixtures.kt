@@ -14,13 +14,11 @@ import de.pflugradts.passbird.domain.model.shell.MIN_ASCII_VALUE
 import de.pflugradts.passbird.domain.model.shell.Shell
 import de.pflugradts.passbird.domain.model.shell.Shell.Companion.emptyShell
 import de.pflugradts.passbird.domain.model.shell.Shell.Companion.shellOf
-import de.pflugradts.passbird.domain.model.shell.ShellPair
 import de.pflugradts.passbird.domain.model.slot.Slot
 import de.pflugradts.passbird.domain.model.slot.Slots
 import de.pflugradts.passbird.domain.service.nest.NestService
 import de.pflugradts.passbird.domain.service.password.encryption.CryptoProvider
 import de.pflugradts.passbird.domain.service.password.tree.EggStreamSupplier
-import de.pflugradts.passbird.domain.service.password.tree.emptyMemory
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.bind
 import io.kotest.property.arbitrary.boolean
@@ -102,7 +100,9 @@ fun byteContents(): Arb<List<Byte>> = Arb.list(Arb.byte(), 0..128)
 
 fun PasswordTreeFixture.toEggStreamSupplier(cryptoProvider: CryptoProvider): EggStreamSupplier {
     val eggs = eggs.map { egg -> egg.toEgg(cryptoProvider) }
-    return EggStreamSupplier({ eggs.stream() }, toMemoryMap(cryptoProvider), toFavoriteMap(cryptoProvider), toNestShells())
+    return EggStreamSupplier(delegate = {
+        eggs.stream()
+    }, memory = toMemoryMap(cryptoProvider), favorites = toFavoriteMap(cryptoProvider), nests = toNestShells())
 }
 
 fun PasswordTreeFixture.populateNests(nestService: NestService) {
@@ -115,7 +115,9 @@ fun normalizeExplicitNests(nestService: NestService): Map<Slot, String> = Slot.e
     .filterNot { it == Slot.DEFAULT }
     .mapNotNull { slot ->
         nestService.atNestSlot(slot).orNull()?.let { slot to it.viewNestId().asString() }
-    }.toMap().toSortedMap(compareBy(Slot::index))
+    }
+    .toMap()
+    .toSortedMap(compareBy(Slot::index))
 
 fun normalizeExplicitNests(nestShells: List<Shell>): Map<Slot, String> = nestShells.mapIndexedNotNull { index, nestShell ->
     nestShell.takeUnless(Shell::isEmpty)?.let { Slot.slotAt(index + 1) to it.asString() }
@@ -189,9 +191,9 @@ fun normalizePasswordInfoMap(passwordInfoMap: PasswordInfoMap): ExchangeFixture 
                     eggId = passwordInfo.first.first.asString(),
                     password = passwordInfo.first.second.asString(),
                     proteins = passwordInfo.second.mapIndexedNotNull { index, shellPair ->
-                        shellPair.takeUnless { it == emptyProteinPair }?.let {
+                        shellPair.takeUnless { it == emptyProteinPair }?.let { value ->
                             Slot.slotAt(index) to
-                                (it.first.asString() to it.second.asString())
+                                (value.first.asString() to value.second.asString())
                         }
                     }.toMap().toSortedMap(compareBy(Slot::index)),
                 )
@@ -218,15 +220,23 @@ private fun exchangeSlots(): Arb<List<Slot>> = slotSubsets(Slot.entries, 1..Slot
 private fun plainEggs(slots: List<Slot>): Arb<List<PlainEggData>> = Arb.list(plainEggData(slots), 0..12)
 
 private fun plainEggData(slots: List<Slot>): Arb<PlainEggData> = Arb.bind(
-    Arb.element(slots),
-    textValues(),
-    passwordValues(),
-    proteinEntries(),
-    yolkEntries(),
-    Arb.boolean(),
-    Arb.int(1..30_000),
+    genA = Arb.element(slots),
+    genB = textValues(),
+    genC = passwordValues(),
+    genD = proteinEntries(),
+    genE = yolkEntries(),
+    genF = Arb.boolean(),
+    genG = Arb.int(1..30_000),
 ) { slot, eggId, password, proteins, yolk, trashed, deletionEpochDay ->
-    PlainEggData(slot, eggId, password, proteins, yolk, trashed, if (trashed) deletionEpochDay else 0)
+    PlainEggData(
+        nestSlot = slot,
+        eggId = eggId,
+        password = password,
+        proteins = proteins,
+        yolk = yolk,
+        trashed = trashed,
+        deletionEpochDay = if (trashed) deletionEpochDay else 0,
+    )
 }
 
 private fun memoryEntries(): Arb<Map<MemoryCell, String>> = Arb.set(Arb.element(allMemoryCells), 0..12).flatMap { generatedCells ->
@@ -268,13 +278,13 @@ private fun PasswordTreeFixture.toNestShells() = Slot.entries
 private fun nonEmptyProteinPairs(): Arb<Pair<String, String>> = Arb.bind(nonEmptyTextValues(), nonEmptyTextValues(), ::Pair)
 
 private fun yolkEntries(): Arb<PlainYolkData?> = Arb.bind(
-    Arb.boolean(),
-    nonEmptyTextValues(),
-    Arb.element("SHA1", "SHA256", "SHA512"),
-    Arb.element(6, 8),
-    Arb.element(30, 45, 60),
+    genA = Arb.boolean(),
+    genB = nonEmptyTextValues(),
+    genC = Arb.element("SHA1", "SHA256", "SHA512"),
+    genD = Arb.element(6, 8),
+    genE = Arb.element(30, 45, 60),
 ) { present, secret, algorithm, digits, periodSeconds ->
-    if (present) PlainYolkData(secret, algorithm, digits, periodSeconds) else null
+    if (present) PlainYolkData(secret = secret, algorithm = algorithm, digits = digits, periodSeconds = periodSeconds) else null
 }
 
 private fun nonBlankTextValues(): Arb<String> = Arb.bind(
@@ -293,24 +303,26 @@ private fun eggIdValues(): Arb<String> = Arb.bind(
     Arb.string(0..15, EGG_ID_REMAINING_CHARACTERS),
 ) { first, remaining -> "$first$remaining" }
 
-private fun PlainEggData.toEgg(cryptoProvider: CryptoProvider): Egg = createEgg(
-    slot = nestSlot,
-    eggIdShell = cryptoProvider.encrypt(shellOf(eggId)),
-    passwordShell = cryptoProvider.encrypt(shellOf(password)),
-    trashed = trashed,
-    deletionEpochDay = deletionEpochDay,
-).apply {
-    this@toEgg.proteins.forEach { (slot, protein) ->
-        updateProtein(slot, cryptoProvider.encrypt(shellOf(protein.first)), cryptoProvider.encrypt(shellOf(protein.second)))
+private fun PlainEggData.toEgg(cryptoProvider: CryptoProvider): Egg {
+    val egg = createEgg(
+        slot = nestSlot,
+        eggIdShell = cryptoProvider.encrypt(shellOf(eggId)),
+        passwordShell = cryptoProvider.encrypt(shellOf(password)),
+        trashed = trashed,
+        deletionEpochDay = deletionEpochDay,
+    )
+    proteins.forEach { (slot, protein) ->
+        egg.updateProtein(slot, cryptoProvider.encrypt(shellOf(protein.first)), cryptoProvider.encrypt(shellOf(protein.second)))
     }
-    this@toEgg.yolk?.let { yolk ->
-        updateYolk(
-            cryptoProvider.encrypt(shellOf(yolk.secret)),
-            yolk.algorithm,
-            yolk.digits,
-            yolk.periodSeconds,
+    yolk?.let { value ->
+        egg.updateYolk(
+            secret = cryptoProvider.encrypt(shellOf(value.secret)),
+            algorithm = value.algorithm,
+            digits = value.digits,
+            periodSeconds = value.periodSeconds,
         )
     }
+    return egg
 }
 
 private fun PasswordTreeFixture.toMemoryMap(cryptoProvider: CryptoProvider): MemoryMap = Slots<EggIdMemory>().apply {
@@ -327,17 +339,15 @@ private fun PasswordTreeFixture.toFavoriteMap(cryptoProvider: CryptoProvider): F
 
 private fun PasswordTreeFixture.toEggIdMemory(nestSlot: Slot, cryptoProvider: CryptoProvider): EggIdMemory = EggIdMemory().apply {
     Slot.entries.forEach { memorySlot ->
-        memory[MemoryCell(nestSlot, memorySlot)]?.let { eggId ->
-            this[memorySlot].set(cryptoProvider.encrypt(shellOf(eggId)))
-        }
+        val eggId = memory[MemoryCell(nestSlot, memorySlot)]
+        if (eggId != null) this[memorySlot].set(cryptoProvider.encrypt(shellOf(eggId)))
     }
 }
 
 private fun PasswordTreeFixture.toEggIdFavorites(nestSlot: Slot, cryptoProvider: CryptoProvider): EggIdFavorites = EggIdFavorites().apply {
     Slot.entries.forEach { favoriteSlot ->
-        favorites[FavoriteCell(nestSlot, favoriteSlot)]?.let { eggId ->
-            assign(favoriteSlot, cryptoProvider.encrypt(shellOf(eggId)))
-        }
+        val eggId = favorites[FavoriteCell(nestSlot, favoriteSlot)]
+        if (eggId != null) assign(favoriteSlot, cryptoProvider.encrypt(shellOf(eggId)))
     }
 }
 
@@ -352,8 +362,8 @@ private fun PlainPasswordInfoData.toPasswordInfo() = PasswordInfo(
 
 private val ALLOWED_TEXT_CHARACTERS = (MIN_ASCII_VALUE..MAX_ASCII_VALUE).map(Int::toChar).joinToString("")
 private val NON_BLANK_TEXT_CHARACTERS = ALLOWED_TEXT_CHARACTERS.filterNot(Char::isWhitespace)
-private val EGG_ID_FIRST_CHARACTERS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
-private val EGG_ID_REMAINING_CHARACTERS = EGG_ID_FIRST_CHARACTERS + "0123456789"
+private const val EGG_ID_FIRST_CHARACTERS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
+private const val EGG_ID_REMAINING_CHARACTERS = EGG_ID_FIRST_CHARACTERS + "0123456789"
 private val nonDefaultSlotEntries = Slot.entries.filterNot { it == Slot.DEFAULT }
 private val allFavoriteCells = Slot.entries.flatMap { nestSlot ->
     Slot.entries.map { favoriteSlot -> FavoriteCell(nestSlot, favoriteSlot) }

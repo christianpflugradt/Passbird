@@ -112,7 +112,8 @@ class OutputTest {
             val output = outputOf(shellOf("abc"))
 
             // when
-            val actual = output.equals(null)
+            val other: Any? = null
+            val actual = output.equals(other)
 
             // then
             expectThat(actual).isFalse()

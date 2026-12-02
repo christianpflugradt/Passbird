@@ -120,7 +120,8 @@ class EggIdTest {
             val eggId = createEggId(shellOf("abc").fakeEnc())
 
             // when
-            val actual = eggId.equals(null)
+            val other: Any? = null
+            val actual = eggId.equals(other)
 
             // then
             expectThat(actual).isFalse()

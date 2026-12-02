@@ -24,10 +24,10 @@ class FavoritePasswordServiceTest {
     private val eggRepository = mockk<EggRepository>()
     private val eventRegistry = mockk<EventRegistry>(relaxed = true)
     private val favoritePasswordService = FavoritePasswordService(
-        cryptoProvider,
-        eggRepository,
-        eventRegistry,
-        MemoryUpdateControl(),
+        cryptoProvider = cryptoProvider,
+        eggRepository = eggRepository,
+        eventRegistry = eventRegistry,
+        memoryUpdateControl = MemoryUpdateControl(),
     )
 
     @Test

@@ -10,13 +10,13 @@ class PasswordTreePayloadValidationTest {
 
     @Test
     fun `should accept payload envelope at minimum supported size`() {
-        validatePayloadEnvelope(ByteArray(signatureSize() + checksumBytes()))
+        validatePayloadEnvelope(ByteArray(signatureSize() + CHECKSUM_BYTES))
     }
 
     @Test
     fun `should reject payload envelope smaller than signature and checksum`() {
         assertThrows<IllegalStateException> {
-            validatePayloadEnvelope(ByteArray(signatureSize() + checksumBytes() - 1))
+            validatePayloadEnvelope(ByteArray(signatureSize() + CHECKSUM_BYTES - 1))
         }
     }
 
@@ -65,13 +65,13 @@ class PasswordTreePayloadValidationTest {
         val bytes = byteArrayOf(9, 8, 7, 6, 5)
 
         assertThrows<IllegalStateException> {
-            readPayloadBytes(bytes, 3, 3, bytes.size)
+            readPayloadBytes(bytes = bytes, offset = 3, size = 3, limitExclusive = bytes.size)
         }
     }
 
     @Test
     fun `should accept payload range that ends exactly at exclusive limit`() {
-        validatePayloadRange(byteArrayOf(1, 2, 3, 4), offset = 1, size = 3, limitExclusive = 4)
+        validatePayloadRange(bytes = byteArrayOf(1, 2, 3, 4), offset = 1, size = 3, limitExclusive = 4)
     }
 
     @Test
@@ -81,9 +81,9 @@ class PasswordTreePayloadValidationTest {
         listOf(
             { validatePayloadRange(bytes, offset = -1, size = 1) },
             { validatePayloadRange(bytes, offset = 0, size = -1) },
-            { validatePayloadRange(bytes, offset = 0, size = 1, limitExclusive = -1) },
-            { validatePayloadRange(bytes, offset = 0, size = 1, limitExclusive = bytes.size + 1) },
-            { validatePayloadRange(bytes, offset = 3, size = 2, limitExclusive = bytes.size) },
+            { validatePayloadRange(bytes = bytes, offset = 0, size = 1, limitExclusive = -1) },
+            { validatePayloadRange(bytes = bytes, offset = 0, size = 1, limitExclusive = bytes.size + 1) },
+            { validatePayloadRange(bytes = bytes, offset = 3, size = 2, limitExclusive = bytes.size) },
         ).forEach { invalidCall ->
             assertThrows<IllegalStateException> {
                 invalidCall()

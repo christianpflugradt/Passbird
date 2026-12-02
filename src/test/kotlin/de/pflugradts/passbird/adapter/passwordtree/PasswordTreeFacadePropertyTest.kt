@@ -8,7 +8,6 @@ import de.pflugradts.passbird.application.passwordtree.PasswordTreePayloadReader
 import de.pflugradts.passbird.application.passwordtree.PasswordTreePayloadWriter
 import de.pflugradts.passbird.application.security.createAesGcmCipherForTesting
 import de.pflugradts.passbird.application.util.SystemOperation
-import de.pflugradts.passbird.property.PasswordTreeFixture
 import de.pflugradts.passbird.property.normalizeEggs
 import de.pflugradts.passbird.property.normalizeExplicitNests
 import de.pflugradts.passbird.property.normalizeFavorites

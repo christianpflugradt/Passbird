@@ -4,7 +4,6 @@ import de.pflugradts.passbird.application.configuration.Configuration
 import de.pflugradts.passbird.application.security.fakeCryptoProvider
 import de.pflugradts.passbird.domain.model.egg.createEggForTesting
 import de.pflugradts.passbird.domain.model.event.EggNotFound
-import de.pflugradts.passbird.domain.model.nest.Nest.Companion.createNest
 import de.pflugradts.passbird.domain.model.shell.EncryptedShell
 import de.pflugradts.passbird.domain.model.shell.Shell.Companion.shellOf
 import de.pflugradts.passbird.domain.model.shell.fakeDec
@@ -17,7 +16,6 @@ import de.pflugradts.passbird.domain.service.nest.createNestServiceForTesting
 import de.pflugradts.passbird.domain.service.password.encryption.CryptoProvider
 import de.pflugradts.passbird.domain.service.password.tree.EggRepository
 import de.pflugradts.passbird.domain.service.password.tree.fakeEggRepository
-import io.mockk.Called
 import io.mockk.mockk
 import io.mockk.slot
 import io.mockk.verify
@@ -35,12 +33,12 @@ class DiscardPasswordServiceTest {
     private val eventRegistry = mockk<EventRegistry>(relaxed = true)
     private val nestService = createNestServiceForTesting()
     private val passwordService = DiscardPasswordService(
-        cryptoProvider,
-        eggRepository,
-        eventRegistry,
-        MemoryUpdateControl(),
-        { Configuration.Trash().retentionDays },
-        nestService,
+        cryptoProvider = cryptoProvider,
+        eggRepository = eggRepository,
+        eventRegistry = eventRegistry,
+        memoryUpdateControl = MemoryUpdateControl(),
+        trashRetentionDaysSupplier = { Configuration.Trash().retentionDays },
+        nestService = nestService,
         currentEpochDaySupplier = { 100 },
     )
 
@@ -275,12 +273,12 @@ class DiscardPasswordServiceTest {
     fun `should clean up trashed eggs older than retention`() {
         // given
         val passwordService = DiscardPasswordService(
-            cryptoProvider,
-            eggRepository,
-            eventRegistry,
-            MemoryUpdateControl(),
-            { 15 },
-            nestService,
+            cryptoProvider = cryptoProvider,
+            eggRepository = eggRepository,
+            eventRegistry = eventRegistry,
+            memoryUpdateControl = MemoryUpdateControl(),
+            trashRetentionDaysSupplier = { 15 },
+            nestService = nestService,
             currentEpochDaySupplier = { 100 },
         )
         val expiredEgg = createEggForTesting(withEggIdShell = shellOf("expired"), withTrashed = true, withDeletionEpochDay = 80)

@@ -41,11 +41,11 @@ class VaultCompatibilityTest {
             adapter = Configuration.Adapter(passwordTree = Configuration.PasswordTree(location = directory.toString())),
         )
         val reader = PasswordTreeReader(
-            systemOperation,
-            configuration,
-            cipher,
-            PasswordTreeEnvelope(),
-            PasswordTreePayloadReader(configuration, systemOperation),
+            systemOperation = systemOperation,
+            configuration = configuration,
+            cryptoProvider = cipher,
+            passwordTreeEnvelope = PasswordTreeEnvelope(),
+            passwordTreePayloadReader = PasswordTreePayloadReader(configuration, systemOperation),
         )
 
         val egg = reader.restore().get().toList().single()

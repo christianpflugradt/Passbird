@@ -7,6 +7,7 @@ import de.pflugradts.passbird.application.process.migration.MigrationRequest
 import de.pflugradts.passbird.application.process.migration.MigrationRunner
 import de.pflugradts.passbird.application.process.migration.PendingMigration
 import de.pflugradts.passbird.application.util.SystemOperation
+import de.pflugradts.passbird.domain.model.transfer.Output
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -55,7 +56,7 @@ class PassbirdMigrationTest {
                 ),
             )
         }
-        verify(exactly = 1) { userInterfaceAdapterPort.send(any()) }
+        verify(exactly = 1) { userInterfaceAdapterPort.send(any<Output>()) }
         verify(exactly = 1) { migrationAuthenticationService.invalidate() }
         verify(exactly = 1) { systemOperation.exit() }
     }
@@ -71,7 +72,7 @@ class PassbirdMigrationTest {
         // then
         verify(exactly = 0) { authenticatedMigrationLocator.detect() }
         verify(exactly = 0) { migrationRunner.run(any()) }
-        verify(exactly = 0) { userInterfaceAdapterPort.send(any()) }
+        verify(exactly = 0) { userInterfaceAdapterPort.send(any<Output>()) }
         verify(exactly = 1) { migrationAuthenticationService.invalidate() }
         verify(exactly = 1) { systemOperation.exit() }
     }
@@ -87,7 +88,7 @@ class PassbirdMigrationTest {
         assertThrows<IllegalStateException> {
             passbirdMigration.boot()
         }
-        verify(exactly = 0) { userInterfaceAdapterPort.send(any()) }
+        verify(exactly = 0) { userInterfaceAdapterPort.send(any<Output>()) }
         verify(exactly = 1) { migrationAuthenticationService.invalidate() }
         verify(exactly = 1) { systemOperation.exit() }
     }

@@ -48,7 +48,7 @@ class SlotTest {
 
     companion object {
         @JvmStatic
-        private fun providedNestSlotAssignments() = Stream.of(
+        fun providedNestSlotAssignments(): Stream<Arguments> = Stream.of(
             Arguments.of(S1, 1),
             Arguments.of(S2, 2),
             Arguments.of(S3, 3),

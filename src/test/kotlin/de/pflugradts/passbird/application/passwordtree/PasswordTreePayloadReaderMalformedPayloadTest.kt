@@ -13,6 +13,7 @@ import io.mockk.mockk
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
+import java.nio.ByteBuffer
 
 private const val PERSISTED_SLOT_ENTRIES = (Slot.CAPACITY + 1) * (Slot.CAPACITY + 1)
 
@@ -130,29 +131,24 @@ class PasswordTreePayloadReaderMalformedPayloadTest {
         )
     }
 
-    private fun ByteArray.withPayloadInt(offset: Int, value: Int) = copyOf().also {
-        copyInt(value, it, offset)
-        it.refreshChecksum()
+    private fun ByteArray.withPayloadInt(offset: Int, value: Int) = copyOf().also { copy ->
+        copyInt(value, copy, offset)
+        copy.refreshChecksum()
     }
 
     private fun ByteArray.withTrailingPartialRecord() =
-        (copyOfRange(0, size - checksumBytes()) + byteArrayOf(1) + copyOfRange(size - checksumBytes(), size)).also {
-            it.refreshChecksum()
-        }
+        (copyOfRange(0, size - CHECKSUM_BYTES) + byteArrayOf(1) + copyOfRange(size - CHECKSUM_BYTES, size)).apply { refreshChecksum() }
 
     private fun ByteArray.refreshChecksum() {
-        val checksumSource = copyOfRange(signatureSize(), size - checksumBytes())
+        val checksumSource = copyOfRange(signatureSize(), size - CHECKSUM_BYTES)
         try {
-            this[size - checksumBytes()] = checksum(checksumSource)
+            this[size - CHECKSUM_BYTES] = checksum(checksumSource)
         } finally {
             checksumSource.scramble()
         }
     }
 
-    private fun readTestInt(bytes: ByteArray, offset: Int) = ((bytes[offset].toInt() and 0xFF) shl 24) or
-        ((bytes[offset + 1].toInt() and 0xFF) shl 16) or
-        ((bytes[offset + 2].toInt() and 0xFF) shl 8) or
-        (bytes[offset + 3].toInt() and 0xFF)
+    private fun readTestInt(bytes: ByteArray, offset: Int) = ByteBuffer.wrap(bytes).getInt(offset)
 
     private data class EggOffsets(
         val nestSlot: Int,

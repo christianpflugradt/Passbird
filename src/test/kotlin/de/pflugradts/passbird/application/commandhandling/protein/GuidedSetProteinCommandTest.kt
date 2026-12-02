@@ -23,6 +23,7 @@ import de.pflugradts.passbird.domain.model.transfer.Input.Companion.inputOf
 import de.pflugradts.passbird.domain.model.transfer.Output
 import de.pflugradts.passbird.domain.service.fakePasswordService
 import de.pflugradts.passbird.domain.service.password.PasswordService
+import de.pflugradts.passbird.domain.service.password.ProteinEntry
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.spyk
@@ -42,11 +43,11 @@ class GuidedSetProteinCommandTest {
     private val passwordService = mockk<PasswordService>()
     private val commandExecutionTracker = CommandExecutionTracker()
     private val commandHandler = GuidedSetProteinCommandHandler(
-        configuration,
-        passwordService,
-        userInterfaceAdapterPort,
-        ProteinEventOutputControl(),
-        commandExecutionTracker,
+        configuration = configuration,
+        passwordService = passwordService,
+        userInterfaceAdapterPort = userInterfaceAdapterPort,
+        proteinEventOutputControl = ProteinEventOutputControl(),
+        commandExecutionTracker = commandExecutionTracker,
     )
     private val inputHandler = createInputHandlerFor(commandHandler, commandExecutionTracker)
 
@@ -76,8 +77,8 @@ class GuidedSetProteinCommandTest {
         val proteinEntries = mutableListOf<Triple<Slot, String, String>>()
         val outputs = mutableListOf<Output>()
         every { passwordService.putProteins(shellOf("EggId"), any()) } answers {
-            proteinEntries += secondArg<List<de.pflugradts.passbird.domain.service.password.ProteinEntry>>().map {
-                Triple(it.slot, it.typeShell.asString(), it.structureShell.asString())
+            proteinEntries += secondArg<List<ProteinEntry>>().map { element ->
+                Triple(element.slot, element.typeShell.asString(), element.structureShell.asString())
             }
             success(Unit)
         }
@@ -206,8 +207,8 @@ class GuidedSetProteinCommandTest {
         )
         val proteinEntries = mutableListOf<Pair<String, String>>()
         every { passwordService.putProteins(shellOf("EggId"), any()) } answers {
-            proteinEntries += secondArg<List<de.pflugradts.passbird.domain.service.password.ProteinEntry>>().map {
-                it.typeShell.asString() to it.structureShell.asString()
+            proteinEntries += secondArg<List<ProteinEntry>>().map { element ->
+                element.typeShell.asString() to element.structureShell.asString()
             }
             success(Unit)
         }
@@ -247,8 +248,8 @@ class GuidedSetProteinCommandTest {
         )
         val proteinEntries = mutableListOf<Pair<String, String>>()
         every { passwordService.putProteins(shellOf("EggId"), any()) } answers {
-            proteinEntries += secondArg<List<de.pflugradts.passbird.domain.service.password.ProteinEntry>>().map {
-                it.typeShell.asString() to it.structureShell.asString()
+            proteinEntries += secondArg<List<ProteinEntry>>().map { element ->
+                element.typeShell.asString() to element.structureShell.asString()
             }
             success(Unit)
         }
@@ -284,8 +285,8 @@ class GuidedSetProteinCommandTest {
         )
         val proteinEntries = mutableListOf<String>()
         every { passwordService.putProteins(shellOf("EggId"), any()) } answers {
-            proteinEntries += secondArg<List<de.pflugradts.passbird.domain.service.password.ProteinEntry>>().map {
-                it.structureShell.asString()
+            proteinEntries += secondArg<List<ProteinEntry>>().map { element ->
+                element.structureShell.asString()
             }
             success(Unit)
         }
@@ -326,8 +327,8 @@ class GuidedSetProteinCommandTest {
         )
         val proteinEntries = mutableListOf<String>()
         every { passwordService.putProteins(shellOf("EggId"), any()) } answers {
-            proteinEntries += secondArg<List<de.pflugradts.passbird.domain.service.password.ProteinEntry>>().map {
-                it.structureShell.asString()
+            proteinEntries += secondArg<List<ProteinEntry>>().map { element ->
+                element.structureShell.asString()
             }
             success(Unit)
         }
@@ -378,8 +379,8 @@ class GuidedSetProteinCommandTest {
         )
         val proteinEntries = mutableListOf<Triple<Slot, String, String>>()
         every { passwordService.putProteins(shellOf("EggId"), any()) } answers {
-            proteinEntries += secondArg<List<de.pflugradts.passbird.domain.service.password.ProteinEntry>>().map {
-                Triple(it.slot, it.typeShell.asString(), it.structureShell.asString())
+            proteinEntries += secondArg<List<ProteinEntry>>().map { element ->
+                Triple(element.slot, element.typeShell.asString(), element.structureShell.asString())
             }
             success(Unit)
         }
@@ -467,8 +468,8 @@ class GuidedSetProteinCommandTest {
         )
         val proteinEntries = mutableListOf<Triple<Slot, String, String>>()
         every { passwordService.putProteins(shellOf("EggId"), any()) } answers {
-            proteinEntries += secondArg<List<de.pflugradts.passbird.domain.service.password.ProteinEntry>>().map {
-                Triple(it.slot, it.typeShell.asString(), it.structureShell.asString())
+            proteinEntries += secondArg<List<ProteinEntry>>().map { element ->
+                Triple(element.slot, element.typeShell.asString(), element.structureShell.asString())
             }
             success(Unit)
         }
@@ -497,7 +498,7 @@ class GuidedSetProteinCommandTest {
         )
         val proteinEntries = mutableListOf<Slot>()
         every { passwordService.putProteins(shellOf("EggId"), any()) } answers {
-            proteinEntries.addAll(secondArg<List<de.pflugradts.passbird.domain.service.password.ProteinEntry>>().map { it.slot })
+            proteinEntries.addAll(secondArg<List<ProteinEntry>>().map { element -> element.slot })
             success(Unit)
         }
 

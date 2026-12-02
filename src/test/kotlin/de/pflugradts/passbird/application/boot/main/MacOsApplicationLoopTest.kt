@@ -49,9 +49,9 @@ class MacOsApplicationLoopTest {
         MacOsApplicationLoopGraph(
             osName = "Mac OS X",
             globalHotkeyBackend = GlobalHotkeyBackend.CARBON,
-            applicationLoopRunner = MacOsApplicationLoopRunner {
+            applicationLoopRunner = MacOsApplicationLoopRunner { argument ->
                 runnerCalls++
-                it()
+                argument()
             },
         ).run { executions++ }
 

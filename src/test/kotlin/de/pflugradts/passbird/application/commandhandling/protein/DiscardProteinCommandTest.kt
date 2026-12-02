@@ -12,6 +12,7 @@ import de.pflugradts.passbird.domain.model.egg.createEggForTesting
 import de.pflugradts.passbird.domain.model.shell.Shell.Companion.shellOf
 import de.pflugradts.passbird.domain.model.slot.Slot.S1
 import de.pflugradts.passbird.domain.model.transfer.Input.Companion.inputOf
+import de.pflugradts.passbird.domain.model.transfer.Output
 import de.pflugradts.passbird.domain.model.transfer.Output.Companion.outputOf
 import de.pflugradts.passbird.domain.service.fakePasswordService
 import de.pflugradts.passbird.domain.service.password.PasswordService
@@ -31,7 +32,12 @@ class DiscardProteinCommandTest {
     private val passwordService = mockk<PasswordService>()
     private val commandExecutionTracker = CommandExecutionTracker()
     private val discardProteinCommandHandler =
-        DiscardProteinCommandHandler(configuration, passwordService, userInterfaceAdapterPort, commandExecutionTracker)
+        DiscardProteinCommandHandler(
+            configuration = configuration,
+            passwordService = passwordService,
+            userInterfaceAdapterPort = userInterfaceAdapterPort,
+            commandExecutionTracker = commandExecutionTracker,
+        )
     private val inputHandler = createInputHandlerFor(discardProteinCommandHandler, commandExecutionTracker)
 
     @Test
@@ -153,7 +159,7 @@ class DiscardProteinCommandTest {
 
         // then
         verify(exactly = 0) { passwordService.discardProtein(eq(shellOf(args)), slot) }
-        verify(exactly = 0) { userInterfaceAdapterPort.send(any()) }
+        verify(exactly = 0) { userInterfaceAdapterPort.send(any<Output>()) }
         verify(exactly = 0) { userInterfaceAdapterPort.receiveConfirmation(any()) }
         expectThat(shell) isNotEqualTo reference
     }

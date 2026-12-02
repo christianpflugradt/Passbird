@@ -103,7 +103,7 @@ class EggTest {
     fun `should view update and discard yolk`() {
         val egg = createEggForTesting()
 
-        egg.updateYolk(shellOf("secret").fakeEnc(), "SHA256", 8, 45)
+        egg.updateYolk(secret = shellOf("secret").fakeEnc(), algorithm = "SHA256", digits = 8, periodSeconds = 45)
         val actual = egg.viewYolk().get()
 
         expectThat(egg.hasYolk()).isTrue()
@@ -201,7 +201,8 @@ class EggTest {
             val egg = createEggForTesting(withEggIdShell = shellOf("EggId"))
 
             // when
-            val actual = egg.equals(null)
+            val other: Any? = null
+            val actual = egg.equals(other)
 
             // then
             expectThat(actual).isFalse()
@@ -291,7 +292,7 @@ class EggTest {
             val egg = createEggForTesting(withYolk = TestYolkData(shellOf("before")))
 
             egg.clearDomainEvents()
-            egg.updateYolk(shellOf("after").fakeEnc(), "SHA512", 8, 60)
+            egg.updateYolk(secret = shellOf("after").fakeEnc(), algorithm = "SHA512", digits = 8, periodSeconds = 60)
             egg.discardYolk()
 
             expectThat(egg.getDomainEvents()) hasSize 2

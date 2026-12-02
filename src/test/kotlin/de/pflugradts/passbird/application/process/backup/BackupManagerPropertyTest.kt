@@ -105,4 +105,5 @@ private fun expectedBackups(backupContents: List<String>, backupLimit: Int) = ba
             distinctBackups.add(currentContent)
         }
         distinctBackups
-    }.takeLast(backupLimit)
+    }
+    .takeLast(backupLimit)

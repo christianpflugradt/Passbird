@@ -7,6 +7,7 @@ import de.pflugradts.passbird.application.configuration.fakeConfiguration
 import de.pflugradts.passbird.application.util.FAILURE_EXIT_STATUS
 import de.pflugradts.passbird.application.util.SystemOperation
 import de.pflugradts.passbird.application.util.fakeSystemOperation
+import de.pflugradts.passbird.domain.model.transfer.Output
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
@@ -27,10 +28,15 @@ class GlobalHotkeyStartupCheckerTest {
         fakeConfiguration(instance = configuration, withFlowGlobalHotkeyEnabled = false)
         fakeSystemOperation(instance = systemOperation)
         every { globalHotkeyAdapterPort.prepareOnStartup() } returns false
-        every { userInterfaceAdapterPort.send(any()) } returns Unit
+        every { userInterfaceAdapterPort.send(any<Output>()) } returns Unit
         every { userInterfaceAdapterPort.sendLineBreak() } returns Unit
 
-        GlobalHotkeyStartupChecker(configuration, globalHotkeyAdapterPort, systemOperation, userInterfaceAdapterPort).run()
+        GlobalHotkeyStartupChecker(
+            configuration = configuration,
+            globalHotkeyAdapterPort = globalHotkeyAdapterPort,
+            systemOperation = systemOperation,
+            userInterfaceAdapterPort = userInterfaceAdapterPort,
+        ).run()
 
         verify(exactly = 0) { globalHotkeyAdapterPort.prepareOnStartup() }
         verify(exactly = 0) { systemOperation.exit(any()) }
@@ -41,27 +47,37 @@ class GlobalHotkeyStartupCheckerTest {
         fakeConfiguration(instance = configuration, withFlowGlobalHotkeyEnabled = true)
         fakeSystemOperation(instance = systemOperation)
         every { globalHotkeyAdapterPort.prepareOnStartup() } returns true
-        every { userInterfaceAdapterPort.send(any()) } returns Unit
+        every { userInterfaceAdapterPort.send(any<Output>()) } returns Unit
         every { userInterfaceAdapterPort.sendLineBreak() } returns Unit
 
-        GlobalHotkeyStartupChecker(configuration, globalHotkeyAdapterPort, systemOperation, userInterfaceAdapterPort).run()
+        GlobalHotkeyStartupChecker(
+            configuration = configuration,
+            globalHotkeyAdapterPort = globalHotkeyAdapterPort,
+            systemOperation = systemOperation,
+            userInterfaceAdapterPort = userInterfaceAdapterPort,
+        ).run()
 
         verify(exactly = 1) { globalHotkeyAdapterPort.prepareOnStartup() }
-        verify(exactly = 0) { userInterfaceAdapterPort.send(any()) }
+        verify(exactly = 0) { userInterfaceAdapterPort.send(any<Output>()) }
         verify(exactly = 0) { systemOperation.exit(any()) }
     }
 
     // @verifies REQ-0090
     @Test
     fun `should print approved message with blank lines and terminate when startup preparation fails`() {
-        val output = slot<de.pflugradts.passbird.domain.model.transfer.Output>()
+        val output = slot<Output>()
         fakeConfiguration(instance = configuration, withFlowGlobalHotkeyEnabled = true)
         fakeSystemOperation(instance = systemOperation)
         every { globalHotkeyAdapterPort.prepareOnStartup() } returns false
         every { userInterfaceAdapterPort.send(capture(output)) } returns Unit
         every { userInterfaceAdapterPort.sendLineBreak() } returns Unit
 
-        GlobalHotkeyStartupChecker(configuration, globalHotkeyAdapterPort, systemOperation, userInterfaceAdapterPort).run()
+        GlobalHotkeyStartupChecker(
+            configuration = configuration,
+            globalHotkeyAdapterPort = globalHotkeyAdapterPort,
+            systemOperation = systemOperation,
+            userInterfaceAdapterPort = userInterfaceAdapterPort,
+        ).run()
 
         verify(exactly = 2) { userInterfaceAdapterPort.sendLineBreak() }
         expectThat(output.captured.shell.asString()).isEqualTo(

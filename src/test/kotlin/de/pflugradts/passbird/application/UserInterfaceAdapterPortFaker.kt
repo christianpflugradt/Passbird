@@ -26,7 +26,8 @@ fun fakeUserInterfaceAdapterPort(
         val yesInputCount = AtomicInteger(0)
         every { instance.receiveYes(any<Output>()) } answers { withTheseYesInputs[yesInputCount.getAndIncrement()] }
     }
-    every { instance.send(any()) } returns Unit
+    every { instance.send(any<Output>()) } returns Unit
+    every { instance.send(any<List<Output>>()) } returns Unit
     every { instance.sendLineBreak() } returns Unit
     every { instance.warningSound() } returns Unit
 }

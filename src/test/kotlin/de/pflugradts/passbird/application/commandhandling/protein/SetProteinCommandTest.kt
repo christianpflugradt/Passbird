@@ -16,6 +16,7 @@ import de.pflugradts.passbird.domain.model.shell.ShellPair
 import de.pflugradts.passbird.domain.model.slot.Slot
 import de.pflugradts.passbird.domain.model.slot.Slot.DEFAULT
 import de.pflugradts.passbird.domain.model.transfer.Input.Companion.inputOf
+import de.pflugradts.passbird.domain.model.transfer.Output
 import de.pflugradts.passbird.domain.model.transfer.Output.Companion.outputOf
 import de.pflugradts.passbird.domain.service.fakePasswordService
 import de.pflugradts.passbird.domain.service.password.PasswordService
@@ -40,7 +41,12 @@ class SetProteinCommandTest {
     private val passwordService = mockk<PasswordService>()
     private val commandExecutionTracker = CommandExecutionTracker()
     private val setProteinCommandHandler =
-        SetProteinCommandHandler(configuration, passwordService, userInterfaceAdapterPort, commandExecutionTracker)
+        SetProteinCommandHandler(
+            configuration = configuration,
+            passwordService = passwordService,
+            userInterfaceAdapterPort = userInterfaceAdapterPort,
+            commandExecutionTracker = commandExecutionTracker,
+        )
     private val inputHandler = createInputHandlerFor(setProteinCommandHandler, commandExecutionTracker)
 
     @ParameterizedTest
@@ -67,7 +73,7 @@ class SetProteinCommandTest {
 
         // then
         verify(exactly = 1) {
-            passwordService.putProtein(eq(shellOf(args)), slot, any(), any())
+            passwordService.putProtein(eggIdShell = eq(shellOf(args)), slot = slot, typeShell = any(), structureShell = any())
         }
         expectThat(shell) isNotEqualTo reference
     }
@@ -114,7 +120,14 @@ class SetProteinCommandTest {
             withTheseInputs = listOf(inputOf(shellOf(givenType))),
             withTheseSecureInputs = listOf(inputOf(shellOf(givenStructure))),
         )
-        every { passwordService.putProtein(eq(shellOf(args)), eq(slot), eq(shellOf(givenType)), eq(shellOf(givenStructure))) } returns
+        every {
+            passwordService.putProtein(
+                eggIdShell = eq(shellOf(args)),
+                slot = eq(slot),
+                typeShell = eq(shellOf(givenType)),
+                structureShell = eq(shellOf(givenStructure)),
+            )
+        } returns
             failure(RuntimeException())
 
         // when
@@ -123,7 +136,7 @@ class SetProteinCommandTest {
 
         // then
         verify(exactly = 1) {
-            passwordService.putProtein(eq(shellOf(args)), slot, any(), any())
+            passwordService.putProtein(eggIdShell = eq(shellOf(args)), slot = slot, typeShell = any(), structureShell = any())
         }
         expectThat(shell) isNotEqualTo reference
     }
@@ -144,7 +157,8 @@ class SetProteinCommandTest {
             withTheseInputs = listOf(inputOf(typeShell)),
             withTheseSecureInputs = listOf(inputOf(structureShell)),
         )
-        every { passwordService.putProtein(any(), any(), any(), any()) } returns failure(RuntimeException())
+        every { passwordService.putProtein(eggIdShell = any(), slot = any(), typeShell = any(), structureShell = any()) } returns
+            failure(RuntimeException())
 
         // when
         inputHandler.handleInput(inputOf(shell))
@@ -170,8 +184,10 @@ class SetProteinCommandTest {
         inputHandler.handleInput(inputOf(command))
 
         // then
-        verify(exactly = 0) { passwordService.putProtein(shellOf(args), any(), any(), any()) }
-        verify(exactly = 0) { userInterfaceAdapterPort.send(any()) }
+        verify(exactly = 0) {
+            passwordService.putProtein(eggIdShell = shellOf(args), slot = any(), typeShell = any(), structureShell = any())
+        }
+        verify(exactly = 0) { userInterfaceAdapterPort.send(any<Output>()) }
         expectThat(command) isNotEqualTo reference
     }
 
@@ -198,7 +214,7 @@ class SetProteinCommandTest {
 
         // then
         verify(exactly = 1) {
-            passwordService.putProtein(eq(shellOf(args)), slot, any(), any())
+            passwordService.putProtein(eggIdShell = eq(shellOf(args)), slot = slot, typeShell = any(), structureShell = any())
         }
         expectThat(shell) isNotEqualTo reference
     }
@@ -227,7 +243,9 @@ class SetProteinCommandTest {
 
         // then
         verify(exactly = 1) { userInterfaceAdapterPort.send(eq(outputOf(shellOf("Operation aborted.")))) }
-        verify(exactly = 0) { passwordService.putProtein(eq(shellOf(args)), slot, any(), any()) }
+        verify(exactly = 0) {
+            passwordService.putProtein(eggIdShell = eq(shellOf(args)), slot = slot, typeShell = any(), structureShell = any())
+        }
         verify(exactly = 1) { typeShell.scramble() }
         expectThat(shell) isNotEqualTo reference
     }
@@ -259,7 +277,7 @@ class SetProteinCommandTest {
 
             // then
             verify(exactly = 1) {
-                passwordService.putProtein(eq(shellOf(args)), slot, any(), any())
+                passwordService.putProtein(eggIdShell = eq(shellOf(args)), slot = slot, typeShell = any(), structureShell = any())
             }
             expectThat(shell) isNotEqualTo reference
         }
@@ -292,7 +310,7 @@ class SetProteinCommandTest {
 
             // then
             verify(exactly = 1) {
-                passwordService.putProtein(eq(shellOf(args)), slot, any(), any())
+                passwordService.putProtein(eggIdShell = eq(shellOf(args)), slot = slot, typeShell = any(), structureShell = any())
             }
             expectThat(shell) isNotEqualTo reference
         }
@@ -317,7 +335,9 @@ class SetProteinCommandTest {
             inputHandler.handleInput(inputOf(shell))
 
             // then
-            verify(exactly = 0) { passwordService.putProtein(eq(shellOf(args)), slot, any(), any()) }
+            verify(exactly = 0) {
+                passwordService.putProtein(eggIdShell = eq(shellOf(args)), slot = slot, typeShell = any(), structureShell = any())
+            }
             verify(exactly = 1) { userInterfaceAdapterPort.send(eq(outputOf(shellOf("Operation aborted.")))) }
             expectThat(shell) isNotEqualTo reference
         }
@@ -355,7 +375,7 @@ class SetProteinCommandTest {
 
             // then
             verify(exactly = 1) {
-                passwordService.putProtein(eq(shellOf(args)), slot, any(), any())
+                passwordService.putProtein(eggIdShell = eq(shellOf(args)), slot = slot, typeShell = any(), structureShell = any())
             }
             expectThat(shell) isNotEqualTo reference
         }
@@ -390,13 +410,13 @@ class SetProteinCommandTest {
 
             // then
             verify(exactly = 1) {
-                passwordService.putProtein(eq(shellOf(args)), slot, any(), any())
+                passwordService.putProtein(eggIdShell = eq(shellOf(args)), slot = slot, typeShell = any(), structureShell = any())
             }
             expectThat(shell) isNotEqualTo reference
         }
 
         @Test
-        fun `should handle set protein command with secure protein input disabled and toggle enabled and Y response`() {
+        fun `should handle set protein command with secure input disabled, toggle enabled and Y response`() {
             // given
             val args = "EggId"
             val slot = DEFAULT
@@ -425,13 +445,13 @@ class SetProteinCommandTest {
 
             // then
             verify(exactly = 1) {
-                passwordService.putProtein(eq(shellOf(args)), slot, any(), any())
+                passwordService.putProtein(eggIdShell = eq(shellOf(args)), slot = slot, typeShell = any(), structureShell = any())
             }
             expectThat(shell) isNotEqualTo reference
         }
 
         @Test
-        fun `should handle set protein command with secure protein input disabled and toggle enabled and N response`() {
+        fun `should handle set protein command with secure input disabled, toggle enabled and N response`() {
             // given
             val args = "EggId"
             val slot = DEFAULT
@@ -459,7 +479,7 @@ class SetProteinCommandTest {
 
             // then
             verify(exactly = 1) {
-                passwordService.putProtein(eq(shellOf(args)), slot, any(), any())
+                passwordService.putProtein(eggIdShell = eq(shellOf(args)), slot = slot, typeShell = any(), structureShell = any())
             }
             expectThat(shell) isNotEqualTo reference
         }
@@ -490,7 +510,9 @@ class SetProteinCommandTest {
 
             // then
             verify(exactly = 1) { userInterfaceAdapterPort.send(eq(outputOf(shellOf("Operation aborted.")))) }
-            verify(exactly = 0) { passwordService.putProtein(eq(shellOf(args)), slot, any(), any()) }
+            verify(exactly = 0) {
+                passwordService.putProtein(eggIdShell = eq(shellOf(args)), slot = slot, typeShell = any(), structureShell = any())
+            }
             expectThat(shell) isNotEqualTo reference
         }
 
@@ -518,7 +540,9 @@ class SetProteinCommandTest {
 
             // then
             verify(exactly = 1) { userInterfaceAdapterPort.send(eq(outputOf(shellOf("Operation aborted.")))) }
-            verify(exactly = 0) { passwordService.putProtein(eq(shellOf(args)), slot, any(), any()) }
+            verify(exactly = 0) {
+                passwordService.putProtein(eggIdShell = eq(shellOf(args)), slot = slot, typeShell = any(), structureShell = any())
+            }
             expectThat(shell) isNotEqualTo reference
         }
 
@@ -550,7 +574,7 @@ class SetProteinCommandTest {
 
             // then
             verify(exactly = 1) {
-                passwordService.putProtein(eq(shellOf(args)), slot, any(), any())
+                passwordService.putProtein(eggIdShell = eq(shellOf(args)), slot = slot, typeShell = any(), structureShell = any())
             }
             expectThat(shell) isNotEqualTo reference
         }
@@ -582,7 +606,9 @@ class SetProteinCommandTest {
 
             // then
             verify(exactly = 1) { userInterfaceAdapterPort.send(eq(outputOf(shellOf("Operation aborted.")))) }
-            verify(exactly = 0) { passwordService.putProtein(eq(shellOf(args)), slot, any(), any()) }
+            verify(exactly = 0) {
+                passwordService.putProtein(eggIdShell = eq(shellOf(args)), slot = slot, typeShell = any(), structureShell = any())
+            }
             expectThat(shell) isNotEqualTo reference
         }
 
@@ -614,7 +640,7 @@ class SetProteinCommandTest {
 
             // then
             verify(exactly = 1) {
-                passwordService.putProtein(eq(shellOf(args)), slot, any(), any())
+                passwordService.putProtein(eggIdShell = eq(shellOf(args)), slot = slot, typeShell = any(), structureShell = any())
             }
             expectThat(shell) isNotEqualTo reference
         }

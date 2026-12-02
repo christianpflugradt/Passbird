@@ -38,7 +38,12 @@ class DiscardNestCommandTest {
     private val passwordService = mockk<PasswordService>()
     private val commandExecutionTracker = CommandExecutionTracker()
     private val discardNestCommandHandler =
-        DiscardNestCommandHandler(nestService, passwordService, userInterfaceAdapterPort, commandExecutionTracker)
+        DiscardNestCommandHandler(
+            nestService = nestService,
+            passwordService = passwordService,
+            userInterfaceAdapterPort = userInterfaceAdapterPort,
+            commandExecutionTracker = commandExecutionTracker,
+        )
     private val inputHandler = createInputHandlerFor(discardNestCommandHandler, commandExecutionTracker)
 
     @Test
@@ -56,7 +61,7 @@ class DiscardNestCommandTest {
         inputHandler.handleInput(inputOf(givenInput))
 
         // then
-        verify(exactly = 0) { userInterfaceAdapterPort.send(any()) }
+        verify(exactly = 0) { userInterfaceAdapterPort.send(any<Output>()) }
         expectThat(nestService.atNestSlot(nestSlotFromInput).isEmpty).isTrue()
     }
 

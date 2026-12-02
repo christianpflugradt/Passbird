@@ -49,7 +49,7 @@ class AddNestCommandTest {
         inputHandler.handleInput(inputOf(givenInput))
 
         // then
-        verify(exactly = 0) { userInterfaceAdapterPort.send(any()) }
+        verify(exactly = 0) { userInterfaceAdapterPort.send(any<Output>()) }
         expectThat(nestService.nestShellAtSlot(nestSlotFromInput)) isEqualTo referenceNest
         expectThat(givenNest) isNotEqualTo referenceNest
     }
@@ -72,7 +72,7 @@ class AddNestCommandTest {
         inputHandler.handleInput(input)
 
         // then
-        verify(exactly = 0) { userInterfaceAdapterPort.send(any()) }
+        verify(exactly = 0) { userInterfaceAdapterPort.send(any<Output>()) }
         expectThat(nestService.nestShellAtSlot(nestSlotFromInput)) isEqualTo referenceNest
         expectThat(givenNest) isNotEqualTo referenceNest
     }

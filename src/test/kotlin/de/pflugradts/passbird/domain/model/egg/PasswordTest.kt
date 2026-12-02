@@ -153,7 +153,8 @@ class PasswordTest {
             val password = createPassword(shellOf("abc").fakeEnc())
 
             // when
-            val actual = password.equals(null)
+            val other: Any? = null
+            val actual = password.equals(other)
 
             // then
             expectThat(actual).isFalse()

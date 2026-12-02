@@ -35,7 +35,12 @@ class CustomSetCommandTest {
     private val passwordService = mockk<PasswordService>()
     private val commandExecutionTracker = CommandExecutionTracker()
     private val customSetCommandHandler =
-        CustomSetCommandHandler(configuration, passwordService, userInterfaceAdapterPort, commandExecutionTracker)
+        CustomSetCommandHandler(
+            configuration = configuration,
+            passwordService = passwordService,
+            userInterfaceAdapterPort = userInterfaceAdapterPort,
+            commandExecutionTracker = commandExecutionTracker,
+        )
     private val inputHandler = createInputHandlerFor(customSetCommandHandler, commandExecutionTracker)
 
     // @verifies REQ-0015

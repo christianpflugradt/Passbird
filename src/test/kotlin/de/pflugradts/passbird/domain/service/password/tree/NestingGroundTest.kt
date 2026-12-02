@@ -35,7 +35,13 @@ class NestingGroundTest {
     private val passwordTreeAdapterPort = fakePasswordTreeAdapterPort(givenEggs)
     private val eventRegistry = mockk<EventRegistry>(relaxed = true)
     private val nestService = createNestServiceSpyForTesting()
-    private val nestingGround = NestingGround(eggIdMemoryEnabled = false, passwordTreeAdapterPort, nestService, eventRegistry)
+    private val nestingGround =
+        NestingGround(
+            eggIdMemoryEnabled = false,
+            passwordTreeAdapterPort = passwordTreeAdapterPort,
+            nestStateView = nestService,
+            eventRegistry = eventRegistry,
+        )
 
     @BeforeEach
     fun setUp() {
@@ -230,9 +236,9 @@ class NestingGroundTest {
 
         // then
         verify(exactly = 1) { eventRegistry.register(newEgg) }
-        nestingGround.findForTesting(newEgg.viewEggId().fakeDec()).let {
-            expectThat(it.isPresent).isTrue()
-            expectThat(it.get()) isEqualTo newEgg
+        nestingGround.findForTesting(newEgg.viewEggId().fakeDec()).let { value ->
+            expectThat(value.isPresent).isTrue()
+            expectThat(value.get()) isEqualTo newEgg
         }
     }
 

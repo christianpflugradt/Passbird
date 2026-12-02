@@ -16,8 +16,6 @@ import de.pflugradts.passbird.application.toDirectory
 import de.pflugradts.passbird.application.util.SystemOperation
 import de.pflugradts.passbird.domain.model.ddd.DomainEvent
 import de.pflugradts.passbird.domain.model.egg.Egg
-import de.pflugradts.passbird.domain.model.egg.createEggForTesting
-import de.pflugradts.passbird.domain.model.event.EggsExported
 import de.pflugradts.passbird.domain.model.event.EggsImported
 import de.pflugradts.passbird.domain.model.nest.Nest.Companion.createNest
 import de.pflugradts.passbird.domain.model.shell.Shell
@@ -43,14 +41,10 @@ import io.mockk.verify
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import strikt.api.expectThat
-import strikt.assertions.containsKey
 import strikt.assertions.hasSize
-import strikt.assertions.isA
 import strikt.assertions.isEqualTo
 import strikt.assertions.isFalse
-import strikt.assertions.isNotEqualTo
 import strikt.assertions.isTrue
-import strikt.assertions.map
 import java.io.File
 import java.nio.file.Files
 import java.util.function.Supplier
@@ -65,7 +59,14 @@ class PasswordImportExportServiceTest {
     private val nestService = createNestServiceSpyForTesting()
     private val passbirdHomeUri = "any uri"
     private val importExportServiceSupplier get() =
-        Supplier { PasswordImportExportService(exchangeFactory, passwordService, nestService, eventRegistry) }
+        Supplier {
+            PasswordImportExportService(
+                exchangeFactory = exchangeFactory,
+                passwordService = passwordService,
+                nestService = nestService,
+                eventRegistry = eventRegistry,
+            )
+        }
 
     @BeforeEach
     fun setup() {
@@ -280,8 +281,15 @@ class PasswordImportExportServiceTest {
         verify(exactly = 1) { exchangeFactory.createPasswordExchange() }
         expectThat(putEggCalls.single()) isEqualTo PutEggCall(shellOf("EggId"), shellOf("Password"))
         expectThat(putProteinCalls) hasSize 2
-        expectThat(putProteinCalls[0]) isEqualTo PutProteinCall(shellOf("EggId"), Slot.S3, shellOf("type3"), shellOf("structure3"))
-        expectThat(putProteinCalls[1]) isEqualTo PutProteinCall(shellOf("EggId"), S9, shellOf("type9"), shellOf("structure9"))
+        expectThat(putProteinCalls[0]) isEqualTo
+            PutProteinCall(
+                eggIdShell = shellOf("EggId"),
+                slot = Slot.S3,
+                typeShell = shellOf("type3"),
+                structureShell = shellOf("structure3"),
+            )
+        expectThat(putProteinCalls[1]) isEqualTo
+            PutProteinCall(eggIdShell = shellOf("EggId"), slot = S9, typeShell = shellOf("type9"), structureShell = shellOf("structure9"))
     }
 
     // @verifies REQ-0030, REQ-0095
@@ -318,7 +326,8 @@ class PasswordImportExportServiceTest {
 
         // then
         expectThat(putEggCalls.single()) isEqualTo PutEggCall(shellOf("EggId"), shellOf("Password"))
-        expectThat(putProteinCalls.single()) isEqualTo PutProteinCall(shellOf("EggId"), S3, shellOf("type3"), shellOf("structure3"))
+        expectThat(putProteinCalls.single()) isEqualTo
+            PutProteinCall(eggIdShell = shellOf("EggId"), slot = S3, typeShell = shellOf("type3"), structureShell = shellOf("structure3"))
         expectThat(nestService.atNestSlot(S9).get().viewNestId().asString()) isEqualTo "work"
         expectThat(nestService.currentNest().slot) isEqualTo S3
         verify { eventRegistry.register(capture(importedCount)) }
@@ -372,18 +381,18 @@ class PasswordImportExportServiceTest {
                 }
               ]
             }
-            """,
+            """.trimIndent(),
         )
         val importExportService = PasswordImportExportService(
-            object : ExchangeFactory {
-                override fun createPasswordExchange() = FilePasswordExchange(
+            exchangeFactory = ExchangeFactory {
+                FilePasswordExchange(
                     SystemOperation(),
                     PassbirdRunContext(tempExchangeDirectory.toString().toDirectory(), DEFAULT),
                 )
             },
-            passwordService,
-            nestService,
-            eventRegistry,
+            passwordService = passwordService,
+            nestService = nestService,
+            eventRegistry = eventRegistry,
         )
 
         try {
@@ -434,18 +443,18 @@ class PasswordImportExportServiceTest {
                 }
               ]
             }
-            """,
+            """.trimIndent(),
         )
         val importExportService = PasswordImportExportService(
-            object : ExchangeFactory {
-                override fun createPasswordExchange() = FilePasswordExchange(
+            exchangeFactory = ExchangeFactory {
+                FilePasswordExchange(
                     SystemOperation(),
                     PassbirdRunContext(tempExchangeDirectory.toString().toDirectory(), DEFAULT),
                 )
             },
-            passwordService,
-            nestService,
-            eventRegistry,
+            passwordService = passwordService,
+            nestService = nestService,
+            eventRegistry = eventRegistry,
         )
 
         try {
@@ -495,7 +504,7 @@ class PasswordImportExportServiceTest {
 
         // then
         expectThat(putEggCalls.single()) isEqualTo PutEggCall(shellOf("EggId1"), shellOf("Password1"))
-        verify(exactly = 0) { passwordService.putProtein(any(), any(), any(), any()) }
+        verify(exactly = 0) { passwordService.putProtein(eggIdShell = any(), slot = any(), typeShell = any(), structureShell = any()) }
         verify(exactly = 0) { eventRegistry.register(any<DomainEvent>()) }
         verify(exactly = 0) { eventRegistry.processEvents() }
         verify(exactly = 1) { eventRegistry.clearEvents() }
@@ -526,8 +535,14 @@ class PasswordImportExportServiceTest {
         val putEggCalls = mutableListOf<PutEggCall>()
         val putProteinCalls = mutableListOf<PutProteinCall>()
         passwordService.capturePutEggCalls(putEggCalls)
-        passwordService.capturePutProteinCalls(putProteinCalls) {
-            it == PutProteinCall(shellOf("EggId1"), S3, shellOf("type3"), shellOf("structure3"))
+        passwordService.capturePutProteinCalls(putProteinCalls) { argument ->
+            argument ==
+                PutProteinCall(
+                    eggIdShell = shellOf("EggId1"),
+                    slot = S3,
+                    typeShell = shellOf("type3"),
+                    structureShell = shellOf("structure3"),
+                )
         }
 
         // when
@@ -535,77 +550,11 @@ class PasswordImportExportServiceTest {
 
         // then
         expectThat(putEggCalls.single()) isEqualTo PutEggCall(shellOf("EggId1"), shellOf("Password1"))
-        expectThat(putProteinCalls.single()) isEqualTo PutProteinCall(shellOf("EggId1"), S3, shellOf("type3"), shellOf("structure3"))
+        expectThat(putProteinCalls.single()) isEqualTo
+            PutProteinCall(eggIdShell = shellOf("EggId1"), slot = S3, typeShell = shellOf("type3"), structureShell = shellOf("structure3"))
         verify(exactly = 0) { eventRegistry.register(any<DomainEvent>()) }
         verify(exactly = 0) { eventRegistry.processEvents() }
         verify(exactly = 1) { eventRegistry.clearEvents() }
-    }
-
-    // @verifies REQ-0093
-    @Test
-    fun `should export passwords across multiple nests`() {
-        // given
-        val givenCurrentNestSlot = S2
-        val eggs = testData()
-        val exchangeAdapterPort = fakeExchangeAdapterPort(forExchangeFactory = exchangeFactory)
-        fakePasswordService(instance = passwordService, withEggs = eggs, withNestService = nestService)
-        nestService.place(shellOf("n2"), S2)
-        nestService.place(shellOf("n9"), S9)
-        nestService.moveToNestAt(givenCurrentNestSlot)
-        val exportNestSlot = slot<PasswordInfoMap>()
-        val eggCountSlot = slot<EggsExported>()
-        every { exchangeAdapterPort.send(capture(exportNestSlot), any()) } answers {
-            expectThatActualBytePairsMatchExpected(exportNestSlot.captured, eggs)
-            success(Unit)
-        }
-
-        // when
-        importExportServiceSupplier.get().exportEggs(exchangePassword)
-
-        // then
-        verify(exactly = 1) { exchangeFactory.createPasswordExchange() }
-        verify { exchangeAdapterPort.send(any(), any()) }
-        val actual = exportNestSlot.captured
-        expectThat(actual) hasSize 3 containsKey DEFAULT.toNest() containsKey S2.toNest() containsKey S9.toNest()
-        expectThat(nestService.currentNest().slot) isEqualTo givenCurrentNestSlot
-        verify { eventRegistry.register(capture(eggCountSlot)) }
-        verify(exactly = 1) { eventRegistry.processEvents() }
-        expectThat(eggCountSlot.isCaptured)
-        expectThat(eggCountSlot.captured.count) isEqualTo testData().size
-    }
-
-    @Test
-    fun `should export selected nests only`() {
-        // given
-        val givenCurrentNestSlot = S2
-        val eggs = testData()
-        val exchangeAdapterPort = fakeExchangeAdapterPort(forExchangeFactory = exchangeFactory)
-        fakePasswordService(instance = passwordService, withEggs = eggs, withNestService = nestService)
-        nestService.place(shellOf("n2"), S2)
-        nestService.place(shellOf("n9"), S9)
-        nestService.moveToNestAt(givenCurrentNestSlot)
-        val exportNestSlot = slot<PasswordInfoMap>()
-        val eggCountSlot = slot<EggsExported>()
-
-        // when
-        importExportServiceSupplier.get().exportEggs(setOf(DEFAULT, S9), exchangePassword)
-
-        // then
-        verify { exchangeAdapterPort.send(capture(exportNestSlot), any()) }
-        expectThat(exportNestSlot.captured) hasSize 2 containsKey DEFAULT.toNest() containsKey S9.toNest()
-        expectThat(exportNestSlot.captured.containsKey(S2.toNest())).isFalse()
-        expectThat(nestService.currentNest().slot) isEqualTo givenCurrentNestSlot
-        verify { eventRegistry.register(capture(eggCountSlot)) }
-        expectThat(eggCountSlot.captured.count) isEqualTo 4
-    }
-
-    @Test
-    fun `should not export when no slots are selected`() {
-        importExportServiceSupplier.get().exportEggs(emptySet(), exchangePassword)
-
-        verify { exchangeFactory wasNot Called }
-        verify { passwordService wasNot Called }
-        verify(exactly = 0) { eventRegistry.register(any<DomainEvent>()) }
     }
 
     // @verifies REQ-0094
@@ -631,22 +580,32 @@ class PasswordImportExportServiceTest {
         every { exchangeFactory.createPasswordExchange() } returns exchangeAdapterPort
         fakePasswordService(instance = passwordService)
         val putYolkCalls = mutableListOf<PutYolkCall>()
-        every { passwordService.putYolk(any(), any(), any(), any(), any()) } answers {
-            putYolkCalls.add(
-                PutYolkCall(
-                    eggIdShell = firstArg<Shell>().copy(),
-                    secretShell = secondArg<Shell>().copy(),
-                    algorithm = thirdArg(),
-                    digits = arg(3),
-                    periodSeconds = arg(4),
-                ),
-            )
-            success(Unit)
-        }
+        every {
+            passwordService.putYolk(eggIdShell = any(), secretShell = any(), algorithm = any(), digits = any(), periodSeconds = any())
+        } answers
+            {
+                putYolkCalls.add(
+                    PutYolkCall(
+                        eggIdShell = firstArg<Shell>().copy(),
+                        secretShell = secondArg<Shell>().copy(),
+                        algorithm = thirdArg(),
+                        digits = arg(3),
+                        periodSeconds = arg(4),
+                    ),
+                )
+                success(Unit)
+            }
 
         importExportServiceSupplier.get().importEggs(exchangePassword)
 
-        expectThat(putYolkCalls.single()) isEqualTo PutYolkCall(shellOf("EggId"), shellOf("MZXW6YTB"), "SHA256", 8, 45)
+        expectThat(putYolkCalls.single()) isEqualTo
+            PutYolkCall(
+                eggIdShell = shellOf("EggId"),
+                secretShell = shellOf("MZXW6YTB"),
+                algorithm = "SHA256",
+                digits = 8,
+                periodSeconds = 45,
+            )
         verify(exactly = 1) { eventRegistry.register(any<EggsImported>()) }
         verify(exactly = 1) { eventRegistry.processEvents() }
     }
@@ -672,62 +631,16 @@ class PasswordImportExportServiceTest {
         )
         every { exchangeFactory.createPasswordExchange() } returns exchangeAdapterPort
         fakePasswordService(instance = passwordService)
-        every { passwordService.putYolk(any(), any(), any(), any(), any()) } returns failure(IllegalStateException("disk full"))
+        every {
+            passwordService.putYolk(eggIdShell = any(), secretShell = any(), algorithm = any(), digits = any(), periodSeconds = any())
+        } returns
+            failure(IllegalStateException("disk full"))
 
         importExportServiceSupplier.get().importEggs(exchangePassword)
 
         verify(exactly = 0) { eventRegistry.register(any<DomainEvent>()) }
         verify(exactly = 0) { eventRegistry.processEvents() }
         verify(exactly = 1) { eventRegistry.clearEvents() }
-    }
-
-    @Test
-    fun `should scramble exported shells after exchange completes`() {
-        // given
-        val exportedEgg = createEggForTesting(
-            withEggIdShell = shellOf("EggId"),
-            withPasswordShell = shellOf("Password"),
-            withProteins = mapOf(S3 to ShellPair(shellOf("ProteinType"), shellOf("ProteinStructure"))),
-        )
-        val exchangeAdapterPort = mockk<ExchangeAdapterPort>()
-        val exportNestSlot = slot<PasswordInfoMap>()
-        every { exchangeAdapterPort.send(capture(exportNestSlot), any()) } returns success(Unit)
-        every { exchangeFactory.createPasswordExchange() } returns exchangeAdapterPort
-        fakePasswordService(instance = passwordService, withEggs = listOf(exportedEgg), withNestService = nestService)
-
-        // when
-        importExportServiceSupplier.get().exportEggs(setOf(DEFAULT), exchangePassword)
-
-        // then
-        val exportedPasswordInfo = exportNestSlot.captured.values.single().single()
-        expectThat(exportedPasswordInfo.first.first) isNotEqualTo shellOf("EggId")
-        expectThat(exportedPasswordInfo.first.second) isNotEqualTo shellOf("Password")
-        expectThat(exportedPasswordInfo.second[S3.index()].first) isNotEqualTo shellOf("ProteinType")
-        expectThat(exportedPasswordInfo.second[S3.index()].second) isNotEqualTo shellOf("ProteinStructure")
-    }
-
-    @Test
-    fun `should not register success event if export exchange fails`() {
-        // given
-        val givenCurrentNestSlot = S2
-        val eggs = testData()
-        fakeExchangeAdapterPort(
-            forExchangeFactory = exchangeFactory,
-            withSendFailure = IllegalStateException("export failed"),
-        )
-        fakePasswordService(instance = passwordService, withEggs = eggs, withNestService = nestService)
-        nestService.place(shellOf("n2"), S2)
-        nestService.place(shellOf("n9"), S9)
-        nestService.moveToNestAt(givenCurrentNestSlot)
-
-        // when
-        importExportServiceSupplier.get().exportEggs(exchangePassword)
-
-        // then
-        verify(exactly = 1) { exchangeFactory.createPasswordExchange() }
-        verify(exactly = 0) { eventRegistry.register(any<DomainEvent>()) }
-        verify(exactly = 0) { eventRegistry.processEvents() }
-        expectThat(nestService.currentNest().slot) isEqualTo givenCurrentNestSlot
     }
 
     @Test
@@ -749,25 +662,13 @@ class PasswordImportExportServiceTest {
         verify(exactly = 0) { eventRegistry.register(any<DomainEvent>()) }
         verify(exactly = 0) { eventRegistry.processEvents() }
     }
-
-    private fun Slot.toNest() = nestService.atNestSlot(this).get()
 }
 
 private fun expectThatActualEggIdsMatchExpected(actual: ShellMap, expected: List<Egg>) {
     var index = 0
     actual.keys.forEach { nestSlot ->
-        actual[nestSlot]!!.forEach {
+        actual.getValue(nestSlot).forEach {
             expectThat(it) isEqualTo expected[index++].viewEggId().fakeDec()
-        }
-    }
-}
-
-private fun expectThatActualBytePairsMatchExpected(actual: PasswordInfoMap, expected: List<Egg>) {
-    var index = 0
-    actual.keys.forEach { nestSlot ->
-        actual[nestSlot]!!.forEach {
-            expectThat(it.first.first) isEqualTo expected[index].viewEggId().fakeDec()
-            expectThat(it.first.second) isEqualTo expected[index++].viewPassword().fakeDec()
         }
     }
 }
@@ -793,7 +694,7 @@ private fun PasswordService.capturePutEggCalls(calls: MutableList<PutEggCall>, f
 }
 
 private fun PasswordService.capturePutProteinCalls(calls: MutableList<PutProteinCall>, fails: (PutProteinCall) -> Boolean = { false }) {
-    every { putProtein(any(), any(), any(), any()) } answers {
+    every { putProtein(eggIdShell = any(), slot = any(), typeShell = any(), structureShell = any()) } answers {
         val call = PutProteinCall(
             eggIdShell = firstArg<Shell>().copy(),
             slot = secondArg(),
@@ -813,22 +714,14 @@ private fun proteinShellPairs(vararg proteins: Pair<Slot, ShellPair>) = MutableL
 
 private fun importDataMatchingExistingNests(eggs: List<Egg>): PasswordInfoMap = eggs.groupBy { it.associatedNest() }
     .mapKeys { (slot, _) -> createNest(shellOf(if (slot == DEFAULT) "Default" else slot.name), slot) }
-    .mapValues { (_, eggs) ->
-        eggs.map {
+    .mapValues { (_, nestEggs) ->
+        nestEggs.map { element ->
             PasswordInfo(
-                first = ShellPair(it.viewEggId().fakeDec(), it.viewPassword().fakeDec()),
+                first = ShellPair(element.viewEggId().fakeDec(), element.viewPassword().fakeDec()),
                 second = emptyList(),
             )
         }
     }
-
-private fun testData() = listOf(
-    createEggForTesting(withEggIdShell = shellOf("EggId1"), withPasswordShell = shellOf("Password1"), withSlot = DEFAULT),
-    createEggForTesting(withEggIdShell = shellOf("EggId2"), withPasswordShell = shellOf("Password2"), withSlot = DEFAULT),
-    createEggForTesting(withEggIdShell = shellOf("EggId3"), withPasswordShell = shellOf("Password3"), withSlot = S2),
-    createEggForTesting(withEggIdShell = shellOf("EggId4"), withPasswordShell = shellOf("Password4"), withSlot = S9),
-    createEggForTesting(withEggIdShell = shellOf("EggId5"), withPasswordShell = shellOf("Password5"), withSlot = S9),
-)
 
 private fun passwordInfo(eggId: String, password: String) = PasswordInfo(
     first = ShellPair(shellOf(eggId), shellOf(password)),

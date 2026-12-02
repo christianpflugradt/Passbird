@@ -9,7 +9,6 @@ import de.pflugradts.passbird.application.commandhandling.CommandExecutionTracke
 import de.pflugradts.passbird.application.commandhandling.createInputHandlerFor
 import de.pflugradts.passbird.application.commandhandling.handler.favorite.GetFavoriteCommandHandler
 import de.pflugradts.passbird.domain.model.shell.Shell.Companion.shellOf
-import de.pflugradts.passbird.domain.model.slot.Slot
 import de.pflugradts.passbird.domain.model.slot.Slot.S1
 import de.pflugradts.passbird.domain.model.transfer.Input.Companion.inputOf
 import de.pflugradts.passbird.domain.model.transfer.Output
@@ -35,7 +34,12 @@ class GetFavoriteCommandTest {
     private val passwordService = mockk<PasswordService>()
     private val commandExecutionTracker = CommandExecutionTracker()
     private val getFavoriteCommandHandler =
-        GetFavoriteCommandHandler(passwordService, clipboardAdapterPort, userInterfaceAdapterPort, commandExecutionTracker)
+        GetFavoriteCommandHandler(
+            passwordService = passwordService,
+            clipboardAdapterPort = clipboardAdapterPort,
+            userInterfaceAdapterPort = userInterfaceAdapterPort,
+            commandExecutionTracker = commandExecutionTracker,
+        )
     private val inputHandler = createInputHandlerFor(getFavoriteCommandHandler, commandExecutionTracker)
 
     @BeforeEach

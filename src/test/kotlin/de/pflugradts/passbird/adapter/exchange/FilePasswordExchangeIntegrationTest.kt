@@ -55,8 +55,8 @@ class FilePasswordExchangeIntegrationTest {
     fun exportsAesEncryptedCsvZipAndRestoresData() {
         val info = PasswordInfo(
             ShellPair(shellOf("email"), shellOf("SecretPassword")),
-            List(Slot.entries.size) {
-                if (it ==
+            List(Slot.entries.size) { index ->
+                if (index ==
                     Slot.S2.index()
                 ) {
                     ShellPair(shellOf("username"), shellOf("alice"))
@@ -64,11 +64,11 @@ class FilePasswordExchangeIntegrationTest {
                     ShellPair(emptyShell(), emptyShell())
                 }
             },
-            yolk("JBSWY3DPEHPK3PXP", "SHA256", 8, 45),
+            yolk(secret = "JBSWY3DPEHPK3PXP", algorithm = "SHA256", digits = 8, period = 45),
         )
         val workInfo = info.copy(
             first = ShellPair(shellOf("email"), shellOf("WorkPassword")),
-            yolk = yolk("KRUGS4ZANFZSAYJA", "SHA1", 6, 30),
+            yolk = yolk(secret = "KRUGS4ZANFZSAYJA", algorithm = "SHA1", digits = 6, period = 30),
         )
         val data = mapOf(
             createNest(shellOf("personal"), Slot.DEFAULT) to listOf(info),
@@ -90,7 +90,13 @@ class FilePasswordExchangeIntegrationTest {
     @Test
     fun exportsDecodedYolkSecretsAsCanonicalBase32AndRestoresTheirRawBytes() {
         val parsed = YolkInputParser().parse(shellOf("otpauth://totp/example?secret=mzxw6ytboi======&algorithm=SHA256&digits=8&period=45"))
-        val yolk = PasswordYolkInfo(parsed.secret, parsed.algorithm, parsed.digits, parsed.periodSeconds)
+        val yolk =
+            PasswordYolkInfo(
+                secret = parsed.secret,
+                algorithm = parsed.algorithm,
+                digits = parsed.digits,
+                periodSeconds = parsed.periodSeconds,
+            )
         val data = mapOf(
             createNest(shellOf("personal"), Slot.DEFAULT) to listOf(
                 PasswordInfo(ShellPair(shellOf("email"), shellOf("SecretPassword")), emptyProteins(), yolk),
@@ -100,16 +106,26 @@ class FilePasswordExchangeIntegrationTest {
         expectThat(exchange.send(data, password).failure).isFalse()
 
         expectThat(decryptedEntries().getValue("yolks.csv")) isEqualTo
-            "\"egg_id\",\"nest_slot\",\"secret\",\"algorithm\",\"digits\",\"period\"\n" +
-            "\"email\",\"0\",\"MZXW6YTBOI\",\"SHA256\",\"8\",\"45\"\n"
+            """"egg_id","nest_slot","secret","algorithm","digits","period"$LF""" +
+            """"email","0","MZXW6YTBOI","SHA256","8","45"$LF"""
         val restored = exchange.receive(password).getOrNull()
         expectThat(restored) isEqualTo data
         val restoredYolk = restored!!.values.single().single().yolk!!
         val generator = TotpGenerator(Clock.fixed(Instant.ofEpochSecond(1_700_000_000), ZoneOffset.UTC))
         expectThat(
-            generator.generate(restoredYolk.secret.toByteArray(), restoredYolk.algorithm, restoredYolk.digits, restoredYolk.periodSeconds),
+            generator.generate(
+                secret = restoredYolk.secret.toByteArray(),
+                algorithm = restoredYolk.algorithm,
+                digits = restoredYolk.digits,
+                periodSeconds = restoredYolk.periodSeconds,
+            ),
         ) isEqualTo
-            generator.generate(yolk.secret.toByteArray(), yolk.algorithm, yolk.digits, yolk.periodSeconds)
+            generator.generate(
+                secret = yolk.secret.toByteArray(),
+                algorithm = yolk.algorithm,
+                digits = yolk.digits,
+                periodSeconds = yolk.periodSeconds,
+            )
     }
 
     // @verifies REQ-0093
@@ -139,17 +155,17 @@ class FilePasswordExchangeIntegrationTest {
 
         expectThat(decryptedEntries()) isEqualTo mapOf(
             "manifest.txt" to
-                "format=passbird-export\nversion=1\nencryption=zip-aes-256\n" +
-                "files=nests.csv,eggs.csv,proteins.csv,yolks.csv\n",
-            "nests.csv" to "\"nest_slot\",\"nest_name\"\n" + "\"0\",\"personal\"\n\"2\",\"work\"\n",
+                """format=passbird-export${LF}version=1${LF}encryption=zip-aes-256$LF""" +
+                """files=nests.csv,eggs.csv,proteins.csv,yolks.csv$LF""",
+            "nests.csv" to """"nest_slot","nest_name"$LF""" + """"0","personal"$LF"2","work"$LF""",
             "eggs.csv" to
-                "\"egg_id\",\"nest_slot\",\"password\"\n" +
-                "\"email\",\"0\",\"SecretPassword\"\n\"empty\",\"0\",\"OtherPassword\"\n",
+                """"egg_id","nest_slot","password"$LF""" +
+                """"email","0","SecretPassword"$LF"empty","0","OtherPassword"$LF""",
             "proteins.csv" to
-                "\"egg_id\",\"nest_slot\",\"slot\",\"type\",\"structure\"\n" +
-                "\"email\",\"0\",\"2\",\"username\",\"alice\"\n",
+                """"egg_id","nest_slot","slot","type","structure"$LF""" +
+                """"email","0","2","username","alice"$LF""",
             "yolks.csv" to
-                "\"egg_id\",\"nest_slot\",\"secret\",\"algorithm\",\"digits\",\"period\"\n",
+                """"egg_id","nest_slot","secret","algorithm","digits","period"$LF""",
         )
         expectThat(exchange.receive(password).getOrNull()) isEqualTo data
     }
@@ -160,7 +176,7 @@ class FilePasswordExchangeIntegrationTest {
         writeArchive(
             baseEntries().entries.map { (name, content) ->
                 if (name == "proteins.csv") {
-                    name to "egg_id,nest_slot,slot,type,structure\nemail,0,0,,\nemail,0,2,,\n"
+                    name to """egg_id,nest_slot,slot,type,structure${LF}email,0,0,,${LF}email,0,2,,$LF"""
                 } else {
                     name to content
                 }
@@ -217,18 +233,22 @@ class FilePasswordExchangeIntegrationTest {
             baseEntries() + ("manifest.txt" to "format=unsupported\n"),
             baseEntries() - "nests.csv",
             baseEntries() + ("nests.csv" to "wrong,header\n"),
-            baseEntries() + ("nests.csv" to "nest_slot,nest_name\n0,home\n0,work\n"),
+            baseEntries() + ("nests.csv" to """nest_slot,nest_name${LF}0,home${LF}0,work$LF"""),
             baseEntries() + ("nests.csv" to "nest_slot,nest_name\n10,home\n"),
             baseEntries() + ("eggs.csv" to "egg_id,nest_slot,password\n,0,password\n"),
             baseEntries() + ("eggs.csv" to "egg_id,nest_slot,password\nemail,1,password\n"),
-            baseEntries() + ("eggs.csv" to "egg_id,nest_slot,password\nemail,0,password\nemail,0,other\n"),
+            baseEntries() + ("eggs.csv" to """egg_id,nest_slot,password${LF}email,0,password${LF}email,0,other$LF"""),
             baseEntries() + ("proteins.csv" to "egg_id,nest_slot,slot,type,structure\nmissing,0,0,type,structure\n"),
             baseEntries() + ("proteins.csv" to "egg_id,nest_slot,slot,type,structure\nemail,0,0,type,\n"),
-            baseEntries() + ("proteins.csv" to "egg_id,nest_slot,slot,type,structure\nemail,0,0,type,structure\nemail,0,0,other,value\n"),
+            baseEntries() +
+                ("proteins.csv" to """egg_id,nest_slot,slot,type,structure${LF}email,0,0,type,structure${LF}email,0,0,other,value$LF"""),
             baseEntries() + ("proteins.csv" to "egg_id,nest_slot,slot,type,structure\nemail,0,10,type,structure\n"),
             baseEntries() + ("yolks.csv" to "egg_id,nest_slot,secret,algorithm,digits,period\nmissing,0,secret,SHA1,6,30\n"),
             baseEntries() +
-                ("yolks.csv" to "egg_id,nest_slot,secret,algorithm,digits,period\nemail,0,secret,SHA1,6,30\nemail,0,other,SHA1,6,30\n"),
+                (
+                    "yolks.csv" to
+                        """egg_id,nest_slot,secret,algorithm,digits,period${LF}email,0,secret,SHA1,6,30${LF}email,0,other,SHA1,6,30$LF"""
+                    ),
             baseEntries() + ("yolks.csv" to "egg_id,nest_slot,secret,algorithm,digits,period\nemail,0,,SHA1,6,30\n"),
             baseEntries() + ("yolks.csv" to "egg_id,nest_slot,secret,algorithm,digits,period\nemail,0,NOT-BASE32,SHA1,6,30\n"),
         ).forEach { entries ->
@@ -247,7 +267,7 @@ class FilePasswordExchangeIntegrationTest {
 
         writeArchive(
             baseEntries().entries.map { it.toPair() }.map { (name, content) ->
-                if (name == "nests.csv") name to "nest_slot,nest_name\n\"0\",\"home" else name to content
+                if (name == "nests.csv") name to """nest_slot,nest_name$LF"0","home""" else name to content
             },
         )
 
@@ -257,7 +277,7 @@ class FilePasswordExchangeIntegrationTest {
     // @verifies REQ-0027
     @Test
     fun scrubsCompletedFieldsWhenCsvParsingAborts() {
-        writeArchive(listOf("eggs.csv" to "egg_id,nest_slot,password\nemail,0,first\nbank,0,\"unfinished"))
+        writeArchive(listOf("eggs.csv" to """egg_id,nest_slot,password${LF}email,0,first${LF}bank,0,"unfinished"""))
         val parsedFields = mutableListOf<Shell>()
         mockkObject(Shell.Companion)
         try {
@@ -280,7 +300,7 @@ class FilePasswordExchangeIntegrationTest {
         writeArchive(
             baseEntries().entries.map { (name, content) ->
                 if (name == "eggs.csv") {
-                    name to "egg_id,nest_slot,password\r\nemail,0,\"password \"\"quoted\"\"\"\r\n"
+                    name to """egg_id,nest_slot,password${CR}${LF}email,0,"password ""quoted""${QUOTE}${CR}$LF"""
                 } else {
                     name to content
                 }
@@ -298,16 +318,17 @@ class FilePasswordExchangeIntegrationTest {
     }
 
     private fun baseEntries() = linkedMapOf(
-        "manifest.txt" to "format=passbird-export\nversion=1\nencryption=zip-aes-256\nfiles=nests.csv,eggs.csv,proteins.csv,yolks.csv\n",
-        "nests.csv" to "nest_slot,nest_name\n0,home\n",
-        "eggs.csv" to "egg_id,nest_slot,password\nemail,0,password\n",
-        "proteins.csv" to "egg_id,nest_slot,slot,type,structure\n",
-        "yolks.csv" to "egg_id,nest_slot,secret,algorithm,digits,period\n",
+        "manifest.txt" to
+            """format=passbird-export${LF}version=1${LF}encryption=zip-aes-256${LF}files=nests.csv,eggs.csv,proteins.csv,yolks.csv$LF""",
+        "nests.csv" to """nest_slot,nest_name${LF}0,home$LF""",
+        "eggs.csv" to """egg_id,nest_slot,password${LF}email,0,password$LF""",
+        "proteins.csv" to """egg_id,nest_slot,slot,type,structure$LF""",
+        "yolks.csv" to """egg_id,nest_slot,secret,algorithm,digits,period$LF""",
     )
 
     private fun yolk(secret: String, algorithm: String, digits: Int, period: Int): PasswordYolkInfo {
         val parsed = YolkInputParser().parse(shellOf(secret))
-        return PasswordYolkInfo(parsed.secret, algorithm, digits, period)
+        return PasswordYolkInfo(secret = parsed.secret, algorithm = algorithm, digits = digits, periodSeconds = period)
     }
 
     private fun emptyProteins() = List(Slot.entries.size) { ShellPair(emptyShell(), emptyShell()) }
@@ -339,3 +360,8 @@ class FilePasswordExchangeIntegrationTest {
         }
     }
 }
+
+private const val CR = "\r"
+
+private const val LF = "\n"
+private const val QUOTE = "\""

@@ -1,3 +1,4 @@
+package de.pflugradts.passbird.domain.service.password
 
 import de.pflugradts.kotlinextensions.tryCatching
 import de.pflugradts.passbird.application.eventhandling.PassbirdEventRegistry
@@ -7,8 +8,6 @@ import de.pflugradts.passbird.domain.model.egg.createEggForTesting
 import de.pflugradts.passbird.domain.model.event.EggNotFound
 import de.pflugradts.passbird.domain.model.shell.Shell.Companion.shellOf
 import de.pflugradts.passbird.domain.model.slot.Slot
-import de.pflugradts.passbird.domain.service.password.MemoryUpdateControl
-import de.pflugradts.passbird.domain.service.password.MovePasswordService
 import de.pflugradts.passbird.domain.service.password.encryption.CryptoProvider
 import de.pflugradts.passbird.domain.service.password.tree.EggRepository
 import de.pflugradts.passbird.domain.service.password.tree.fakeEggRepository
@@ -30,10 +29,10 @@ internal class MovePasswordServiceTest {
     private val eggRepository = mockk<EggRepository>()
     private val passbirdEventRegistry = mockk<PassbirdEventRegistry>(relaxed = true)
     private val passwordService = MovePasswordService(
-        cryptoProvider,
-        eggRepository,
-        passbirdEventRegistry,
-        MemoryUpdateControl(),
+        cryptoProvider = cryptoProvider,
+        eggRepository = eggRepository,
+        eventRegistry = passbirdEventRegistry,
+        memoryUpdateControl = MemoryUpdateControl(),
     )
 
     // @verifies REQ-0057

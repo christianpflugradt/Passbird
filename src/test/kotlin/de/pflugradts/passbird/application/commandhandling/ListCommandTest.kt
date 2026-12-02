@@ -16,6 +16,7 @@ import de.pflugradts.passbird.domain.model.transfer.OutputFormatting.SPECIAL
 import de.pflugradts.passbird.domain.service.fakePasswordService
 import de.pflugradts.passbird.domain.service.nest.createNestServiceForTesting
 import de.pflugradts.passbird.domain.service.password.PasswordService
+import io.mockk.Called
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.spyk
@@ -134,7 +135,7 @@ internal class ListCommandTest {
 
         // then
         expectThat(userInterfaceAdapterPort.sentOutputs.single().renderedText()) isEqualTo
-            "0: Default\n\tEggId1, EggId2\n2: Work\n\tEggId3"
+            """0: Default${LF}${HT}EggId1, EggId2${LF}2: Work${LF}${HT}EggId3"""
         expectThat(userInterfaceAdapterPort.sentOutputs.single().textAndFormatting()) containsExactly listOf(
             "0: Default" to HIGHLIGHT,
             "\n\t" to DEFAULT_FORMATTING,
@@ -163,7 +164,7 @@ internal class ListCommandTest {
 
         // then
         expectThat(userInterfaceAdapterPort.sentOutputs.single().renderedText()) isEqualTo
-            "0: Default\n\tDefaultEgg\n2: Work\n\tNestedEgg"
+            """0: Default${LF}${HT}DefaultEgg${LF}2: Work${LF}${HT}NestedEgg"""
         verify(exactly = 1) { defaultEggId.scramble() }
         verify(exactly = 1) { nestedEggId.scramble() }
         expectThat(defaultEggId) isNotEqualTo shellOf("DefaultEgg")
@@ -192,7 +193,8 @@ internal class ListCommandTest {
         inputHandler.handleInput(input)
 
         // then
-        expectThat(userInterfaceAdapterPort.sentOutputs.single().renderedText()) isEqualTo "0: Default\n\tMiro\n2: Work\n\tmiroWork"
+        expectThat(userInterfaceAdapterPort.sentOutputs.single().renderedText()) isEqualTo
+            """0: Default${LF}${HT}Miro${LF}2: Work${LF}${HT}miroWork"""
         expectThat(userInterfaceAdapterPort.sentOutputs.single().textAndFormatting()) containsExactly listOf(
             "0: Default" to HIGHLIGHT,
             "\n\t" to DEFAULT_FORMATTING,
@@ -229,7 +231,7 @@ internal class ListCommandTest {
         }
 
         // then
-        verify(exactly = 0) { passwordService.findAllEggIds() }
+        verify { passwordService wasNot Called }
         expectThat(userInterfaceAdapterPort.sentOutputs).isEmpty()
         expectThat(captureSystemErr.capture) isEqualTo ""
     }
@@ -244,7 +246,10 @@ internal class ListCommandTest {
         override fun receiveSecurely(output: Output) = error("not used in ListCommandTest")
         override fun receiveLineBreakWithin(milliseconds: Long) = error("not used in ListCommandTest")
         override fun send(vararg output: Output) {
-            output.toList().takeUnless { outputs -> outputs.all { it.shell.isEmpty } }?.let(sentOutputs::add)
+            send(output.asList())
+        }
+        override fun send(outputs: List<Output>) {
+            outputs.takeUnless { all -> all.all { it.shell.isEmpty } }?.let(sentOutputs::add)
         }
         override fun startEphemeralLine(output: Output) = error("not used in ListCommandTest")
         override fun updateEphemeralLine(output: Output) = error("not used in ListCommandTest")
@@ -252,3 +257,7 @@ internal class ListCommandTest {
         override fun warningSound() = error("not used in ListCommandTest")
     }
 }
+
+private const val LF = "\n"
+
+private const val HT = "\t"

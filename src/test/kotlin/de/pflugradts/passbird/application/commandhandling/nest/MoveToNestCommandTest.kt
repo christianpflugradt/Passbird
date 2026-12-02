@@ -36,11 +36,11 @@ class MoveToNestCommandTest {
     private val passwordService = mockk<PasswordService>()
     private val commandExecutionTracker = CommandExecutionTracker()
     private val moveToNestCommandHandler = MoveToNestCommandHandler(
-        CanListAvailableNests(nestService),
-        nestService,
-        passwordService,
-        userInterfaceAdapterPort,
-        commandExecutionTracker,
+        canListAvailableNests = CanListAvailableNests(nestService),
+        nestService = nestService,
+        passwordService = passwordService,
+        userInterfaceAdapterPort = userInterfaceAdapterPort,
+        commandExecutionTracker = commandExecutionTracker,
     )
     private val inputHandler = createInputHandlerFor(moveToNestCommandHandler, commandExecutionTracker)
 

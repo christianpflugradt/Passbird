@@ -54,7 +54,7 @@ class ApplicationEventHandlerTest {
     private val cryptoProvider = mockk<CryptoProvider>()
     private val userInterfaceAdapterPort = mockk<UserInterfaceAdapterPort>()
     private val applicationEventHandler = ApplicationEventHandler(cryptoProvider, userInterfaceAdapterPort)
-    private var passbirdEventRegistry = PassbirdEventRegistry(mutableSetOf<EventHandler>(applicationEventHandler))
+    private val passbirdEventRegistry = PassbirdEventRegistry(mutableSetOf<EventHandler>(applicationEventHandler))
 
     @ParameterizedTest
     @MethodSource("provideEggEvents")
@@ -151,7 +151,7 @@ class ApplicationEventHandlerTest {
         val outputSlot = slot<Output>()
         fakeCryptoProvider(instance = cryptoProvider)
 
-        passbirdEventRegistry.register(ProteinUpdated(egg, S1, oldProtein, newProtein))
+        passbirdEventRegistry.register(ProteinUpdated(egg = egg, slot = S1, oldProtein = oldProtein, newProtein = newProtein))
         passbirdEventRegistry.processEvents()
 
         verify { userInterfaceAdapterPort.send(capture(outputSlot)) }
@@ -173,7 +173,7 @@ class ApplicationEventHandlerTest {
         val outputSlot = slot<Output>()
         fakeCryptoProvider(instance = cryptoProvider)
 
-        passbirdEventRegistry.register(ProteinUpdated(egg, S1, oldProtein, newProtein))
+        passbirdEventRegistry.register(ProteinUpdated(egg = egg, slot = S1, oldProtein = oldProtein, newProtein = newProtein))
         passbirdEventRegistry.processEvents()
 
         verify { userInterfaceAdapterPort.send(capture(outputSlot)) }
@@ -203,7 +203,7 @@ class ApplicationEventHandlerTest {
     companion object {
 
         @JvmStatic
-        private fun provideEggEvents(): Stream<Arguments> {
+        fun provideEggEvents(): Stream<Arguments> {
             val eggWithYolk = createEggForTesting(withYolk = TestYolkData(shellOf("secret")))
             return Stream.of(
                 Arguments.of(EggCreated(createEggForTesting())),
@@ -221,13 +221,13 @@ class ApplicationEventHandlerTest {
         }
 
         @JvmStatic
-        private fun provideImportExportEvents() = Stream.of(
+        fun provideImportExportEvents(): Stream<Arguments> = Stream.of(
             Arguments.of(EggsExported(NUMBER_OF_EGGS)),
             Arguments.of(EggsImported(NUMBER_OF_EGGS)),
         )
 
         @JvmStatic
-        private fun provideNestEvents() = Stream.of(
+        fun provideNestEvents(): Stream<Arguments> = Stream.of(
             Arguments.of(NestCreated(createNest(shellOf(NEST_NAME), S1))),
             Arguments.of(NestDiscarded(createNest(shellOf(NEST_NAME), S1))),
         )

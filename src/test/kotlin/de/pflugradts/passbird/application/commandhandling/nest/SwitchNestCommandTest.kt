@@ -40,7 +40,7 @@ class SwitchNestCommandTest {
         inputHandler.handleInput(input)
 
         // then
-        verify(exactly = 0) { userInterfaceAdapterPort.send(any()) }
+        verify(exactly = 0) { userInterfaceAdapterPort.send(any<Output>()) }
         expectThat(nestService.currentNest().slot) isEqualTo givenSlot
     }
 

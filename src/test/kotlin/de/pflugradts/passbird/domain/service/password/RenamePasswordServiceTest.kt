@@ -27,7 +27,13 @@ class RenamePasswordServiceTest {
     private val cryptoProvider = mockk<CryptoProvider>()
     private val eggRepository = mockk<EggRepository>()
     private val eventRegistry = mockk<EventRegistry>(relaxed = true)
-    private val passwordService = RenamePasswordService(cryptoProvider, eggRepository, eventRegistry, MemoryUpdateControl())
+    private val passwordService =
+        RenamePasswordService(
+            cryptoProvider = cryptoProvider,
+            eggRepository = eggRepository,
+            eventRegistry = eventRegistry,
+            memoryUpdateControl = MemoryUpdateControl(),
+        )
 
     // @verifies REQ-0011
     @Test

@@ -9,6 +9,7 @@ import strikt.assertions.isEqualTo
 import strikt.assertions.isFalse
 import strikt.assertions.isNotNull
 import strikt.assertions.isTrue
+import kotlin.runCatching
 
 class ConfigurationYamlMapperTest {
     private val mapper = ConfigurationYamlMapper()
@@ -118,7 +119,7 @@ class ConfigurationYamlMapperTest {
         expectThat(actual.application.flow.globalHotkey.key) isEqualTo "P"
         expectThat(actual.application.flow.globalHotkey.backend) isEqualTo GlobalHotkeyBackend.AUTO
         expectThat(actual.domain.protein.templates).hasSize(1)
-        expectThat(actual.domain.protein.templates.first().slots) isEqualTo mapOf(0 to "domain", 4 to "description")
+        expectThat(actual.firstTemplate.slots) isEqualTo mapOf(0 to "domain", 4 to "description")
     }
 
     @Test
@@ -137,7 +138,7 @@ class ConfigurationYamlMapperTest {
 
     @Test
     fun `should reject unrecognized configuration properties`() {
-        val actual = kotlin.runCatching {
+        val actual = runCatching {
             mapper.readConfiguration(
                 """
                 application:
@@ -188,7 +189,7 @@ class ConfigurationYamlMapperTest {
         expectThat(reloaded.application.flow.globalHotkey.backend) isEqualTo GlobalHotkeyBackend.QUARTZ
         expectThat(reloaded.adapter.keyStore.location) isEqualTo "/tmp"
         expectThat(reloaded.adapter.passwordTree.location) isEqualTo "/tree"
-        expectThat(reloaded.domain.protein.templates.first().slots) isEqualTo mapOf(0 to "domain", 1 to "user")
+        expectThat(reloaded.firstTemplate.slots) isEqualTo mapOf(0 to "domain", 1 to "user")
     }
 
     @Test
@@ -287,7 +288,7 @@ class ConfigurationYamlMapperTest {
 
     @Test
     fun `should reject configurations with a non mapping root`() {
-        val actual = kotlin.runCatching {
+        val actual = runCatching {
             mapper.readConfiguration(
                 """
                 - application
@@ -370,13 +371,13 @@ class ConfigurationYamlMapperTest {
         expectThat(configuration.application.inactivityLimit.limitInMinutes) isEqualTo 10
         expectThat(configuration.application.trash.retentionDays) isEqualTo 365
         expectThat(configuration.application.password.customPasswordConfigurations).hasSize(1)
-        expectThat(configuration.application.password.customPasswordConfigurations.first().name) isEqualTo ""
-        expectThat(configuration.application.password.customPasswordConfigurations.first().length) isEqualTo 20
-        expectThat(configuration.application.password.customPasswordConfigurations.first().hasNumbers).isTrue()
-        expectThat(configuration.application.password.customPasswordConfigurations.first().hasLowercaseLetters).isTrue()
-        expectThat(configuration.application.password.customPasswordConfigurations.first().hasUppercaseLetters).isTrue()
-        expectThat(configuration.application.password.customPasswordConfigurations.first().hasSpecialCharacters).isTrue()
-        expectThat(configuration.application.password.customPasswordConfigurations.first().unusedSpecialCharacters) isEqualTo ""
+        expectThat(configuration.firstCustomPassword.name) isEqualTo ""
+        expectThat(configuration.firstCustomPassword.length) isEqualTo 20
+        expectThat(configuration.firstCustomPassword.hasNumbers).isTrue()
+        expectThat(configuration.firstCustomPassword.hasLowercaseLetters).isTrue()
+        expectThat(configuration.firstCustomPassword.hasUppercaseLetters).isTrue()
+        expectThat(configuration.firstCustomPassword.hasSpecialCharacters).isTrue()
+        expectThat(configuration.firstCustomPassword.unusedSpecialCharacters) isEqualTo ""
     }
 
     private fun assertDefaultsInsidePresentAdapterSections(configuration: Configuration) {
@@ -397,12 +398,12 @@ class ConfigurationYamlMapperTest {
         expectThat(configuration.domain.eggIdMemory.persisted).isFalse()
         expectThat(configuration.domain.eggIdMemory.updateOnFavoriteUse).isTrue()
         expectThat(configuration.domain.protein.templates).hasSize(1)
-        expectThat(configuration.domain.protein.templates.first().name) isEqualTo "login"
-        expectThat(configuration.domain.protein.templates.first().slots) isEqualTo emptyMap()
+        expectThat(configuration.firstTemplate.name) isEqualTo "login"
+        expectThat(configuration.firstTemplate.slots) isEqualTo emptyMap()
     }
 
     private fun assertInvalidConfiguration(yaml: String, message: String) {
-        val actual = kotlin.runCatching { mapper.readConfiguration(yaml.byteInputStream()) }
+        val actual = runCatching { mapper.readConfiguration(yaml.byteInputStream()) }
 
         expectThat(actual.isFailure).isTrue()
         expectThat(actual.exceptionOrNull()).isNotNull()
@@ -427,12 +428,12 @@ class ConfigurationYamlMapperTest {
         expectThat(configuration.application.password.specialCharacters).isFalse()
         expectThat(configuration.application.password.promptOnRemoval).isFalse()
         expectThat(configuration.application.password.customPasswordConfigurations).hasSize(1)
-        expectThat(configuration.application.password.customPasswordConfigurations.first().name) isEqualTo "compact"
-        expectThat(configuration.application.password.customPasswordConfigurations.first().hasNumbers).isFalse()
-        expectThat(configuration.application.password.customPasswordConfigurations.first().hasLowercaseLetters).isTrue()
-        expectThat(configuration.application.password.customPasswordConfigurations.first().hasUppercaseLetters).isFalse()
-        expectThat(configuration.application.password.customPasswordConfigurations.first().hasSpecialCharacters).isTrue()
-        expectThat(configuration.application.password.customPasswordConfigurations.first().unusedSpecialCharacters) isEqualTo "!?"
+        expectThat(configuration.firstCustomPassword.name) isEqualTo "compact"
+        expectThat(configuration.firstCustomPassword.hasNumbers).isFalse()
+        expectThat(configuration.firstCustomPassword.hasLowercaseLetters).isTrue()
+        expectThat(configuration.firstCustomPassword.hasUppercaseLetters).isFalse()
+        expectThat(configuration.firstCustomPassword.hasSpecialCharacters).isTrue()
+        expectThat(configuration.firstCustomPassword.unusedSpecialCharacters) isEqualTo "!?"
         expectThat(configuration.application.yolk.algorithm) isEqualTo "SHA256"
         expectThat(configuration.application.yolk.copyToClipboard).isFalse()
         expectThat(configuration.application.yolk.digits) isEqualTo 8
@@ -458,6 +459,10 @@ class ConfigurationYamlMapperTest {
         expectThat(configuration.domain.eggIdMemory.updateOnFavoriteUse).isFalse()
         expectThat(configuration.domain.protein.secureProteinStructureInput).isFalse()
         expectThat(configuration.domain.protein.promptForProteinStructureInputToggle).isTrue()
-        expectThat(configuration.domain.protein.templates.first().slots) isEqualTo mapOf(0 to "domain", 1 to "username")
+        expectThat(configuration.firstTemplate.slots) isEqualTo mapOf(0 to "domain", 1 to "username")
     }
 }
+
+internal val Configuration.firstTemplate get() = domain.protein.templates.first()
+
+internal val Configuration.firstCustomPassword get() = application.password.customPasswordConfigurations.first()

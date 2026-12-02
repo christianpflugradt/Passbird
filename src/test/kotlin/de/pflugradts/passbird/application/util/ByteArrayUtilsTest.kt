@@ -10,7 +10,7 @@ class ByteArrayUtilsTest {
         // given
         val givenByteArray = byteArrayOf(1, 2, 3, 4, 5, 6, 7, 8)
         val givenOffset = 0
-        val expectedInt = 16909060
+        val expectedInt = 16_909_060
 
         // when
         val actual = readInt(givenByteArray, givenOffset)
@@ -24,7 +24,7 @@ class ByteArrayUtilsTest {
         // given
         val givenByteArray = byteArrayOf(1, 2, 3, 4, 5, 6, 7, 8)
         val givenOffset = 3
-        val expectedInt = 67438087
+        val expectedInt = 67_438_087
 
         // when
         val actual = readInt(givenByteArray, givenOffset)
@@ -73,7 +73,7 @@ class ByteArrayUtilsTest {
         val expectedTargetByteArray = byteArrayOf(0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 0, 0, 0)
 
         // when
-        val actual = copyBytes(givenSourceByteArray, givenTargetByteArray, offset, size)
+        val actual = copyBytes(source = givenSourceByteArray, target = givenTargetByteArray, offset = offset, size = size)
 
         // then
         expectThat(actual) isEqualTo size

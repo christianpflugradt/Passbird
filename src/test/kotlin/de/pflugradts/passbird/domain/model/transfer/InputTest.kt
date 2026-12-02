@@ -146,9 +146,9 @@ class InputTest {
         @Test
         fun `should parse nests`() {
             // given
-            (1..9).zip(arrayOf(S1, S2, S3, S4, S5, S6, S7, S8, S9)).forEach {
-                val givenIndex = it.first
-                val expectedNestSlot = it.second
+            (1..9).zip(arrayOf(S1, S2, S3, S4, S5, S6, S7, S8, S9)).forEach { element ->
+                val givenIndex = element.first
+                val expectedNestSlot = element.second
                 val input = inputOf(givenIndex)
 
                 // when
@@ -266,7 +266,8 @@ class InputTest {
             val input = inputOf(shellOf("abc"))
 
             // when
-            val actual = input.equals(null)
+            val other: Any? = null
+            val actual = input.equals(other)
 
             // then
             expectThat(actual).isFalse()

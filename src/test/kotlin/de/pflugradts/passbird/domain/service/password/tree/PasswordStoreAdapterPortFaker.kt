@@ -18,13 +18,13 @@ fun fakePasswordTreeAdapterPort(
 ): PasswordTreeAdapterPort {
     val instance = mockk<PasswordTreeAdapterPort>()
     every { instance.restore() } returns EggStreamSupplier(
-        { withEggs.stream() },
+        delegate = { withEggs.stream() },
         memory = withMemory,
         favorites = withFavorites,
         nests = withNests,
     )
     every { instance.sync(any()) } answers {
-        withSyncFailure?.let { failure(it) } ?: success(Unit)
+        withSyncFailure?.let { value -> failure(value) } ?: success(Unit)
     }
     return instance
 }

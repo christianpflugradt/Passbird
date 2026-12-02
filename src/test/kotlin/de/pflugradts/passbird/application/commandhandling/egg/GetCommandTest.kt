@@ -35,7 +35,12 @@ class GetCommandTest {
     private val passwordService = mockk<PasswordService>()
     private val commandExecutionTracker = CommandExecutionTracker()
     private val getCommandHandler =
-        GetCommandHandler(passwordService, clipboardAdapterPort, userInterfaceAdapterPort, commandExecutionTracker)
+        GetCommandHandler(
+            passwordService = passwordService,
+            clipboardAdapterPort = clipboardAdapterPort,
+            userInterfaceAdapterPort = userInterfaceAdapterPort,
+            commandExecutionTracker = commandExecutionTracker,
+        )
     private val inputHandler = createInputHandlerFor(getCommandHandler, commandExecutionTracker)
 
     @BeforeEach
@@ -68,7 +73,7 @@ class GetCommandTest {
         // then
         verify { clipboardAdapterPort.post(any()) }
         expectThat(outputSlot.captured.shell) isNotEqualTo expectedPassword
-        verify(exactly = 1) { userInterfaceAdapterPort.send(any()) }
+        verify(exactly = 1) { userInterfaceAdapterPort.send(any<Output>()) }
         expectThat(command) isNotEqualTo reference
     }
 
@@ -89,7 +94,7 @@ class GetCommandTest {
 
         // then
         verify { clipboardAdapterPort wasNot Called }
-        verify(exactly = 0) { userInterfaceAdapterPort.send(any()) }
+        verify(exactly = 0) { userInterfaceAdapterPort.send(any<Output>()) }
         expectThat(command) isNotEqualTo reference
     }
 
@@ -119,7 +124,7 @@ class GetCommandTest {
         // then
         verify { clipboardAdapterPort.post(any()) }
         expectThat(outputSlot.captured.shell) isNotEqualTo expectedPassword
-        verify(exactly = 0) { userInterfaceAdapterPort.send(any()) }
+        verify(exactly = 0) { userInterfaceAdapterPort.send(any<Output>()) }
         expectThat(commandExecutionTracker.lastCompletedOutcome()) isEqualTo CommandExecutionOutcome.FAILURE
         expectThat(command) isNotEqualTo reference
     }

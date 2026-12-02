@@ -39,7 +39,12 @@ class GetProteinCommandTest {
     private val passwordService = mockk<PasswordService>()
     private val commandExecutionTracker = CommandExecutionTracker()
     private val getProteinCommandHandler =
-        GetProteinCommandHandler(passwordService, clipboardAdapterPort, userInterfaceAdapterPort, commandExecutionTracker)
+        GetProteinCommandHandler(
+            passwordService = passwordService,
+            clipboardAdapterPort = clipboardAdapterPort,
+            userInterfaceAdapterPort = userInterfaceAdapterPort,
+            commandExecutionTracker = commandExecutionTracker,
+        )
     private val inputHandler = createInputHandlerFor(getProteinCommandHandler, commandExecutionTracker)
 
     @BeforeEach
@@ -78,7 +83,7 @@ class GetProteinCommandTest {
         // then
         verify { clipboardAdapterPort.post(any()) }
         expectThat(outputSlot.captured.shell) isNotEqualTo expectedStructure
-        verify(exactly = 1) { userInterfaceAdapterPort.send(any()) }
+        verify(exactly = 1) { userInterfaceAdapterPort.send(any<Output>()) }
         expectThat(command) isNotEqualTo reference
     }
 
@@ -100,7 +105,7 @@ class GetProteinCommandTest {
 
         // then
         verify { clipboardAdapterPort wasNot Called }
-        verify(exactly = 0) { userInterfaceAdapterPort.send(any()) }
+        verify(exactly = 0) { userInterfaceAdapterPort.send(any<Output>()) }
         expectThat(command) isNotEqualTo reference
     }
 
@@ -166,7 +171,7 @@ class GetProteinCommandTest {
         // then
         verify { clipboardAdapterPort.post(any()) }
         expectThat(outputSlot.captured.shell) isNotEqualTo expectedStructure
-        verify(exactly = 0) { userInterfaceAdapterPort.send(any()) }
+        verify(exactly = 0) { userInterfaceAdapterPort.send(any<Output>()) }
         expectThat(command) isNotEqualTo reference
     }
 }

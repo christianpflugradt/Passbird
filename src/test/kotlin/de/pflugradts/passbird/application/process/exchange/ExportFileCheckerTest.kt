@@ -23,7 +23,13 @@ class ExportFileCheckerTest {
     private val systemOperation = mockk<SystemOperation>(relaxed = true)
     private val userInterfaceAdapterPort = mockk<UserInterfaceAdapterPort>(relaxed = true)
     private val runContext = PassbirdRunContext("/tmp".toDirectory(), Slot.DEFAULT)
-    private val exportFileChecker = ExportFileChecker(configuration, runContext, systemOperation, userInterfaceAdapterPort)
+    private val exportFileChecker =
+        ExportFileChecker(
+            configuration = configuration,
+            runContext = runContext,
+            systemOperation = systemOperation,
+            userInterfaceAdapterPort = userInterfaceAdapterPort,
+        )
 
     // @verifies REQ-0092
     @Test

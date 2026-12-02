@@ -4,7 +4,6 @@ import de.pflugradts.kotlinextensions.TryResult.Companion.failure
 import de.pflugradts.kotlinextensions.TryResult.Companion.success
 import de.pflugradts.passbird.application.exchange.ExchangeFactory
 import de.pflugradts.passbird.domain.model.egg.Egg
-import de.pflugradts.passbird.domain.model.nest.Nest
 import de.pflugradts.passbird.domain.model.nest.Nest.Companion.createNest
 import de.pflugradts.passbird.domain.model.shell.Shell.Companion.shellOf
 import de.pflugradts.passbird.domain.model.shell.ShellPair
@@ -20,28 +19,22 @@ fun fakeExchangeAdapterPort(
 ): ExchangeAdapterPort {
     val instance = mockk<ExchangeAdapterPort>()
     every { instance.send(any(), any()) } answers {
-        withSendFailure?.let { failure(it) } ?: success(Unit)
+        withSendFailure?.let { value -> failure(value) } ?: success(Unit)
     }
     every { instance.receive(any()) } answers {
-        withReceiveFailure?.let {
-            return@answers failure(it)
-        }
-        val result = mutableMapOf<Nest, MutableList<PasswordInfo>>()
-        withEggs.forEach {
-            it.associatedNest().run {
-                createNest(shellOf(this.name), this).run {
-                    if (!result.containsKey(this)) result[this] = mutableListOf()
-                    result[this]!!.add(
-                        PasswordInfo(
-                            first = ShellPair(it.viewEggId().fakeDec(), it.viewPassword().fakeDec()),
-                            second = emptyList(),
-                        ),
-                    )
-                }
-            }
-        }
-        success(result)
+        if (withReceiveFailure != null) failure(withReceiveFailure) else success(withEggs.toPasswordInfosByNest())
     }
     every { forExchangeFactory.createPasswordExchange() } returns instance
     return instance
 }
+
+private fun List<Egg>.toPasswordInfosByNest() = groupBy { element -> element.associatedNest() }
+    .mapKeys { (nest, _) -> createNest(shellOf(nest.name), nest) }
+    .mapValues { (_, eggs) ->
+        eggs.map { element ->
+            PasswordInfo(
+                first = ShellPair(element.viewEggId().fakeDec(), element.viewPassword().fakeDec()),
+                second = emptyList(),
+            )
+        }.toMutableList()
+    }

@@ -116,7 +116,8 @@ class NestTest {
             val nest = createNest(shellOf("nest"), S1)
 
             // when
-            val actual = nest.equals(null)
+            val other: Any? = null
+            val actual = nest.equals(other)
 
             // then
             expectThat(actual).isFalse()

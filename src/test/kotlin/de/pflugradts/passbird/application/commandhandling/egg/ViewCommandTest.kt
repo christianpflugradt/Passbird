@@ -43,8 +43,8 @@ class ViewCommandTest {
         )
         val outputs = mutableListOf<Output>()
         every { userInterfaceAdapterPort.send(capture(outputs)) } answers {
-            outputs.last().shell.takeIf { it.isNotEmpty }?.let {
-                expectThat(it.asString()) isEqualTo password
+            outputs.last().shell.takeIf { value -> value.isNotEmpty }?.let { value ->
+                expectThat(value.asString()) isEqualTo password
             }
         }
 
@@ -53,7 +53,7 @@ class ViewCommandTest {
         inputHandler.handleInput(inputOf(command))
 
         // then
-        verify(exactly = 1) { userInterfaceAdapterPort.send(any()) }
+        verify(exactly = 1) { userInterfaceAdapterPort.send(any<Output>()) }
         expectThat(outputs.first { it.shell.isNotEmpty }.shell) isNotEqualTo shellOf(password)
         expectThat(command) isNotEqualTo reference
     }
@@ -74,7 +74,7 @@ class ViewCommandTest {
         inputHandler.handleInput(inputOf(command))
 
         // then
-        verify(exactly = 0) { userInterfaceAdapterPort.send(any()) }
+        verify(exactly = 0) { userInterfaceAdapterPort.send(any<Output>()) }
         expectThat(command) isNotEqualTo reference
     }
 }

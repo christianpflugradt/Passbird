@@ -12,6 +12,7 @@ import de.pflugradts.passbird.application.security.createLegacyAesGcmCipherForTe
 import de.pflugradts.passbird.application.toDirectory
 import de.pflugradts.passbird.application.util.SystemOperation
 import de.pflugradts.passbird.application.util.posixPermissionsIfSupported
+import de.pflugradts.passbird.domain.model.egg.Egg
 import de.pflugradts.passbird.domain.model.shell.EncryptedShell.Companion.encryptedShellOf
 import de.pflugradts.passbird.domain.model.shell.Shell.Companion.shellOf
 import de.pflugradts.passbird.domain.model.slot.Slot
@@ -54,12 +55,12 @@ class BackupManagerTest {
     private val passwordTreeEnvelope = PasswordTreeEnvelope()
     private val passwordTreeAdapterPort = mockk<PasswordTreeAdapterPort>(relaxed = true)
     private val backupManager = BackupManager(
-        configuration,
-        runContext,
-        systemOperation,
-        cryptoProvider,
-        passwordTreeEnvelope,
-        passwordTreeAdapterPort,
+        configuration = configuration,
+        runContext = runContext,
+        systemOperation = systemOperation,
+        cryptoProvider = cryptoProvider,
+        passwordTreeEnvelope = passwordTreeEnvelope,
+        passwordTreeAdapterPort = passwordTreeAdapterPort,
     )
 
     @BeforeEach
@@ -137,7 +138,7 @@ class BackupManagerTest {
         every { treeBackupSettings.enabled } returns true
         every { treeBackupSettings.numberOfBackups } returns 3
         every { passwordTreeAdapterPort.restore() } returns
-            EggStreamSupplier({ emptyList<de.pflugradts.passbird.domain.model.egg.Egg>().stream() })
+            EggStreamSupplier({ emptyList<Egg>().stream() })
         Files.deleteIfExists(Paths.get("$tempWorkingDirectory/$PASSWORD_TREE_FILENAME"))
 
         // when
@@ -325,9 +326,9 @@ class BackupManagerTest {
         val configurationFile = Paths.get("$tempWorkingDirectory/$CONFIGURATION_FILENAME")
 
         // when
-        listOf("first", "second", "third").forEach {
-            Files.writeString(configurationFile, "configuration $it")
-            updatePasswordTreeFileContent(it)
+        listOf("first", "second", "third").forEach { element ->
+            Files.writeString(configurationFile, "configuration $element")
+            updatePasswordTreeFileContent(element)
             backupManager.run()
         }
 
@@ -408,17 +409,17 @@ class BackupManagerTest {
         passwordTreeEnvelope.wrap(cryptoProvider.encrypt(shellOf(content)).toByteArray()),
     )
     private fun fixedClock() = Clock.fixed(Instant.parse("2026-01-01T00:00:00Z"), ZoneOffset.UTC)
-    private fun backupContents() = backupFiles(PASSWORD_TREE_FILENAME).sorted().map {
-        val backupFile = Paths.get("$tempWorkingDirectory/$it")
+    private fun backupContents() = backupFiles(PASSWORD_TREE_FILENAME).sorted().map { element ->
+        val backupFile = Paths.get("$tempWorkingDirectory/$element")
         cryptoProvider.decrypt(encryptedShellOf(passwordTreeEnvelope.unwrap(Files.readAllBytes(backupFile)))).asString()
     }
     private fun wait1Sec() = Thread.sleep(1000)
     private fun backupFiles(fileName: String, directory: String = tempWorkingDirectory) =
         systemOperation.getFileNames(directory.toDirectory())
             .map { it.value }
-            .filter {
-                it.matches(
-                    "${fileName.substringBefore(".")}_\\d{4}-\\d{2}-\\d{2}_\\d{2}-\\d{2}-\\d{2}(?:_\\d+)?\\.${fileName.substringAfter(".")}"
+            .filter { element ->
+                element.matches(
+                    """${fileName.substringBefore(".")}_\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}(?:_\d+)?\.${fileName.substringAfter(".")}"""
                         .toRegex(),
                 )
             }

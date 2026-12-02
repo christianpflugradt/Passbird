@@ -33,11 +33,11 @@ class UseFavoriteCommandTest {
     private val memoryUpdateControl = spyk(MemoryUpdateControl())
     private val useFavoriteCommandHandler =
         UseFavoriteCommandHandler(
-            { mockedInputHandler },
-            passwordService,
-            userInterfaceAdapterPort,
-            commandExecutionTracker,
-            memoryUpdateControl,
+            inputHandler = { mockedInputHandler },
+            passwordService = passwordService,
+            userInterfaceAdapterPort = userInterfaceAdapterPort,
+            commandExecutionTracker = commandExecutionTracker,
+            memoryUpdateControl = memoryUpdateControl,
             updateOnFavoriteUse = true,
         )
     private val inputHandler = createInputHandlerFor(useFavoriteCommandHandler, commandExecutionTracker)
@@ -63,11 +63,11 @@ class UseFavoriteCommandTest {
         val favoritedEggId = "eggId"
         val forwardCommand = "p0"
         val handler = UseFavoriteCommandHandler(
-            { mockedInputHandler },
-            passwordService,
-            userInterfaceAdapterPort,
-            commandExecutionTracker,
-            memoryUpdateControl,
+            inputHandler = { mockedInputHandler },
+            passwordService = passwordService,
+            userInterfaceAdapterPort = userInterfaceAdapterPort,
+            commandExecutionTracker = commandExecutionTracker,
+            memoryUpdateControl = memoryUpdateControl,
             updateOnFavoriteUse = false,
         )
         val configuredInputHandler = createInputHandlerFor(handler, commandExecutionTracker)

@@ -26,13 +26,18 @@ fun createInputHandlerFor(
     commandBus: CommandBus,
     rememberedCommandMemory: RememberedCommandMemory = RememberedCommandMemory(),
     commandExecutionTracker: CommandExecutionTracker = CommandExecutionTracker(),
-): InputHandler = CommandInputHandler(commandBus, commandFactory, rememberedCommandMemory, commandExecutionTracker)
+): InputHandler = CommandInputHandler(
+    commandBus = commandBus,
+    commandFactory = commandFactory,
+    rememberedCommandMemory = rememberedCommandMemory,
+    commandExecutionTracker = commandExecutionTracker,
+)
 fun createInputHandlerFor(
     commandHandler: CommandHandler,
     commandExecutionTracker: CommandExecutionTracker = CommandExecutionTracker(),
 ): InputHandler = CommandInputHandler(
-    CommandHandlerBus(setOf(commandHandler)),
-    commandFactory,
-    RememberedCommandMemory(),
-    commandExecutionTracker,
+    commandBus = CommandHandlerBus(setOf(commandHandler)),
+    commandFactory = commandFactory,
+    rememberedCommandMemory = RememberedCommandMemory(),
+    commandExecutionTracker = commandExecutionTracker,
 )

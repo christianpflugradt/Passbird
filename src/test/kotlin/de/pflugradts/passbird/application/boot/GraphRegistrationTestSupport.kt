@@ -8,6 +8,7 @@ private const val ROOT = "de.pflugradts.passbird"
 private val productionClasses = ClassFileImporter().withImportOption(DoNotIncludeTests()).importPackages(ROOT)
 
 internal fun expectedGraphClasses(type: Class<*>, vararg excludedTypes: Class<*>) = productionClasses
+    .asSequence()
     .map { Class.forName(it.name) }
     .filter { it.isConcreteImplementationOf(type) }
     .filterNot { candidate -> excludedTypes.any { it.isAssignableFrom(candidate) } }

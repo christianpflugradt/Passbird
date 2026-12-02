@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test
 import strikt.api.expectThat
 import strikt.assertions.isEqualTo
 import strikt.assertions.isNotEqualTo
+import javax.crypto.spec.SecretKeySpec
 
 class AesGcmCipherTest {
 
@@ -38,9 +39,9 @@ class AesGcmCipherTest {
         val originalShellBytes = shell.toByteArray().toList()
         lateinit var cipherInputBytes: ByteArray
 
-        val actual = withCipherInputBytes(shell) {
-            cipherInputBytes = it
-            it.toList()
+        val actual = withCipherInputBytes(shell) { argument ->
+            cipherInputBytes = argument
+            argument.toList()
         }
 
         expectThat(actual) isEqualTo originalShellBytes
@@ -67,9 +68,9 @@ class AesGcmCipherTest {
         val originalKeyBytes = keyShell.toByteArray().toList()
         lateinit var currentKeyBytes: ByteArray
 
-        val actual = withCurrentKeyBytes(keyShell) {
-            currentKeyBytes = it
-            javax.crypto.spec.SecretKeySpec(it, "AES")
+        val actual = withCurrentKeyBytes(keyShell) { argument ->
+            currentKeyBytes = argument
+            SecretKeySpec(argument, "AES")
         }
 
         expectThat(actual.encoded.toList()) isEqualTo originalKeyBytes
@@ -80,9 +81,9 @@ class AesGcmCipherTest {
     fun `should scramble temporary legacy key bytes after use`() {
         lateinit var legacyKeyBytes: ByteArray
 
-        val actual = withLegacyKeyBytes(createTestKeyShell()) {
-            legacyKeyBytes = it
-            javax.crypto.spec.SecretKeySpec(it, "AES")
+        val actual = withLegacyKeyBytes(createTestKeyShell()) { argument ->
+            legacyKeyBytes = argument
+            SecretKeySpec(argument, "AES")
         }
 
         expectThat(actual.encoded.size) isEqualTo 16

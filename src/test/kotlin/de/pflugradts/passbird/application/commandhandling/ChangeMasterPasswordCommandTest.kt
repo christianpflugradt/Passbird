@@ -29,7 +29,6 @@ import org.junit.jupiter.api.assertThrows
 import strikt.api.expectThat
 import strikt.assertions.isEqualTo
 import strikt.assertions.isNotEqualTo
-import java.nio.file.Path
 
 @Tag(INTEGRATION)
 class ChangeMasterPasswordCommandTest {
@@ -74,7 +73,7 @@ class ChangeMasterPasswordCommandTest {
 
     // @verifies REQ-0079
     @Test
-    fun `should abort master password change when secure input is unavailable during current password authentication`() {
+    fun `should abort master password change when secure input is unavailable during authentication`() {
         // given
         every {
             keyStoreAuthenticationService.authenticate(1, "Enter current key: ")

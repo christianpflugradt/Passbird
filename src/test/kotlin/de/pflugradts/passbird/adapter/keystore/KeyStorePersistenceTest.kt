@@ -3,6 +3,7 @@ package de.pflugradts.passbird.adapter.keystore
 import de.pflugradts.passbird.application.util.SystemOperation
 import de.pflugradts.passbird.domain.model.shell.PlainShell.Companion.plainShellOf
 import de.pflugradts.passbird.domain.model.shell.Shell.Companion.shellOf
+import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.Test
 import strikt.api.expectThat
@@ -39,7 +40,7 @@ class KeyStorePersistenceTest {
             override fun getEncoded() = loadedKeyBytes
         }
         val keyStore = TestKeyStore(loadedKey)
-        io.mockk.every { systemOperation.newInputStream(path) } returns ByteArrayInputStream(byteArrayOf())
+        every { systemOperation.newInputStream(path) } returns ByteArrayInputStream(byteArrayOf())
 
         val actual = keyStorePersistence.loadKey(openKeyStore = { keyStore }, password = password, path = path)
 

@@ -118,11 +118,11 @@ private fun fakeAdapter(
     every { passwordTree.location } returns withPasswordTreeLocation
     every { passwordTree.verifyChecksum } returns withVerifyChecksum
     every { passwordTree.verifySignature } returns withVerifySignature
-    return mockk<Configuration.Adapter>().also {
-        every { it.clipboard } returns clipboard
-        every { it.userInterface } returns userInterface
-        every { it.keyStore } returns keyStore
-        every { it.passwordTree } returns passwordTree
+    return mockk<Configuration.Adapter>().also { value ->
+        every { value.clipboard } returns clipboard
+        every { value.userInterface } returns userInterface
+        every { value.keyStore } returns keyStore
+        every { value.passwordTree } returns passwordTree
     }
 }
 
@@ -167,13 +167,13 @@ private fun fakeApplication(
     every { yolk.copyToClipboard } returns withYolkCopyToClipboard
     every { yolk.digits } returns withYolkDigits
     every { yolk.periodSeconds } returns withYolkPeriodSeconds
-    return mockk<Configuration.Application>().also {
-        every { it.exchange } returns exchange
-        every { it.flow } returns flow
-        every { it.inactivityLimit } returns inactivityLimit
-        every { it.password } returns password
-        every { it.trash } returns trash
-        every { it.yolk } returns yolk
+    return mockk<Configuration.Application>().also { value ->
+        every { value.exchange } returns exchange
+        every { value.flow } returns flow
+        every { value.inactivityLimit } returns inactivityLimit
+        every { value.password } returns password
+        every { value.trash } returns trash
+        every { value.yolk } returns yolk
     }
 }
 
@@ -193,8 +193,8 @@ private fun fakeDomain(
     every { eggIdMemory.enabled } returns withEggIdMemoryEnabled
     every { eggIdMemory.persisted } returns withEggIdMemoryPersisted
     every { eggIdMemory.updateOnFavoriteUse } returns withEggIdMemoryUpdateOnFavoriteUse
-    return mockk<Configuration.Domain>().also {
-        every { it.protein } returns protein
-        every { it.eggIdMemory } returns eggIdMemory
+    return mockk<Configuration.Domain>().also { value ->
+        every { value.protein } returns protein
+        every { value.eggIdMemory } returns eggIdMemory
     }
 }

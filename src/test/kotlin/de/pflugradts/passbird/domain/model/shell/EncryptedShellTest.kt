@@ -171,7 +171,8 @@ class EncryptedShellTest {
             val encryptedShell = encryptedShellOf(ivAndPayload(byteArrayOf(1, 2, 3)))
 
             // when
-            val actual = encryptedShell.equals(null)
+            val other: Any? = null
+            val actual = encryptedShell.equals(other)
 
             // then
             expectThat(actual).isFalse()

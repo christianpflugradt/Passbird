@@ -3,15 +3,17 @@ package de.pflugradts.passbird.adapter.passwordtree
 import de.pflugradts.kotlinextensions.CapturedOutputPrintStream
 import de.pflugradts.kotlinextensions.tryCatching
 import de.pflugradts.passbird.INTEGRATION
+import de.pflugradts.passbird.application.Directory
+import de.pflugradts.passbird.application.FileName
 import de.pflugradts.passbird.application.configuration.Configuration
 import de.pflugradts.passbird.application.configuration.ReadableConfiguration
 import de.pflugradts.passbird.application.configuration.fakeConfiguration
+import de.pflugradts.passbird.application.passwordtree.CHECKSUM_BYTES
 import de.pflugradts.passbird.application.passwordtree.PasswordTreeEnvelope
 import de.pflugradts.passbird.application.passwordtree.PasswordTreePayloadReader
 import de.pflugradts.passbird.application.passwordtree.PasswordTreePayloadWriter
 import de.pflugradts.passbird.application.passwordtree.PasswordTreeSnapshot
 import de.pflugradts.passbird.application.passwordtree.checksum
-import de.pflugradts.passbird.application.passwordtree.checksumBytes
 import de.pflugradts.passbird.application.passwordtree.signature
 import de.pflugradts.passbird.application.security.createAesGcmCipherForTesting
 import de.pflugradts.passbird.application.util.FAILURE_EXIT_STATUS
@@ -21,7 +23,6 @@ import de.pflugradts.passbird.application.util.fakeSystemOperation
 import de.pflugradts.passbird.application.util.posixPermissionsIfSupported
 import de.pflugradts.passbird.domain.model.egg.Egg.Companion.createEgg
 import de.pflugradts.passbird.domain.model.shell.EncryptedShell.Companion.encryptedShellOf
-import de.pflugradts.passbird.domain.model.shell.Shell.Companion.emptyShell
 import de.pflugradts.passbird.domain.model.shell.Shell.Companion.shellOf
 import de.pflugradts.passbird.domain.model.slot.Slot
 import de.pflugradts.passbird.domain.model.slot.Slot.Companion.CAPACITY
@@ -64,7 +65,6 @@ import java.nio.file.Files
 import java.nio.file.Paths
 import java.nio.file.attribute.PosixFilePermission.OWNER_READ
 import java.nio.file.attribute.PosixFilePermission.OWNER_WRITE
-import java.util.Collections
 
 @Tag(INTEGRATION)
 class PasswordTreeFacadeTest {
@@ -75,7 +75,7 @@ class PasswordTreeFacadeTest {
     private val systemOperation = spyk(SystemOperation())
     private val passwordTreeEnvelope = PasswordTreeEnvelope()
     private val passwordTreePayloadWriter = PasswordTreePayloadWriter()
-    private var passwordTreeFacade: PasswordTreeFacade = PasswordTreeFacade(
+    private val passwordTreeFacade: PasswordTreeFacade = PasswordTreeFacade(
         passwordTreeReader = PasswordTreeReader(
             systemOperation = systemOperation,
             configuration = configuration,
@@ -92,8 +92,8 @@ class PasswordTreeFacadeTest {
         ),
     )
 
-    private var tempPasswordTreeDirectory = Files.createTempDirectory("passbird-password-tree").toString()
-    private var passwordTreeFilename = tempPasswordTreeDirectory + File.separator + ReadableConfiguration.PASSWORD_TREE_FILENAME
+    private val tempPasswordTreeDirectory = Files.createTempDirectory("passbird-password-tree").toString()
+    private val passwordTreeFilename = tempPasswordTreeDirectory + File.separator + ReadableConfiguration.PASSWORD_TREE_FILENAME
 
     @BeforeEach
     fun setup() {
@@ -257,8 +257,8 @@ class PasswordTreeFacadeTest {
         fakeSystemOperation(instance = failingSystemOperation)
         every {
             failingSystemOperation.resolvePath(
-                any(de.pflugradts.passbird.application.Directory::class),
-                any(de.pflugradts.passbird.application.FileName::class),
+                any(Directory::class),
+                any(FileName::class),
             )
         } returns Paths.get(passwordTreeFilename)
         every { failingSystemOperation.writeBytesToSensitiveFile(any(), any()) } throws IOException("disk full")
@@ -321,7 +321,7 @@ class PasswordTreeFacadeTest {
             ),
         ).toByteArray()
         copyInt(99, payload, firstCurrentEggOffset())
-        payload[payload.size - checksumBytes()] = checksum(payload.copyOfRange(signature().size, payload.size - checksumBytes()))
+        payload[payload.size - CHECKSUM_BYTES] = checksum(payload.copyOfRange(signature().size, payload.size - CHECKSUM_BYTES))
         File(passwordTreeFilename).writeBytes(
             passwordTreeEnvelope.wrap(cryptoProvider.encrypt(shellOf(payload)).toByteArray()),
         )
@@ -467,7 +467,7 @@ class PasswordTreeFacadeTest {
             val decryptedTree = cryptoProvider.decrypt(
                 encryptedShellOf(passwordTreeEnvelope.unwrap(File(passwordTreeFilename).readBytes())),
             ).toByteArray()
-            decryptedTree[decryptedTree.size - checksumBytes() - 1] = (decryptedTree[decryptedTree.size - checksumBytes() - 1] + 1).toByte()
+            decryptedTree[decryptedTree.size - CHECKSUM_BYTES - 1] = (decryptedTree[decryptedTree.size - CHECKSUM_BYTES - 1] + 1).toByte()
             File(passwordTreeFilename).writeBytes(passwordTreeEnvelope.wrap(cryptoProvider.encrypt(shellOf(decryptedTree)).toByteArray()))
             val captureSystemErr = CapturedOutputPrintStream.captureSystemErr()
 
@@ -507,7 +507,7 @@ class PasswordTreeFacadeTest {
     private fun restoredMemoryEntry(actual: EggStreamSupplier) =
         actual.memory()[DEFAULT].get()[0].map { cryptoProvider.decrypt(it).asString() }.orElse("")
 
-    private fun firstCurrentEggOffset() = signature().size + (2 * Integer.BYTES) + (2 * 100 * Integer.BYTES) + (CAPACITY * Integer.BYTES)
+    private fun firstCurrentEggOffset() = signature().size + 2 * Integer.BYTES + 2 * 100 * Integer.BYTES + CAPACITY * Integer.BYTES
 
     private fun createEggFromStrings(slot: Slot = DEFAULT, eggId: String, password: String) = createEgg(
         slot = slot,

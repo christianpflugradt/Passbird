@@ -56,10 +56,10 @@ class RepeatLastCommandTest {
             CommandHandlerBus(
                 setOf(
                     RepeatLastCommandHandler(
-                        inputHandlerProvider(),
-                        rememberedCommandMemory,
-                        userInterfaceAdapterPort,
-                        commandExecutionTracker,
+                        inputHandlerProvider = inputHandlerProvider(),
+                        rememberedCommandMemory = rememberedCommandMemory,
+                        userInterfaceAdapterPort = userInterfaceAdapterPort,
+                        commandExecutionTracker = commandExecutionTracker,
                     ),
                 ),
             ),
@@ -97,10 +97,10 @@ class RepeatLastCommandTest {
                 setOf(
                     ListCommandHandler(nestService, passwordService, recordingUserInterfaceAdapterPort),
                     RepeatLastCommandHandler(
-                        inputHandlerProvider(),
-                        rememberedCommandMemory,
-                        recordingUserInterfaceAdapterPort,
-                        commandExecutionTracker,
+                        inputHandlerProvider = inputHandlerProvider(),
+                        rememberedCommandMemory = rememberedCommandMemory,
+                        userInterfaceAdapterPort = recordingUserInterfaceAdapterPort,
+                        commandExecutionTracker = commandExecutionTracker,
                     ),
                 ),
             ),
@@ -145,16 +145,16 @@ class RepeatLastCommandTest {
             CommandHandlerBus(
                 setOf(
                     RepeatLastCommandHandler(
-                        inputHandlerProvider(),
-                        rememberedCommandMemory,
-                        userInterfaceAdapterPort,
-                        commandExecutionTracker,
+                        inputHandlerProvider = inputHandlerProvider(),
+                        rememberedCommandMemory = rememberedCommandMemory,
+                        userInterfaceAdapterPort = userInterfaceAdapterPort,
+                        commandExecutionTracker = commandExecutionTracker,
                     ),
                     UseMemoryCommandHandler(
-                        { delegatingInputHandler },
-                        passwordService,
-                        userInterfaceAdapterPort,
-                        commandExecutionTracker,
+                        inputHandler = { delegatingInputHandler },
+                        passwordService = passwordService,
+                        userInterfaceAdapterPort = userInterfaceAdapterPort,
+                        commandExecutionTracker = commandExecutionTracker,
                     ),
                     ViewCommandHandler(passwordService, userInterfaceAdapterPort, commandExecutionTracker),
                 ),
@@ -168,7 +168,7 @@ class RepeatLastCommandTest {
         memory[DEFAULT] = "calendar"
         inputHandler.handleInput(inputOf(shellOf(".")))
 
-        verify(exactly = 2) { userInterfaceAdapterPort.send(any()) }
+        verify(exactly = 2) { userInterfaceAdapterPort.send(any<Output>()) }
         expectThat(renderedSecrets).containsExactly("secret-one", "secret-two")
     }
 
@@ -196,17 +196,17 @@ class RepeatLastCommandTest {
             CommandHandlerBus(
                 setOf(
                     RepeatLastCommandHandler(
-                        inputHandlerProvider(),
-                        rememberedCommandMemory,
-                        userInterfaceAdapterPort,
-                        commandExecutionTracker,
+                        inputHandlerProvider = inputHandlerProvider(),
+                        rememberedCommandMemory = rememberedCommandMemory,
+                        userInterfaceAdapterPort = userInterfaceAdapterPort,
+                        commandExecutionTracker = commandExecutionTracker,
                     ),
                     UseFavoriteCommandHandler(
-                        { delegatingInputHandler },
-                        passwordService,
-                        userInterfaceAdapterPort,
-                        commandExecutionTracker,
-                        MemoryUpdateControl(),
+                        inputHandler = { delegatingInputHandler },
+                        passwordService = passwordService,
+                        userInterfaceAdapterPort = userInterfaceAdapterPort,
+                        commandExecutionTracker = commandExecutionTracker,
+                        memoryUpdateControl = MemoryUpdateControl(),
                         updateOnFavoriteUse = false,
                     ),
                     ViewCommandHandler(passwordService, userInterfaceAdapterPort, commandExecutionTracker),
@@ -241,10 +241,10 @@ class RepeatLastCommandTest {
                 setOf(
                     AddNestCommandHandler(nestService, addNestUserInterfaceAdapterPort, commandExecutionTracker),
                     RepeatLastCommandHandler(
-                        { addNestInputHandler },
-                        addNestRememberedCommandMemory,
-                        addNestUserInterfaceAdapterPort,
-                        commandExecutionTracker,
+                        inputHandlerProvider = { addNestInputHandler },
+                        rememberedCommandMemory = addNestRememberedCommandMemory,
+                        userInterfaceAdapterPort = addNestUserInterfaceAdapterPort,
+                        commandExecutionTracker = commandExecutionTracker,
                     ),
                 ),
             ),
@@ -287,20 +287,25 @@ class RepeatLastCommandTest {
             CommandHandlerBus(
                 setOf(
                     UseCommandHandler(
-                        configuration,
-                        passwordService,
-                        clipboardAdapterPort,
-                        globalHotkeyAdapterPort,
-                        useUserInterfaceAdapterPort,
-                        registerInteraction,
-                        LiveYolkView(configuration, clipboardAdapterPort, useUserInterfaceAdapterPort, systemOperation),
-                        commandExecutionTracker,
+                        configuration = configuration,
+                        passwordService = passwordService,
+                        clipboardAdapterPort = clipboardAdapterPort,
+                        globalHotkeyAdapterPort = globalHotkeyAdapterPort,
+                        userInterfaceAdapterPort = useUserInterfaceAdapterPort,
+                        registerInteraction = registerInteraction,
+                        liveYolkView = LiveYolkView(
+                            configuration = configuration,
+                            clipboardAdapterPort = clipboardAdapterPort,
+                            userInterfaceAdapterPort = useUserInterfaceAdapterPort,
+                            systemOperation = systemOperation,
+                        ),
+                        commandExecutionTracker = commandExecutionTracker,
                     ),
                     RepeatLastCommandHandler(
-                        { useInputHandler },
-                        rememberedCommandMemory,
-                        useUserInterfaceAdapterPort,
-                        commandExecutionTracker,
+                        inputHandlerProvider = { useInputHandler },
+                        rememberedCommandMemory = rememberedCommandMemory,
+                        userInterfaceAdapterPort = useUserInterfaceAdapterPort,
+                        commandExecutionTracker = commandExecutionTracker,
                     ),
                 ),
             ),
@@ -334,7 +339,10 @@ private class RecordingUserInterfaceAdapterPort : UserInterfaceAdapterPort {
     override fun receiveSecurely(output: Output) = error("not used in RepeatLastCommandTest")
     override fun receiveLineBreakWithin(milliseconds: Long) = error("not used in RepeatLastCommandTest")
     override fun send(vararg output: Output) {
-        output.toList().takeUnless { outputs -> outputs.all { it.shell.isEmpty } }?.let(sentOutputs::add)
+        send(output.asList())
+    }
+    override fun send(outputs: List<Output>) {
+        outputs.takeUnless { all -> all.all { it.shell.isEmpty } }?.let(sentOutputs::add)
     }
     override fun startEphemeralLine(output: Output) = error("not used in RepeatLastCommandTest")
     override fun updateEphemeralLine(output: Output) = error("not used in RepeatLastCommandTest")

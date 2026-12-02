@@ -36,8 +36,8 @@ import java.util.UUID
 class ReadableConfigurationTest {
     private val systemOperation = spyk(SystemOperation())
     private lateinit var configurationFactory: ConfigurationFactory
-    private var tempConfigurationDirectory = UUID.randomUUID().toString()
-    private var configurationFile = tempConfigurationDirectory + File.separator + CONFIGURATION_FILENAME
+    private val tempConfigurationDirectory = UUID.randomUUID().toString()
+    private val configurationFile = tempConfigurationDirectory + File.separator + CONFIGURATION_FILENAME
 
     @BeforeEach
     fun setup() {
@@ -86,7 +86,7 @@ class ReadableConfigurationTest {
         val loadedConfiguration = configurationFactory.loadConfiguration()
         expectThat(loadedConfiguration.adapter.keyStore.location) isEqualTo tempConfigurationDirectory
         expectThat(loadedConfiguration.domain.protein.templates).hasSize(1)
-        expectThat(loadedConfiguration.domain.protein.templates.first().slots) isEqualTo mapOf(0 to "domain", 1 to "user")
+        expectThat(loadedConfiguration.firstTemplate.slots) isEqualTo mapOf(0 to "domain", 1 to "user")
         expectThat(loadedConfiguration.template).isFalse()
     }
 

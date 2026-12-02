@@ -14,15 +14,16 @@ import de.pflugradts.passbird.application.fakeUserInterfaceAdapterPort
 import de.pflugradts.passbird.domain.model.egg.createEggForTesting
 import de.pflugradts.passbird.domain.model.shell.Shell
 import de.pflugradts.passbird.domain.model.shell.Shell.Companion.shellOf
+import de.pflugradts.passbird.domain.model.slot.Slot
 import de.pflugradts.passbird.domain.model.slot.Slot.DEFAULT
 import de.pflugradts.passbird.domain.model.slot.Slot.S2
 import de.pflugradts.passbird.domain.model.slot.Slot.S9
 import de.pflugradts.passbird.domain.model.transfer.Input.Companion.inputOf
+import de.pflugradts.passbird.domain.model.transfer.Output
 import de.pflugradts.passbird.domain.model.transfer.Output.Companion.outputOf
 import de.pflugradts.passbird.domain.service.fakePasswordService
 import de.pflugradts.passbird.domain.service.nest.createNestServiceForTesting
 import de.pflugradts.passbird.domain.service.password.PasswordService
-import de.pflugradts.passbird.domain.service.password.PasswordService.EggNotExistsAction.DO_NOTHING
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.spyk
@@ -36,14 +37,6 @@ import strikt.assertions.isEqualTo
 @Tag(INTEGRATION)
 class ImportCommandTest {
 
-    @BeforeEach
-    fun setup() {
-        fakeUserInterfaceAdapterPort(
-            instance = userInterfaceAdapterPort,
-            withTheseSecureInputs = listOf(inputOf(shellOf("exchange password"))),
-        )
-    }
-
     private val userInterfaceAdapterPort = mockk<UserInterfaceAdapterPort>(relaxed = true)
     private val importExportService = mockk<ImportExportService>(relaxed = true)
     private val configuration = mockk<Configuration>()
@@ -51,14 +44,22 @@ class ImportCommandTest {
     private val passwordService = mockk<PasswordService>()
     private val commandExecutionTracker = CommandExecutionTracker()
     private val importCommandHandler = ImportCommandHandler(
-        configuration,
-        importExportService,
-        nestService,
-        passwordService,
-        userInterfaceAdapterPort,
-        commandExecutionTracker,
+        configuration = configuration,
+        importExportService = importExportService,
+        nestService = nestService,
+        passwordService = passwordService,
+        userInterfaceAdapterPort = userInterfaceAdapterPort,
+        commandExecutionTracker = commandExecutionTracker,
     )
     private val inputHandler = createInputHandlerFor(importCommandHandler, commandExecutionTracker)
+
+    @BeforeEach
+    fun setup() {
+        fakeUserInterfaceAdapterPort(
+            instance = userInterfaceAdapterPort,
+            withTheseSecureInputs = listOf(inputOf(shellOf("exchange password"))),
+        )
+    }
 
     @Test
     fun `should handle import command`() {
@@ -287,7 +288,7 @@ class ImportCommandTest {
         // then
         verify(exactly = 0) { userInterfaceAdapterPort.receiveConfirmation(any()) }
         verify(exactly = 0) { importExportService.importEggs(any()) }
-        verify(exactly = 0) { userInterfaceAdapterPort.send(any()) }
+        verify(exactly = 0) { userInterfaceAdapterPort.send(any<Output>()) }
     }
 
     @Test
@@ -310,7 +311,7 @@ class ImportCommandTest {
     // FIXME add tests for eggIds across multiple nests
 }
 
-private fun importPreview(slot: de.pflugradts.passbird.domain.model.slot.Slot, nestId: String, vararg eggIds: String) = ImportNestPreview(
+private fun importPreview(slot: Slot, nestId: String, vararg eggIds: String) = ImportNestPreview(
     nestId = shellOf(nestId),
     slot = slot,
     eggIds = eggIds.map(::shellOf),

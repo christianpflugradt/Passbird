@@ -1,5 +1,6 @@
 package de.pflugradts.passbird.application.process.password
 
+import de.pflugradts.kotlinextensions.TryResult
 import de.pflugradts.passbird.application.UserInterfaceAdapterPort
 import de.pflugradts.passbird.domain.model.shell.Shell.Companion.shellOf
 import de.pflugradts.passbird.domain.model.transfer.Output.Companion.outputOf
@@ -29,7 +30,7 @@ class TrashCleanupTest {
     fun `should announce trash cleanup before discarding eggs`() {
         every { passwordService.cleanupTrash(any()) } answers {
             firstArg<() -> Unit>().invoke()
-            de.pflugradts.kotlinextensions.TryResult.success(1)
+            TryResult.success(1)
         }
 
         TrashCleanup(passwordService, userInterfaceAdapterPort).run()

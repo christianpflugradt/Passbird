@@ -38,7 +38,13 @@ class SetCommandTest {
     private val passwordProvider = mockk<PasswordProvider>()
     private val commandExecutionTracker = CommandExecutionTracker()
     private val setCommandHandler =
-        SetCommandHandler(configuration, passwordService, passwordProvider, userInterfaceAdapterPort, commandExecutionTracker)
+        SetCommandHandler(
+            configuration = configuration,
+            passwordService = passwordService,
+            passwordProvider = passwordProvider,
+            userInterfaceAdapterPort = userInterfaceAdapterPort,
+            commandExecutionTracker = commandExecutionTracker,
+        )
     private val inputHandler = createInputHandlerFor(setCommandHandler, commandExecutionTracker)
 
     @Test

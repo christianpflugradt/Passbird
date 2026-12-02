@@ -15,13 +15,14 @@ import io.mockk.mockk
 import io.mockk.spyk
 
 fun createNestServiceForTesting() = NestingGroundService(
-    mockk<PasswordTreeAdapterPort>(relaxed = true),
-    mockk<PasswordTreeSyncService>(relaxed = true).also { every { it.sync() } returns success(Unit) },
-    mockk<EventRegistry>(relaxed = true),
-    mockk<NestStateMover>(relaxed = true),
+    passwordTreeAdapterPort = mockk<PasswordTreeAdapterPort>(relaxed = true),
+    passwordTreeSyncService = mockk<PasswordTreeSyncService>(relaxed = true).also { every { it.sync() } returns success(Unit) },
+    eventRegistry = mockk<EventRegistry>(relaxed = true),
+    nestStateMover = mockk<NestStateMover>(relaxed = true),
 )
 fun createNestServiceSpyForTesting() = spyk(createNestServiceForTesting())
 
 fun NestingGround.findForTesting(eggIdShell: Shell): Option<Egg> = findAll()
     .filter { it.viewEggId().fakeDec() == eggIdShell }
-    .findAny().toOption()
+    .findAny()
+    .toOption()

@@ -7,6 +7,7 @@ import de.pflugradts.passbird.adapter.userinterface.hotkey.carbon.Carbon
 import de.pflugradts.passbird.adapter.userinterface.hotkey.carbon.CarbonEventHotkeyId
 import de.pflugradts.passbird.adapter.userinterface.hotkey.carbon.CarbonEventTypeSpec
 import de.pflugradts.passbird.adapter.userinterface.hotkey.carbon.CarbonHotkeyRuntime
+import de.pflugradts.passbird.adapter.userinterface.hotkey.carbon.CarbonMacOsApplicationRuntime
 import de.pflugradts.passbird.adapter.userinterface.hotkey.carbon.CarbonMacOsGlobalHotkeyRegistrar
 import de.pflugradts.passbird.adapter.userinterface.hotkey.carbon.CarbonMacOsHotkeyLoop
 import de.pflugradts.passbird.adapter.userinterface.hotkey.carbon.CarbonMacOsHotkeyRuntime
@@ -22,12 +23,12 @@ import strikt.assertions.containsExactly
 import strikt.assertions.hasSize
 import strikt.assertions.isEqualTo
 import strikt.assertions.isGreaterThanOrEqualTo
-import strikt.assertions.isNotNull
 import strikt.assertions.isSameInstanceAs
 import java.io.InputStream
 import java.io.OutputStream
 import java.util.ArrayDeque
 import java.util.concurrent.CompletableFuture
+import java.util.concurrent.TimeUnit
 
 class GlobalHotkeyServiceTest {
 
@@ -578,11 +579,11 @@ class GlobalHotkeyServiceTest {
 
         val loop = QuartzMacOsHotkeyRuntime(quartz = quartz, coreFoundation = coreFoundation).open(35) { nextActions++ }
 
-        quartz.callback?.callback(null, MAC_OS_KEY_DOWN_EVENT, event, null)
-        quartz.callback?.callback(null, MAC_OS_KEY_DOWN_EVENT, event, null)
-        quartz.callback?.callback(null, MAC_OS_KEY_DOWN_EVENT, event, null)
-        quartz.callback?.callback(null, 99, event, null)
-        quartz.callback?.callback(null, MAC_OS_KEY_DOWN_EVENT, null, null)
+        quartz.callback?.callback(proxy = null, type = MAC_OS_KEY_DOWN_EVENT, event = event, userData = null)
+        quartz.callback?.callback(proxy = null, type = MAC_OS_KEY_DOWN_EVENT, event = event, userData = null)
+        quartz.callback?.callback(proxy = null, type = MAC_OS_KEY_DOWN_EVENT, event = event, userData = null)
+        quartz.callback?.callback(proxy = null, type = 99, event = event, userData = null)
+        quartz.callback?.callback(proxy = null, type = MAC_OS_KEY_DOWN_EVENT, event = null, userData = null)
 
         expectThat(loop).isSameInstanceAs(loop)
         expectThat(quartz.enabledTap).isEqualTo(tap)
@@ -728,17 +729,17 @@ private class FakeWin32User32(
     var registerCalls = 0
     var unregisterCalls = 0
 
-    override fun RegisterHotKey(window: Pointer?, id: Int, fsModifiers: Int, virtualKey: Int): Boolean {
+    override fun registerHotKey(window: Pointer?, id: Int, fsModifiers: Int, virtualKey: Int): Boolean {
         registerCalls++
         return registerHotKeyResult
     }
 
-    override fun UnregisterHotKey(window: Pointer?, id: Int): Boolean {
+    override fun unregisterHotKey(window: Pointer?, id: Int): Boolean {
         unregisterCalls++
         return true
     }
 
-    override fun PeekMessage(message: Win32Message, window: Pointer?, minFilter: Int, maxFilter: Int, removeMessage: Int): Boolean {
+    override fun peekMessage(message: Win32Message, window: Pointer?, minFilter: Int, maxFilter: Int, removeMessage: Int): Boolean {
         if (removeMessage == 1 && peekedMessages.isNotEmpty()) {
             message.message = peekedMessages.removeFirst()
             return true
@@ -802,7 +803,7 @@ private class FakeCarbonMacOsHotkeySession : CarbonMacOsHotkeySession {
 
 private class FakeCarbonMacOsApplicationRuntime(
     private val sharedApplication: Pointer? = Pointer(54),
-) : de.pflugradts.passbird.adapter.userinterface.hotkey.carbon.CarbonMacOsApplicationRuntime {
+) : CarbonMacOsApplicationRuntime {
     var sharedApplicationCalls = 0
 
     override fun sharedApplication(): Pointer? {
@@ -826,9 +827,9 @@ private class FakeCarbon(
     var installEventHandlerCalls = 0
     var registerHotkeyCalls = 0
 
-    override fun GetApplicationEventTarget(): Pointer? = eventTarget
+    override fun getApplicationEventTarget(): Pointer? = eventTarget
 
-    override fun InstallEventHandler(
+    override fun installEventHandler(
         target: Pointer,
         handler: Carbon.EventHandler,
         numTypes: Int,
@@ -842,7 +843,7 @@ private class FakeCarbon(
         return installStatus
     }
 
-    override fun RegisterEventHotKey(
+    override fun registerEventHotKey(
         keyCode: Int,
         modifiers: Int,
         hotkeyId: CarbonEventHotkeyId.ByValue,
@@ -855,12 +856,12 @@ private class FakeCarbon(
         return registerStatus
     }
 
-    override fun UnregisterEventHotKey(hotkeyRef: Pointer): Int {
+    override fun unregisterEventHotKey(hotkeyRef: Pointer): Int {
         unregisteredHotkeys += hotkeyRef
         return 0
     }
 
-    override fun RemoveEventHandler(eventHandlerRef: Pointer): Int {
+    override fun removeEventHandler(eventHandlerRef: Pointer): Int {
         removedEventHandlers += eventHandlerRef
         return 0
     }
@@ -881,7 +882,7 @@ private class FakeQuartz(
         ),
     )
 
-    override fun CGEventTapCreate(
+    override fun cgEventTapCreate(
         tap: Int,
         place: Int,
         options: Int,
@@ -893,14 +894,14 @@ private class FakeQuartz(
         return this.tap
     }
 
-    override fun CGEventTapEnable(tap: Pointer, enable: Boolean) {
+    override fun cgEventTapEnable(tap: Pointer, enable: Boolean) {
         enabledTap = tap
         enabled = enable
     }
 
-    override fun CGEventGetIntegerValueField(event: Pointer, field: Int): Long = keyCode
+    override fun cgEventGetIntegerValueField(event: Pointer, field: Int): Long = keyCode
 
-    override fun CGEventGetFlags(event: Pointer): Long = flagsByInvocation.removeFirst()
+    override fun cgEventGetFlags(event: Pointer): Long = flagsByInvocation.removeFirst()
 
     companion object {
         val noopCallback = Quartz.EventTapCallback { _, _, event, _ -> event }
@@ -920,29 +921,29 @@ private class FakeCoreFoundation(
     var runLoopRunSeconds = 0.0
     val runLoopStopCalls = mutableListOf<Pointer>()
 
-    override fun CFMachPortCreateRunLoopSource(allocator: Pointer?, port: Pointer, order: Int): Pointer? = source
+    override fun cfMachPortCreateRunLoopSource(allocator: Pointer?, port: Pointer, order: Int): Pointer? = source
 
-    override fun CFRunLoopGetCurrent(): Pointer = runLoop
+    override fun cfRunLoopGetCurrent(): Pointer = runLoop
 
-    override fun CFRunLoopAddSource(runLoop: Pointer, source: Pointer, mode: Pointer) {
+    override fun cfRunLoopAddSource(runLoop: Pointer, source: Pointer, mode: Pointer) {
         addedRunLoop = runLoop
         addedSource = source
         addedMode = mode
     }
 
-    override fun CFRunLoopRunInMode(mode: Pointer, seconds: Double, returnAfterSourceHandled: Boolean): Int {
+    override fun cfRunLoopRunInMode(mode: Pointer, seconds: Double, returnAfterSourceHandled: Boolean): Int {
         runLoopRunMode = mode
         runLoopRunSeconds = seconds
         return 0
     }
 
-    override fun CFRunLoopStop(runLoop: Pointer) {
+    override fun cfRunLoopStop(runLoop: Pointer) {
         runLoopStopCalls += runLoop
     }
 
-    override fun CFStringCreateWithCString(allocator: Pointer?, value: String, encoding: Int): Pointer? = mode
+    override fun cfStringCreateWithCString(allocator: Pointer?, value: String, encoding: Int): Pointer? = mode
 
-    override fun CFRelease(reference: Pointer?) {
+    override fun cfRelease(reference: Pointer?) {
         reference?.let(releasedPointers::add)
     }
 }
@@ -968,15 +969,15 @@ private class FakeXLib(
     }
     private var activeErrorHandler: XLib.XErrorHandler? = null
 
-    override fun XOpenDisplay(displayName: String?): Pointer? = display
+    override fun xOpenDisplay(displayName: String?): Pointer? = display
 
-    override fun XDefaultRootWindow(display: Pointer): Long = 7L
+    override fun xDefaultRootWindow(display: Pointer): Long = 7L
 
-    override fun XStringToKeysym(string: String): Long = if (string == "Num_Lock") 77L else keySym
+    override fun xStringToKeysym(string: String): Long = if (string == "Num_Lock") 77L else keySym
 
-    override fun XKeysymToKeycode(display: Pointer, keySym: Long): Int = if (keySym == 77L) 77 else keyCode
+    override fun xKeysymToKeycode(display: Pointer, keySym: Long): Int = if (keySym == 77L) 77 else keyCode
 
-    override fun XGrabKey(
+    override fun xGrabKey(
         display: Pointer,
         keycode: Int,
         modifiers: Int,
@@ -991,47 +992,47 @@ private class FakeXLib(
         }
     }
 
-    override fun XUngrabKey(display: Pointer, keycode: Int, modifiers: Int, grabWindow: Long) {
+    override fun xUngrabKey(display: Pointer, keycode: Int, modifiers: Int, grabWindow: Long) {
         ungrabModifiers += modifiers
     }
 
-    override fun XPending(display: Pointer): Int = if (pendingEvents.isEmpty()) 0 else 1
+    override fun xPending(display: Pointer): Int = if (pendingEvents.isEmpty()) 0 else 1
 
-    override fun XNextEvent(display: Pointer, event: XEvent) {
+    override fun xNextEvent(display: Pointer, event: XEvent) {
         event.type = pendingEvents.removeFirst()
     }
 
-    override fun XSetErrorHandler(handler: XLib.XErrorHandler?): XLib.XErrorHandler? =
+    override fun xSetErrorHandler(handler: XLib.XErrorHandler?): XLib.XErrorHandler? =
         activeErrorHandler.also { activeErrorHandler = handler }
 
-    override fun XSync(display: Pointer, discard: Boolean): Int {
+    override fun xSync(display: Pointer, discard: Boolean): Int {
         syncCalls++
         return 0
     }
 
-    override fun XCloseDisplay(display: Pointer): Int {
+    override fun xCloseDisplay(display: Pointer): Int {
         closeDisplayCalls++
         return 0
     }
 
-    override fun XGetModifierMapping(display: Pointer): XModifierKeymap = modifierKeymap
+    override fun xGetModifierMapping(display: Pointer): XModifierKeymap = modifierKeymap
 
-    override fun XFreeModifiermap(modifiermap: XModifierKeymap): Int = 0
+    override fun xFreeModifiermap(modifiermap: XModifierKeymap): Int = 0
 }
 
 private class FakeProcess : Process() {
     override fun destroy() = Unit
     override fun destroyForcibly(): Process = this
     override fun exitValue() = 0
-    override fun getErrorStream() = InputStream.nullInputStream()
-    override fun getInputStream() = InputStream.nullInputStream()
-    override fun getOutputStream() = OutputStream.nullOutputStream()
+    override fun getErrorStream(): InputStream = InputStream.nullInputStream()
+    override fun getInputStream(): InputStream = InputStream.nullInputStream()
+    override fun getOutputStream(): OutputStream = OutputStream.nullOutputStream()
     override fun isAlive() = false
     override fun onExit(): CompletableFuture<Process> = CompletableFuture.completedFuture(this)
     override fun pid() = 0L
     override fun supportsNormalTermination() = true
     override fun waitFor() = 0
-    override fun waitFor(timeout: Long, unit: java.util.concurrent.TimeUnit) = true
+    override fun waitFor(timeout: Long, unit: TimeUnit) = true
 }
 
 private const val WIN32_HOTKEY_MESSAGE = 0x0312

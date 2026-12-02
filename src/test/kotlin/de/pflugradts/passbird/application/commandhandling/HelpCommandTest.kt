@@ -20,6 +20,7 @@ import de.pflugradts.passbird.domain.model.transfer.OutputFormatting.HIGHLIGHT
 import de.pflugradts.passbird.domain.model.transfer.OutputFormatting.NEST
 import de.pflugradts.passbird.domain.service.fakePasswordService
 import de.pflugradts.passbird.domain.service.nest.createNestServiceForTesting
+import de.pflugradts.passbird.domain.service.password.PasswordService
 import io.mockk.mockk
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
@@ -32,9 +33,15 @@ class HelpCommandTest {
 
     private val configuration = mockk<Configuration>()
     private val nestService = createNestServiceForTesting()
-    private val passwordService = mockk<de.pflugradts.passbird.domain.service.password.PasswordService>()
+    private val passwordService = mockk<PasswordService>()
     private val commandLineInterfaceService = CommandLineInterfaceService(mockk(), configuration)
-    private val helpCommandHandler = HelpCommandHandler(CanPrintInfo(), nestService, passwordService, commandLineInterfaceService)
+    private val helpCommandHandler =
+        HelpCommandHandler(
+            canPrintInfo = CanPrintInfo(),
+            nestService = nestService,
+            passwordService = passwordService,
+            userInterfaceAdapterPort = commandLineInterfaceService,
+        )
     private val inputHandler = createInputHandlerFor(helpCommandHandler)
 
     // @verifies REQ-0034
@@ -199,8 +206,15 @@ Usage: [command][parameter]
 
     private fun escaped(text: String, formatting: OutputFormatting) = when (formatting) {
         OutputFormatting.DEFAULT -> "\u001B[38;5;231m$text\u001B[0m"
+
         HIGHLIGHT -> "\u001B[38;5;207m$text\u001B[0m"
+
         NEST -> "\u001B[38;5;39m$text\u001B[0m"
-        else -> error("Unsupported formatting in test: $formatting")
+
+        OutputFormatting.ERROR_MESSAGE,
+        OutputFormatting.EVENT_HANDLED,
+        OutputFormatting.OPERATION_ABORTED,
+        OutputFormatting.SPECIAL,
+        -> error("Unsupported formatting in test: $formatting")
     }
 }

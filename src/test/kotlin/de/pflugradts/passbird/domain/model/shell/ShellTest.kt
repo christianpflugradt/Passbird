@@ -516,7 +516,8 @@ class ShellTest {
             val shell = shellOf("abc")
 
             // when
-            val actual = shell.equals(null)
+            val other: Any? = null
+            val actual = shell.equals(other)
 
             // then
             expectThat(actual).isFalse()

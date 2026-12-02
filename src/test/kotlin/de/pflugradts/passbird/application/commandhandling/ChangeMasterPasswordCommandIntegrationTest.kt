@@ -3,6 +3,7 @@ package de.pflugradts.passbird.application.commandhandling
 import de.pflugradts.passbird.INTEGRATION
 import de.pflugradts.passbird.adapter.keystore.KeyStoreFactory
 import de.pflugradts.passbird.adapter.keystore.KeyStoreService
+import de.pflugradts.passbird.application.UserInterfaceAdapterPort
 import de.pflugradts.passbird.application.commandhandling.handler.ChangeMasterPasswordCommandHandler
 import de.pflugradts.passbird.application.configuration.Configuration
 import de.pflugradts.passbird.application.configuration.ReadableConfiguration
@@ -39,7 +40,7 @@ class ChangeMasterPasswordCommandIntegrationTest {
             "stored in Passbird. Choose your master password wisely. You have to input your master password twice. " +
             "Your input will be hidden unless secure input is disabled in your configuration."
 
-    private val userInterfaceAdapterPort = mockk<de.pflugradts.passbird.application.UserInterfaceAdapterPort>()
+    private val userInterfaceAdapterPort = mockk<UserInterfaceAdapterPort>()
     private val systemOperation = SystemOperation()
     private val keyStoreService = KeyStoreService(systemOperation, KeyStoreFactory())
     private lateinit var tempDirectory: String
@@ -88,10 +89,8 @@ class ChangeMasterPasswordCommandIntegrationTest {
             ),
             commandExecutionTracker,
         )
-        val originalSecret = plainShellOf(oldPassword.toCharArray()).let { password ->
-            keyStoreService.storeKey(password, keyStoreFile)
-            keyStoreService.loadKey(plainShellOf(oldPassword.toCharArray()), keyStoreFile).getOrNull()!!
-        }
+        keyStoreService.storeKey(plainShellOf(oldPassword.toCharArray()), keyStoreFile)
+        val originalSecret = keyStoreService.loadKey(plainShellOf(oldPassword.toCharArray()), keyStoreFile).getOrNull()!!
         Files.write(passwordTreeFile, originalTreeBytes)
         fakeUserInterfaceAdapterPort(
             instance = userInterfaceAdapterPort,

@@ -1,5 +1,6 @@
 package de.pflugradts.passbird.domain.service.password
 
+import de.pflugradts.kotlinextensions.TryResult
 import de.pflugradts.passbird.application.security.fakeCryptoProvider
 import de.pflugradts.passbird.domain.model.egg.Egg
 import de.pflugradts.passbird.domain.model.egg.EggIdMemory
@@ -34,7 +35,13 @@ class ViewPasswordServiceTest {
     private val eggRepository = mockk<EggRepository>()
     private val eventRegistry = mockk<EventRegistry>(relaxed = true)
     private val memoryUpdateControl = MemoryUpdateControl()
-    private val passwordService = ViewPasswordService(cryptoProvider, eggRepository, eventRegistry, memoryUpdateControl)
+    private val passwordService =
+        ViewPasswordService(
+            cryptoProvider = cryptoProvider,
+            eggRepository = eggRepository,
+            eventRegistry = eventRegistry,
+            memoryUpdateControl = memoryUpdateControl,
+        )
 
     @Test
     fun `should return true if egg exists`() {
@@ -482,7 +489,7 @@ class ViewPasswordServiceTest {
                 val updatedEgg = firstArg<Egg>()
                 memory.memorize(updatedEgg.viewEggId(), null)
             }
-            every { eggRepository.sync() } returns de.pflugradts.kotlinextensions.TryResult.Companion.success(Unit)
+            every { eggRepository.sync() } returns TryResult.Companion.success(Unit)
 
             // when
             passwordService.viewPassword(eggId)

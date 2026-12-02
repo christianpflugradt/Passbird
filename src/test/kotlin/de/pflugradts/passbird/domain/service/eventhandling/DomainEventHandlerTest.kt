@@ -15,7 +15,7 @@ class DomainEventHandlerTest {
 
     private val eggRepository = mockk<EggRepository>(relaxed = true)
     private val domainEventHandler = DomainEventHandler { eggRepository }
-    private var passbirdEventRegistry = PassbirdEventRegistry(mutableSetOf<EventHandler>(domainEventHandler))
+    private val passbirdEventRegistry = PassbirdEventRegistry(mutableSetOf<EventHandler>(domainEventHandler))
 
     @Test
     fun `should process egg discarded`() {

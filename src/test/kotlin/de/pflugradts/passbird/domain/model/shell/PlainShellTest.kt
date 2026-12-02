@@ -177,7 +177,8 @@ class PlainShellTest {
             val plainShell = plainShellOf(charArrayOf('a', 'b', 'c'))
 
             // when
-            val actual = plainShell.equals(null)
+            val other: Any? = null
+            val actual = plainShell.equals(other)
 
             // then
             expectThat(actual).isFalse()

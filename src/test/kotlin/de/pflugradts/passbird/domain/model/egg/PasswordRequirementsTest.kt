@@ -110,14 +110,14 @@ class PasswordRequirementsTest {
     @Test
     fun `requirements with only special characters and up to 20 unused special characters should be valid`() {
         // given
-        (1..20).forEach {
+        (1..20).forEach { element ->
             val givenPasswordRequirements = PasswordRequirements(
                 length = 20,
                 hasNumbers = false,
                 hasLowercaseLetters = false,
                 hasUppercaseLetters = false,
                 hasSpecialCharacters = true,
-                unusedSpecialCharacters = "$".repeat(it),
+                unusedSpecialCharacters = "$".repeat(element),
             )
 
             // when
@@ -129,7 +129,7 @@ class PasswordRequirementsTest {
     }
 
     @Test
-    fun `requirements with only special characters and more than 20 unused special characters should be invalid`() {
+    fun `requirements with only special characters and over 20 unused special characters should be invalid`() {
         // given
         val givenPasswordRequirements = PasswordRequirements(
             length = 20,

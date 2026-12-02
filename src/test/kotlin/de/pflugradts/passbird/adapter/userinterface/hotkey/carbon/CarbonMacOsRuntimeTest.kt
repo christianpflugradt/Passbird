@@ -174,9 +174,9 @@ class CarbonMacOsRuntimeTest {
 
         expectThat(actual).isEqualTo(application)
         expectThat(objectiveC.messages).containsExactly(
-            "objc_getClass:NSApplication",
-            "sel_registerName:sharedApplication",
-            "objc_msgSendPointer:2:3",
+            "objcGetClass:NSApplication",
+            "selRegisterName:sharedApplication",
+            "objcMsgSendPointer:2:3",
         )
     }
 }
@@ -225,40 +225,40 @@ private class FakeCarbonMacOsCoreFoundation : CarbonMacOsCoreFoundation {
     val releasedPointers = mutableListOf<Pointer>()
     var perform: CarbonMacOsCoreFoundation.RunLoopSourcePerformCallback? = null
 
-    override fun CFRunLoopGetCurrent() = runLoop
+    override fun cfRunLoopGetCurrent() = runLoop
 
-    override fun CFRunLoopAddSource(runLoop: Pointer, source: Pointer, mode: Pointer) {
+    override fun cfRunLoopAddSource(runLoop: Pointer, source: Pointer, mode: Pointer) {
         addedSources += Triple(runLoop, source, mode)
     }
 
-    override fun CFRunLoopRemoveSource(runLoop: Pointer, source: Pointer, mode: Pointer) {
+    override fun cfRunLoopRemoveSource(runLoop: Pointer, source: Pointer, mode: Pointer) {
         removedSources += Triple(runLoop, source, mode)
     }
 
-    override fun CFRunLoopSourceCreate(allocator: Pointer?, order: Int, context: CarbonMacOsRunLoopSourceContext): Pointer {
+    override fun cfRunLoopSourceCreate(allocator: Pointer?, order: Int, context: CarbonMacOsRunLoopSourceContext): Pointer {
         perform = context.perform
         return source
     }
 
-    override fun CFRunLoopSourceSignal(source: Pointer) {
+    override fun cfRunLoopSourceSignal(source: Pointer) {
         signaledSources += source
     }
 
-    override fun CFRunLoopSourceInvalidate(source: Pointer) {
+    override fun cfRunLoopSourceInvalidate(source: Pointer) {
         invalidatedSources += source
     }
 
-    override fun CFRunLoopWakeUp(runLoop: Pointer) {
+    override fun cfRunLoopWakeUp(runLoop: Pointer) {
         wokenRunLoops += runLoop
     }
 
-    override fun CFStringCreateWithCString(allocator: Pointer?, value: String, encoding: Int) = when (value) {
+    override fun cfStringCreateWithCString(allocator: Pointer?, value: String, encoding: Int) = when (value) {
         "kCFRunLoopDefaultMode" -> defaultMode
         "kCFRunLoopCommonModes" -> commonModes
         else -> error("unexpected CFString value $value")
     }
 
-    override fun CFRelease(reference: Pointer?) {
+    override fun cfRelease(reference: Pointer?) {
         reference?.let(releasedPointers::add)
     }
 }
@@ -270,24 +270,24 @@ private class FakeCarbonObjectiveC(
 ) : CarbonObjectiveC {
     val messages = mutableListOf<String>()
 
-    override fun objc_getClass(name: String): Pointer? {
-        messages += "objc_getClass:$name"
+    override fun objcGetClass(name: String): Pointer? {
+        messages += "objcGetClass:$name"
         return applicationClass
     }
 
-    override fun sel_registerName(name: String): Pointer {
-        messages += "sel_registerName:$name"
+    override fun selRegisterName(name: String): Pointer {
+        messages += "selRegisterName:$name"
         return registeredSelector
     }
 
-    override fun objc_msgSendPointer(receiver: Pointer, selector: Pointer): Pointer? {
-        messages += "objc_msgSendPointer:${Pointer.nativeValue(receiver)}:${Pointer.nativeValue(selector)}"
+    override fun objcMsgSendPointer(receiver: Pointer, selector: Pointer): Pointer? {
+        messages += "objcMsgSendPointer:${Pointer.nativeValue(receiver)}:${Pointer.nativeValue(selector)}"
         return sharedApplication
     }
 
-    override fun objc_msgSendVoid(receiver: Pointer, selector: Pointer) = Unit
+    override fun objcMsgSendVoid(receiver: Pointer, selector: Pointer) = Unit
 
-    override fun objc_msgSendVoidWithSelectorObjectAndBoolean(
+    override fun objcMsgSendVoidWithSelectorObjectAndBoolean(
         receiver: Pointer,
         selector: Pointer,
         selectorArgument: Pointer,

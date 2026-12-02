@@ -26,10 +26,10 @@ class ViewNestCommandTest {
     private val commandLineInterfaceService = CommandLineInterfaceService(mockk(), configuration)
     private val nestService = createNestServiceForTesting()
     private val viewNestCommandHandler = ViewNestCommandHandler(
-        CanPrintInfo(),
-        CanListAvailableNests(nestService),
-        nestService,
-        commandLineInterfaceService,
+        canPrintInfo = CanPrintInfo(),
+        canListAvailableNests = CanListAvailableNests(nestService),
+        nestService = nestService,
+        userInterfaceAdapterPort = commandLineInterfaceService,
     )
     private val inputHandler = createInputHandlerFor(viewNestCommandHandler)
 
