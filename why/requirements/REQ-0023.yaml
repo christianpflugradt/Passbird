@@ -2,7 +2,8 @@ id: REQ-0023
 name: Clipboard expiration
 description: >-
   When clipboard reset is enabled, Passbird must schedule clipboard clearing after the configured delay. A newer
-  Passbird copy must restart the delay.
+  Passbird copy must restart the delay. Clearing must leave content that another application placed on the clipboard in place when
+  the platform allows reading the clipboard; when it cannot be read, Passbird clears it.
 rationale: >-
   A newer credential needs its own period of availability while secrets are kept on the clipboard for a limited
   time.

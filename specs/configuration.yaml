@@ -176,6 +176,7 @@ areas:
       - startup rejects a negative adapter.clipboard.reset.delaySeconds even when clipboard reset is disabled
       - if the reset delay cannot be scheduled or the automatic clear operation fails, Passbird reports the clipboard failure through stderr
       - posting a newer clipboard value resets the pending clear timer so only the latest generation is cleared
+      - the automatic clear leaves content that another application placed on the clipboard in place; if the clipboard cannot be read, it is cleared anyway
       - when disabled, clipboard content is not auto-cleared by Passbird
   - name: terminal_behavior
     keys:

@@ -5,6 +5,7 @@ import de.pflugradts.passbird.application.configuration.ReadableConfiguration
 import de.pflugradts.passbird.application.failure.ClipboardFailure
 import de.pflugradts.passbird.application.failure.reportFailure
 import de.pflugradts.passbird.domain.model.transfer.Output
+import java.security.MessageDigest
 private const val MILLI_SECONDS = 1000L
 class ClipboardService(
     private val clipboardGateway: ClipboardGateway,
@@ -16,9 +17,12 @@ class ClipboardService(
     private val delaySeconds: Int get() = configuration.adapter.clipboard.reset.delaySeconds
     private val cleanerLock = Any()
     private var cleanerGeneration = 0L
+    private var copiedDigest: ByteArray = ByteArray(0)
     override fun post(output: Output) = tryCatching {
         synchronized(cleanerLock) {
-            clipboardGateway.copy(output.shell.asString(), nativeToolingEnabled)
+            val text = output.shell.asString()
+            clipboardGateway.copy(text, nativeToolingEnabled)
+            copiedDigest = digestOf(text)
             cleanerGeneration += 1
             cleanerGeneration
         }
@@ -35,11 +39,18 @@ class ClipboardService(
 
     private fun clearClipboard(generation: Long) {
         synchronized(cleanerLock) {
-            if (cleanerGeneration == generation) {
+            if (cleanerGeneration == generation && stillHoldsCopiedValue()) {
                 tryCatching { clipboardGateway.copy("", nativeToolingEnabled) }.onFailure { reportFailure(ClipboardFailure(it)) }
             }
         }
     }
+
+    private fun stillHoldsCopiedValue(): Boolean {
+        val current = clipboardGateway.read(nativeToolingEnabled) ?: return true
+        return MessageDigest.isEqual(digestOf(current), copiedDigest)
+    }
+
+    private fun digestOf(text: String) = MessageDigest.getInstance("SHA-256").digest(text.trimEnd('\r', '\n').toByteArray())
 }
 
 fun interface ClipboardResetScheduler {

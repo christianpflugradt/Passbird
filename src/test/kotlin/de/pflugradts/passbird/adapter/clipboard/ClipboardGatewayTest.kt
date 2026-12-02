@@ -54,10 +54,32 @@ class ClipboardGatewayTest {
 
         assertThrows<IllegalStateException> { clipboardGateway.copy("secret", true) }
     }
+
+    @Test
+    fun `should read through native clipboard tooling when enabled`() {
+        every { nativeClipboardGateway.read() } returns "secret"
+
+        expectThat(clipboardGateway.read(true)) isEqualTo "secret"
+        verify(exactly = 0) { awtClipboardGateway.read() }
+    }
+
+    @Test
+    fun `should read through awt clipboard when native reading fails`() {
+        every { nativeClipboardGateway.read() } throws IllegalStateException("native unavailable")
+        every { awtClipboardGateway.read() } returns "secret"
+
+        expectThat(clipboardGateway.read(true)) isEqualTo "secret"
+    }
+
+    @Test
+    fun `should report unreadable clipboard as null`() {
+        every { awtClipboardGateway.read() } throws IllegalStateException("awt unavailable")
+
+        expectThat(clipboardGateway.read(false)) isEqualTo null
+    }
 }
 
 class NativeClipboardGatewayTest {
-
     private val clipboardCommandLauncher = mockk<ClipboardCommandLauncher>()
     private val environmentGateway = mockk<EnvironmentGateway>()
     private val operatingSystemGateway = mockk<OperatingSystemGateway>()
@@ -66,6 +88,32 @@ class NativeClipboardGatewayTest {
         environmentGateway,
         operatingSystemGateway,
     )
+
+    @Test
+    fun `should read with pbpaste on mac os`() {
+        every { operatingSystemGateway.current() } returns OperatingSystem.MAC_OS
+        every { clipboardCommandLauncher.read(listOf("pbpaste")) } returns "secret"
+
+        expectThat(nativeClipboardGateway.read()) isEqualTo "secret"
+    }
+
+    @Test
+    fun `should read with next linux utility when preferred one fails`() {
+        every { operatingSystemGateway.current() } returns OperatingSystem.LINUX
+        every { environmentGateway.value("WAYLAND_DISPLAY") } returns "wayland-1"
+        every { environmentGateway.value("DISPLAY") } returns ":0"
+        every { clipboardCommandLauncher.read(listOf("wl-paste", "--no-newline")) } throws IllegalStateException("missing")
+        every { clipboardCommandLauncher.read(listOf("xclip", "-selection", "clipboard", "-o")) } returns "secret"
+
+        expectThat(nativeClipboardGateway.read()) isEqualTo "secret"
+    }
+
+    @Test
+    fun `should fail reading when no native clipboard utility exists`() {
+        every { operatingSystemGateway.current() } returns OperatingSystem.UNKNOWN
+
+        assertThrows<IllegalStateException> { nativeClipboardGateway.read() }
+    }
 
     @Test
     fun `should use pbcopy on mac os`() {

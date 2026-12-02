@@ -21,12 +21,15 @@ class ClipboardServiceTest {
     private val resetScheduler = ClipboardResetScheduler { delayMillis, task, onFailure ->
         if (delayMillis < 0) onFailure(IllegalArgumentException("timeout value is negative")) else scheduledTasks.add(task)
     }
+    private var currentContent: String? = null
     private val clipboardService = ClipboardService(clipboardGateway, configuration, resetScheduler)
 
     @BeforeEach
     fun setup() {
         every { clipboardGateway.copy(any(), any()) } returns Unit
+        every { clipboardGateway.read(any()) } answers { currentContent }
         scheduledTasks.clear()
+        currentContent = "write this to clipboard"
     }
 
     @Test
@@ -104,6 +107,7 @@ class ClipboardServiceTest {
         verify(exactly = 1) { clipboardGateway.copy(anotherMessage, true) }
 
         // when
+        currentContent = anotherMessage
         scheduledTasks.last().invoke()
 
         // then
@@ -165,5 +169,43 @@ class ClipboardServiceTest {
 
         expectThat(actual.success) isEqualTo true
         verify(exactly = 1) { clipboardGateway.copy(message, false) }
+    }
+
+    // @verifies REQ-0023
+    @Test
+    fun `should keep clipboard content placed by another application`() {
+        val message = "write this to clipboard"
+        fakeConfiguration(instance = configuration, withClipboardResetEnabled = true)
+
+        clipboardService.post(outputOf(shellOf(message)))
+        currentContent = "copied elsewhere"
+        scheduledTasks.single().invoke()
+
+        verify(exactly = 0) { clipboardGateway.copy("", true) }
+    }
+
+    // @verifies REQ-0023
+    @Test
+    fun `should clear clipboard when its content cannot be read`() {
+        val message = "write this to clipboard"
+        fakeConfiguration(instance = configuration, withClipboardResetEnabled = true)
+
+        clipboardService.post(outputOf(shellOf(message)))
+        currentContent = null
+        scheduledTasks.single().invoke()
+
+        verify(exactly = 1) { clipboardGateway.copy("", true) }
+    }
+
+    @Test
+    fun `should clear clipboard when only a trailing line break was added`() {
+        val message = "write this to clipboard"
+        fakeConfiguration(instance = configuration, withClipboardResetEnabled = true)
+
+        clipboardService.post(outputOf(shellOf(message)))
+        currentContent = "$message\r\n"
+        scheduledTasks.single().invoke()
+
+        verify(exactly = 1) { clipboardGateway.copy("", true) }
     }
 }
