@@ -275,6 +275,7 @@ class UseCommandTest {
         fakeConfiguration(instance = configuration, withFlowGlobalHotkeyEnabled = false)
         every { clipboardAdapterPort.post(any()) } returnsMany
             listOf(success(Unit), failure(IllegalStateException("clipboard unavailable")))
+        userInterfaceAdapterPort.lineBreakResponses += true
         fakePasswordService(
             instance = passwordService,
             withEggs = listOf(
@@ -298,6 +299,8 @@ class UseCommandTest {
     @Test
     fun `should not report yolk copied when copying to clipboard is disabled`() {
         fakeConfiguration(instance = configuration, withFlowGlobalHotkeyEnabled = false, withYolkCopyToClipboard = false)
+        userInterfaceAdapterPort.lineBreakResponses += true
+        userInterfaceAdapterPort.lineBreakResponses += true
         fakePasswordService(
             instance = passwordService,
             withEggs = listOf(

@@ -188,12 +188,7 @@ class ViewYolkCommandTest {
         inputHandler.handleInput(inputOf(shellOf("yegg")))
 
         verify(exactly = 1) {
-            userInterfaceAdapterPort.send(
-                match<Output> {
-                    it.shell.asString() ==
-                        "Yolk could not be copied to clipboard - Operation aborted."
-                },
-            )
+            userInterfaceAdapterPort.send(match<Output> { out -> out.shell.asString() == YOLK_COPY_FAILED })
         }
         verify(exactly = 0) { userInterfaceAdapterPort.startEphemeralLine(any()) }
         expectThat(commandExecutionTracker.lastCompletedOutcome()) isEqualTo CommandExecutionOutcome.ABORTED
@@ -209,5 +204,9 @@ class ViewYolkCommandTest {
         verify(exactly = 0) { userInterfaceAdapterPort.send(any<Output>()) }
         verify(exactly = 0) { userInterfaceAdapterPort.startEphemeralLine(any()) }
         verify(exactly = 0) { clipboardAdapterPort.post(any()) }
+    }
+
+    private companion object {
+        const val YOLK_COPY_FAILED = "Yolk could not be copied to clipboard - Operation aborted."
     }
 }
