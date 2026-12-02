@@ -1,5 +1,6 @@
 package de.pflugradts.passbird.application.commandhandling.nest
 
+import de.pflugradts.kotlinextensions.TryResult.Companion.failure
 import de.pflugradts.kotlinextensions.TryResult.Companion.success
 import de.pflugradts.passbird.INTEGRATION
 import de.pflugradts.passbird.application.UserInterfaceAdapterPort
@@ -29,6 +30,7 @@ import strikt.assertions.hasSize
 import strikt.assertions.isEqualTo
 import strikt.assertions.isFalse
 import strikt.assertions.isTrue
+import java.io.IOException
 
 @Tag(INTEGRATION)
 class DiscardNestCommandTest {
@@ -292,6 +294,45 @@ class DiscardNestCommandTest {
         expectThat(outputSlot[0].shell.asString()) isEqualTo "The following EggIds exist in both Nests. " +
             "Please move them manually before discarding the Nest: \n- EggId1\n- EggId2"
         expectThat(outputSlot[1].shell.asString()) isEqualTo "Operation aborted."
+        expectThat(nestService.atNestSlot(nestSlotFromInput).isEmpty).isFalse()
+    }
+
+    // @verifies REQ-0070
+    // @verifies REQ-0098
+    @Test
+    fun `should report moved eggs and keep nest if moving an egg fails`() {
+        // given
+        val nestSlotFromInput = slotAt(1)
+        val targetNestSlot = S5
+        val eggId1 = shellOf("EggId1")
+        val eggId2 = shellOf("EggId2")
+        val eggId3 = shellOf("EggId3")
+        fakeUserInterfaceAdapterPort(
+            instance = userInterfaceAdapterPort,
+            withTheseInputs = listOf(inputOf(shellOf("${targetNestSlot.index()}"))),
+        )
+        fakePasswordService(
+            instance = passwordService,
+            withNestService = nestService,
+            withEggs = listOf(
+                createEggForTesting(withEggIdShell = eggId1, withSlot = nestSlotFromInput),
+                createEggForTesting(withEggIdShell = eggId2, withSlot = nestSlotFromInput),
+                createEggForTesting(withEggIdShell = eggId3, withSlot = nestSlotFromInput),
+            ),
+        )
+        every { passwordService.moveEgg(any(), targetNestSlot) } returns success(Unit) andThen failure(IOException("disk full"))
+        nestService.place(shellOf("discardnest"), nestSlotFromInput)
+        nestService.place(shellOf("keepnest"), targetNestSlot)
+        val outputSlot = mutableListOf<Output>()
+
+        // when
+        inputHandler.handleInput(inputOf(shellOf("n-1")))
+
+        // then
+        verify(exactly = 2) { passwordService.moveEgg(any(), targetNestSlot) }
+        verify { userInterfaceAdapterPort.send(capture(outputSlot)) }
+        expectThat(outputSlot.last().shell.asString()) isEqualTo
+            "Moved 1 of 3 Eggs to Nest 'keepnest' before the failure. Nest 'discardnest' was not discarded."
         expectThat(nestService.atNestSlot(nestSlotFromInput).isEmpty).isFalse()
     }
 }

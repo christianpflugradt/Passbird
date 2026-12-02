@@ -1,0 +1,11 @@
+id: DEC-0010
+name: Multi-step writes are atomic per step and report partial completion
+context: >-
+  Importing and removing an occupied Nest apply several writes, each synced and rolled back on its own (DEC-0004).
+  Making them transactional would need a batch write in the vault service.
+decision: >-
+  Do not make multi-step user actions transactional. Import stops at the first failed write and withholds its success
+  summary. Nest removal stops at the first failed Egg move, keeps the Nest and reports how many Eggs were moved.
+rationale: >-
+  Each step stays atomic and no vault service interface changes, while users are told explicitly when an action
+  completed only partly. Transactional batches can be reconsidered when a concrete failure justifies them.

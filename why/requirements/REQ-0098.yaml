@@ -1,0 +1,11 @@
+id: REQ-0098
+name: Report a partially completed Nest removal
+description: >-
+  When moving the Eggs of a Nest to its destination Nest fails, Passbird must stop moving further Eggs, keep the Nest,
+  report how many Eggs were already moved and must not report the removal as successful.
+rationale: >-
+  A Nest removal performs one write per Egg, so users must learn which Eggs already left the Nest instead of assuming
+  that nothing changed.
+area: vault
+decisions:
+  - DEC-0010

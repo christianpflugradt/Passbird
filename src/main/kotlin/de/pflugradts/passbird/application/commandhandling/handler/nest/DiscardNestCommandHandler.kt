@@ -68,12 +68,31 @@ class DiscardNestCommandHandler(
                 "Please move them manually before discarding the Nest: ${System.lineSeparator()}- " + joinToString(overlaps)
             userInterfaceAdapterPort.send(outputOf(shellOf(overlapsMessage)))
             userInterfaceAdapterPort.send(outputOf(shellOf("Operation aborted.")))
-        } else if (eggIds.any { eggId -> passwordService.moveEgg(eggId, targetNestSlot).failure }) {
-            commandExecutionTracker.markFailure()
-        } else if (nestService.discardNestAt(discardNestSlot).failure) {
-            commandExecutionTracker.markFailure()
+        } else {
+            moveEggsThenDiscardNest(discardNestSlot, targetNestSlot, eggIds)
         }
     }
+
+    private fun moveEggsThenDiscardNest(discardNestSlot: Slot, targetNestSlot: Slot, eggIds: List<Shell>) {
+        val movedEggs = eggIds.takeWhile { eggId -> passwordService.moveEgg(eggId, targetNestSlot).success }.size
+        if (movedEggs < eggIds.size || nestService.discardNestAt(discardNestSlot).failure) {
+            commandExecutionTracker.markFailure()
+            reportPartialCompletion(
+                discardNestSlot = discardNestSlot,
+                targetNestSlot = targetNestSlot,
+                movedEggs = movedEggs,
+                totalEggs = eggIds.size,
+            )
+        }
+    }
+
+    private fun reportPartialCompletion(discardNestSlot: Slot, targetNestSlot: Slot, movedEggs: Int, totalEggs: Int) {
+        val message = "Moved $movedEggs of $totalEggs Eggs to Nest '${nestIdAt(targetNestSlot)}' before the failure. " +
+            "Nest '${nestIdAt(discardNestSlot)}' was not discarded."
+        userInterfaceAdapterPort.send(outputOf(shellOf(message)))
+    }
+
+    private fun nestIdAt(slot: Slot) = nestService.atNestSlot(slot).get().viewNestId().asString()
 
     private fun receiveTargetNestSlot(eggIds: List<Shell>): Slot? {
         val prompt = "Nest '${nestService.currentNest().viewNestId().asString()}' contains ${eggIds.size} Eggs. " +
