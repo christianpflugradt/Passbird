@@ -53,7 +53,7 @@ workflow monitoring belongs to the maintainer.
 
 | Rule | Execution points |
 | --- | --- |
-| format-python, agent-specs | pre-commit, pre-push, check |
+| agent-specs | pre-commit, pre-push, check |
 | format-kotlin, static-analysis, compile, tests, coverage, dependency-license, jar-smoke | pre-push, check |
 | jar-build | pre-push, check, release |
 | python-tests | pre-push, check |

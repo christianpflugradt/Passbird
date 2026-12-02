@@ -4,6 +4,7 @@ include = [
   "git::https://github.com/christianpflugradt/repository-catalog.git//rulesets/open-source-software/mise.toml?ref=356256b67beed2419a0691611bb71aa3736c326e",
   "git::https://github.com/christianpflugradt/repository-catalog.git//rulesets/releasable-open-source-software/mise.toml?ref=690f75c72c064425ab52e9a1454dc9839b2cf7d9",
   "git::https://github.com/christianpflugradt/repository-catalog.git//rulesets/why/mise.toml?ref=c8bb0583946c7303362f3e33a0ad9569c9fe3443",
+  "git::https://github.com/christianpflugradt/repository-catalog.git//rulesets/python/mise.toml?ref=8dc23000cba1d6c4c12ad0d8d5d3de2f40ddb32d",
 ]
 
 [task_config]
@@ -17,7 +18,6 @@ java = "temurin-25.0.4+7.0.LTS"
 node = "26.13.1"
 python = "3.15.2"
 gh = "2.105.0"
-ruff = "0.17.6"
 "aqua:boyter/scc" = "4.1.0"
 
 [tasks.format]

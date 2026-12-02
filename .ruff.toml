@@ -1,1 +1,27 @@
 line-length = 140
+
+[lint]
+select = ["ALL"]
+ignore = [
+  # Always: every repository carries these.
+  "D",      # Require docstrings where they convey information the code cannot express.
+  "COM812", # Ruff's formatter owns trailing comma placement.
+  "ISC001", # Ruff's formatter can join string literals when it collapses lines.
+  "CPY001", # The repository's LICENSE contains the copyright notice.
+  # Scripts: standalone programs that print their result and call trusted tools.
+  "INP001", # Python entry points are standalone scripts, with no package to discover.
+  "T201",   # Scripts report their result on stdout by design.
+  "PT009",  # Tests use unittest assertions; converting them to bare asserts adds churn without value.
+  "PT027",  # Tests use unittest's assertRaises; the repository declares no pytest dependency.
+  "S603",   # Scripts invoke trusted tools with controlled arguments on purpose.
+  "TRY003", # Failure messages are written where the failure occurs; exception subclasses per message add no value.
+  "EM102",  # Same as TRY003: inline f-string messages keep the failure and its reason together.
+]
+
+[lint.per-file-ignores]
+# The Statistics workflow consumes stdout and stderr, so unexpected failures exit with status 2; it parses reports of its own run.
+".github/scripts/write-count-metrics.py" = ["BLE001", "S314"]
+# The Statistics workflow consumes stdout and stderr, so unexpected failures exit with status 2; it parses reports of its own run.
+".github/scripts/write-coverage-metrics.py" = ["BLE001", "S314"]
+# The rule runner reports unexpected failures as technical errors on stderr with exit status 2.
+".please/checks/python-tests/run.py" = ["BLE001"]

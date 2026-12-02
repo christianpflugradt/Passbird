@@ -11,10 +11,11 @@ SCRIPT = Path(__file__).resolve().with_name("check.py")
 
 
 class AgentSpecsTests(unittest.TestCase):
-    def test_check_runs_without_any_shell_on_path(self):
+    def test_check_runs_without_any_shell_on_path(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             result = subprocess.run(
                 [sys.executable, str(SCRIPT)],
+                check=False,
                 cwd=ROOT,
                 env={"PATH": directory},
                 capture_output=True,
@@ -25,4 +26,4 @@ class AgentSpecsTests(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    unittest.main()
+    _ = unittest.main()
