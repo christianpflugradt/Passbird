@@ -263,47 +263,47 @@ private fun shellCell(value: Shell) = ShellCell(value)
 private fun textCell(value: String) = TextCell(value)
 
 private class CsvDocument(val rows: List<List<Shell>>) {
-    fun scramble() = rows.flatten().forEach(Shell::scramble)
+    fun scramble() = rows.forEach { it.forEach(Shell::scramble) }
     fun matches(content: String) = rows.singleOrNull()?.singleOrNull()?.matchesAscii(content) == true
 }
 
 private object Csv {
     fun manifest(input: InputStream): CsvDocument {
         val content = ByteBuffer()
-        input.reader(UTF_8).let { reader ->
-            val chars = CharArray(1024)
-            try {
-                while (true) {
-                    val count = reader.read(chars)
-                    if (count < 0) break
-                    for (index in 0 until count) content.append(chars[index])
-                }
-            } finally {
-                chars.fill('\u0000')
-            }
+        return try {
+            input.readChars(content::append)
+            CsvDocument(listOf(listOf(content.toShell())))
+        } finally {
+            content.clear()
         }
-        return CsvDocument(listOf(listOf(content.toShell())))
     }
 
     fun read(input: InputStream): CsvDocument {
         val parser = Parser()
-        input.reader(UTF_8).let { reader ->
-            val chars = CharArray(1024)
-            try {
-                while (true) {
-                    val count = reader.read(chars)
-                    if (count < 0) break
-                    for (index in 0 until count) parser.consume(chars[index])
-                }
-            } finally {
-                chars.fill('\u0000')
-            }
+        return try {
+            input.readChars(parser::consume)
+            parser.finish()
+        } finally {
+            parser.scramble()
         }
-        return parser.finish()
+    }
+
+    private inline fun InputStream.readChars(consume: (Char) -> Unit) {
+        val reader = reader(UTF_8)
+        val chars = CharArray(1024)
+        try {
+            while (true) {
+                val count = reader.read(chars)
+                if (count < 0) break
+                for (index in 0 until count) consume(chars[index])
+            }
+        } finally {
+            chars.fill('\u0000')
+        }
     }
 
     private class Parser {
-        private val rows = mutableListOf<List<Shell>>()
+        private var rows = mutableListOf<List<Shell>>()
         private val fields = mutableListOf<Shell>()
         private var field = ByteBuffer()
         private var quoted = false
@@ -334,7 +334,13 @@ private object Csv {
             if (quotePending) quoted = false
             require(!quoted) { "Unterminated CSV field" }
             if (fields.isNotEmpty() || field.isNotEmpty) addRow()
-            return CsvDocument(rows)
+            return CsvDocument(rows).also { rows = mutableListOf() }
+        }
+
+        fun scramble() {
+            field.clear()
+            fields.forEach(Shell::scramble)
+            rows.forEach { it.forEach(Shell::scramble) }
         }
 
         private fun addField() {
@@ -361,7 +367,11 @@ private class ByteBuffer(initialCapacity: Int = 32) {
     fun toShell() = try {
         withScrambledBytes(bytes.copyOf(size)) { shellOf(it) }
     } finally {
+        clear()
+    }
+    fun clear() {
         bytes.fill(0)
+        size = 0
     }
     private fun grow() {
         val replacement = ByteArray(bytes.size * 2)

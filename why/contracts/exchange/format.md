@@ -7,6 +7,10 @@ unencrypted or differently encrypted entries even when the manifest claims
 AES-256. Passbird validates the complete archive before presenting a usable
 preview or modifying the vault.
 
+On a read or parse failure, Passbird overwrites the temporary plaintext CSV
+buffers it still owns. Successfully parsed records remain available until
+the caller finishes using them.
+
 The UTF-8 manifest contains the following declarations, one per line.
 
 ```text

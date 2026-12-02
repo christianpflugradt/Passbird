@@ -10,10 +10,14 @@ import de.pflugradts.passbird.application.util.SystemOperation
 import de.pflugradts.passbird.application.yolk.TotpGenerator
 import de.pflugradts.passbird.application.yolk.YolkInputParser
 import de.pflugradts.passbird.domain.model.nest.Nest.Companion.createNest
+import de.pflugradts.passbird.domain.model.shell.Shell
 import de.pflugradts.passbird.domain.model.shell.Shell.Companion.emptyShell
 import de.pflugradts.passbird.domain.model.shell.Shell.Companion.shellOf
 import de.pflugradts.passbird.domain.model.shell.ShellPair
 import de.pflugradts.passbird.domain.model.slot.Slot
+import io.mockk.every
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
 import net.lingala.zip4j.ZipFile
 import net.lingala.zip4j.io.outputstream.ZipOutputStream
 import net.lingala.zip4j.model.ZipParameters
@@ -246,6 +250,27 @@ class FilePasswordExchangeIntegrationTest {
         )
 
         expectThat(exchange.receive(password).failure).isTrue()
+    }
+
+    // @verifies REQ-0027
+    @Test
+    fun scrubsCompletedFieldsWhenCsvParsingAborts() {
+        writeArchive(listOf("eggs.csv" to "egg_id,nest_slot,password\nemail,0,first\nbank,0,\"unfinished"))
+        val parsedFields = mutableListOf<Shell>()
+        mockkObject(Shell.Companion)
+        try {
+            every { shellOf(any<ByteArray>()) } answers { callOriginal().also(parsedFields::add) }
+
+            expectThat(exchange.receive(password).failure).isTrue()
+        } finally {
+            unmockkObject(Shell.Companion)
+        }
+
+        val originalFields = listOf("egg_id", "nest_slot", "password", "email", "0", "first", "bank", "0")
+        expectThat(parsedFields.map(Shell::size)) isEqualTo originalFields.map(String::length)
+        parsedFields.zip(originalFields).forEach { (field, original) ->
+            expectThat(original.indices.all { field.getChar(it) != original[it] }).isTrue()
+        }
     }
 
     @Test

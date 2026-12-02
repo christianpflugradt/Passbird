@@ -6,6 +6,7 @@ contracts:
     name: passbird-export.zip
     document: format.md
     requirements:
+      - REQ-0027
       - REQ-0028
       - REQ-0029
       - REQ-0030
