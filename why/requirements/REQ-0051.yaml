@@ -1,0 +1,8 @@
+id: REQ-0051
+name: Resolve slots again on repeat
+description: >-
+  When the user repeats a Favorite or Memory command, Passbird must run the original command line and resolve the
+  referenced slot again at replay time, so that the replay uses the slot's current content.
+rationale: >-
+  A user who reassigns a Favorite or Memory slot between two invocations must not receive a stale credential.
+area: interaction

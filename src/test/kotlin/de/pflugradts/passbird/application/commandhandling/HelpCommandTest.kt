@@ -73,6 +73,7 @@ class HelpCommandTest {
         expectThat(captureSystemOut.capture).not().contains("\t")
     }
 
+    // @verifies REQ-0053
     @Test
     fun `should handle help stats command`() {
         // given
@@ -111,6 +112,7 @@ class HelpCommandTest {
         expectThat(captureSystemOut.capture).not().contains(escaped("3\n", NEST))
     }
 
+    // @verifies REQ-0049
     @Test
     fun `should reject help command with trailing input`() {
         // given

@@ -51,7 +51,7 @@ class CommandInputHandlerTest {
         expectThat(captureSystemErr.capture) isEqualTo ""
     }
 
-    // @verifies REQ-0039
+    // @verifies REQ-0039, REQ-0050
     @Test
     fun `should mark command failure and remember valid input when command dispatch throws`() {
         // given

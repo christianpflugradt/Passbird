@@ -1,0 +1,10 @@
+id: REQ-0050
+name: Distinguish command outcomes
+description: >-
+  Passbird must record a command as failed or aborted, not as completed successfully, when its handler fails or the
+  user aborts it. A command that delegates its execution to another command must reflect the outcome of the
+  delegated command.
+rationale: >-
+  Behavior that depends on the outcome of the previous command, such as repeating it or reporting its result, must
+  not treat a failed operation as done.
+area: interaction

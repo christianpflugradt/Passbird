@@ -1,0 +1,8 @@
+id: REQ-0049
+name: Reject unsupported command shapes
+description: >-
+  When a command line has an unsupported command or parameter shape, Passbird must report the failure and must not
+  invoke the handler that the line would otherwise address.
+rationale: >-
+  A mistyped sensitive command must never run as a different or partial operation.
+area: interaction

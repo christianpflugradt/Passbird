@@ -1,0 +1,8 @@
+id: REQ-0053
+name: Show vault statistics in help
+description: >-
+  When the user enters the documented help command with statistics, Passbird must show the totals of the current
+  Nest and across all Nests together with the help catalog.
+rationale: >-
+  Users can check how much a vault holds without opening each Nest.
+area: interaction

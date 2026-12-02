@@ -39,6 +39,7 @@ class CommandExecutionTrackerTest {
         expectThat(secondTracker.lastCompletedOutcome()) isEqualTo CommandExecutionOutcome.FAILURE
     }
 
+    // @verifies REQ-0050
     @Test
     fun `should preserve outer command outcome across nested command execution`() {
         val commandExecutionTracker = CommandExecutionTracker()

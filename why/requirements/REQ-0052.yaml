@@ -1,0 +1,9 @@
+id: REQ-0052
+name: Report empty repeat history
+description: >-
+  When the user requests a repeat and no valid repeatable command has been submitted in the session, Passbird must
+  report that there is no previous command to repeat and run no command.
+rationale: >-
+  A repeat request must never execute an empty or unintended command, and the user needs to know why nothing
+  happened.
+area: interaction

@@ -59,7 +59,7 @@ class QuitCommandTest {
             expectThat(captureSystemOut.capture).not().contains("Terminating Passbird due to inactivity")
         }
 
-        // @verifies REQ-0034
+        // @verifies REQ-0034, REQ-0049
         @Test
         fun `should reject quit command with trailing input`() {
             // given

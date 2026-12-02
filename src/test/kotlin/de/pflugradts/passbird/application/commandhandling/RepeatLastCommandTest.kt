@@ -9,6 +9,7 @@ import de.pflugradts.passbird.application.commandhandling.handler.ListCommandHan
 import de.pflugradts.passbird.application.commandhandling.handler.RepeatLastCommandHandler
 import de.pflugradts.passbird.application.commandhandling.handler.egg.UseCommandHandler
 import de.pflugradts.passbird.application.commandhandling.handler.egg.ViewCommandHandler
+import de.pflugradts.passbird.application.commandhandling.handler.favorite.UseFavoriteCommandHandler
 import de.pflugradts.passbird.application.commandhandling.handler.memory.UseMemoryCommandHandler
 import de.pflugradts.passbird.application.commandhandling.handler.nest.AddNestCommandHandler
 import de.pflugradts.passbird.application.configuration.Configuration
@@ -28,6 +29,7 @@ import de.pflugradts.passbird.domain.model.transfer.Output.Companion.outputOf
 import de.pflugradts.passbird.domain.model.transfer.OutputFormatting.OPERATION_ABORTED
 import de.pflugradts.passbird.domain.service.fakePasswordService
 import de.pflugradts.passbird.domain.service.nest.createNestServiceForTesting
+import de.pflugradts.passbird.domain.service.password.MemoryUpdateControl
 import de.pflugradts.passbird.domain.service.password.PasswordService
 import io.mockk.every
 import io.mockk.mockk
@@ -46,6 +48,7 @@ class RepeatLastCommandTest {
     private val rememberedCommandMemory = RememberedCommandMemory()
     private lateinit var inputHandler: InputHandler
 
+    // @verifies REQ-0052
     @Test
     fun `should report that there is no previous command to repeat`() {
         val commandExecutionTracker = CommandExecutionTracker()
@@ -118,7 +121,7 @@ class RepeatLastCommandTest {
         ).containsExactly("Miro, miroBoard", "Miro, miroBoard", "Miro, miroBoard")
     }
 
-    // @verifies REQ-0039
+    // @verifies REQ-0039, REQ-0051
     @Test
     fun `should repeat the original forwarded memory command instead of its expanded form`() {
         val passwordService = mockk<PasswordService>()
@@ -166,6 +169,58 @@ class RepeatLastCommandTest {
         inputHandler.handleInput(inputOf(shellOf(".")))
 
         verify(exactly = 2) { userInterfaceAdapterPort.send(any()) }
+        expectThat(renderedSecrets).containsExactly("secret-one", "secret-two")
+    }
+
+    // @verifies REQ-0051
+    @Test
+    fun `should resolve the favorite slot again when repeating a favorite command`() {
+        val passwordService = mockk<PasswordService>()
+        val favorites = linkedMapOf(S1 to "email")
+        fakePasswordService(
+            instance = passwordService,
+            withEggs = listOf(
+                createEggForTesting(withEggIdShell = shellOf("email"), withPasswordShell = shellOf("secret-one")),
+                createEggForTesting(withEggIdShell = shellOf("calendar"), withPasswordShell = shellOf("secret-two")),
+            ),
+            withFavorites = favorites,
+        )
+        val outputs = mutableListOf<Output>()
+        val renderedSecrets = mutableListOf<String>()
+        every { userInterfaceAdapterPort.send(capture(outputs)) } answers {
+            renderedSecrets += outputs.last().shell.asString()
+        }
+        val delegatingInputHandler = DelegatingInputHandler()
+        val commandExecutionTracker = CommandExecutionTracker()
+        inputHandler = createInputHandlerFor(
+            CommandHandlerBus(
+                setOf(
+                    RepeatLastCommandHandler(
+                        inputHandlerProvider(),
+                        rememberedCommandMemory,
+                        userInterfaceAdapterPort,
+                        commandExecutionTracker,
+                    ),
+                    UseFavoriteCommandHandler(
+                        { delegatingInputHandler },
+                        passwordService,
+                        userInterfaceAdapterPort,
+                        commandExecutionTracker,
+                        MemoryUpdateControl(),
+                        updateOnFavoriteUse = false,
+                    ),
+                    ViewCommandHandler(passwordService, userInterfaceAdapterPort, commandExecutionTracker),
+                ),
+            ),
+            rememberedCommandMemory,
+            commandExecutionTracker,
+        )
+        delegatingInputHandler.delegate = inputHandler
+
+        inputHandler.handleInput(inputOf(shellOf("f1v")))
+        favorites[S1] = "calendar"
+        inputHandler.handleInput(inputOf(shellOf(".")))
+
         expectThat(renderedSecrets).containsExactly("secret-one", "secret-two")
     }
 
