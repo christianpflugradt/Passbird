@@ -13,7 +13,7 @@ custom = ["release"]
 [[imports]]
 git = "https://github.com/christianpflugradt/repository-catalog.git"
 path = "rulesets/repository-conventions"
-ref = "e09ed026fd0842cfccdeeb62229ea8f1bd219993"
+ref = "9f90df955e523c95f6cb8b1051914ac4e54f522a"
 
 [imports.rule_parameters.agents-size]
 max_tokens = "1500"
@@ -45,7 +45,7 @@ target = "LICENSE"
 [[imports]]
 git = "https://github.com/christianpflugradt/repository-catalog.git"
 path = "rulesets/releasable-open-source-software"
-ref = "cf19a7f0d82a7ba445ab6e889943b8bd37ddf766"
+ref = "ac40918be0f311716a77fd62ad1ca4cc0e062cba"
 
 [[imports]]
 git = "https://github.com/christianpflugradt/repository-catalog.git"
