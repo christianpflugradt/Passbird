@@ -13,6 +13,9 @@
     "separateMultipleMajor": true,
     "prCreation": "immediate",
     "automerge": false,
+    "lockFileMaintenance": {
+        "automerge": true
+    },
     "platformAutomerge": false,
     "rebaseWhen": "behind-base-branch",
     "packageRules": [
