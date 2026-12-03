@@ -1,8 +1,7 @@
 #!/bin/sh
 set -eu
 
-# shellcheck source=/dev/null
-. "$(cd "$(dirname "$0")" && pwd)/agent-common.sh"
+. "$(dirname "$0")/agent-common.sh"
 agent_source_shell_env
 agent_cd_repo_root
 agent_require_command gh
@@ -38,12 +37,20 @@ while [ "$#" -gt 0 ]; do
 done
 
 selection="$(
-  # shellcheck disable=SC2016
   gh issue list \
     --state open \
     --limit "$limit" \
     --json number,title,labels,createdAt,url \
-    --jq '([.[] | select(.number != 22)] | if length == 0 then empty else (map(select(any(.labels[]?; .name == "bug"))) as $bugs | (if ($bugs | length) > 0 then $bugs else . end | sort_by(.createdAt) | .[0]) | [.number, .title, .url, .createdAt, ((.labels // []) | map(.name) | join(","))] | @tsv) end)'
+    --jq '
+      def bugs: map(select(any(.labels[]?; .name == "bug")));
+      map(select(.number != 22))
+      | if length == 0 then empty else
+          (if (bugs | length) > 0 then bugs else . end)
+          | sort_by(.createdAt)
+          | .[0]
+          | [.number, .title, .url, .createdAt, ((.labels // []) | map(.name) | join(","))]
+          | @tsv
+        end'
 )"
 
 if [ -z "$selection" ]; then

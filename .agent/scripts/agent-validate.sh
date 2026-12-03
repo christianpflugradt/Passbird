@@ -1,8 +1,7 @@
 #!/bin/sh
 set -eu
 
-# shellcheck source=/dev/null
-. "$(cd "$(dirname "$0")" && pwd)/agent-common.sh"
+. "$(dirname "$0")/agent-common.sh"
 agent_source_shell_env
 agent_cd_repo_root
 

@@ -1,8 +1,7 @@
 #!/bin/sh
 set -eu
 
-# shellcheck source=/dev/null
-. "$(cd "$(dirname "$0")" && pwd)/agent-common.sh"
+. "$(dirname "$0")/agent-common.sh"
 agent_source_shell_env
 agent_cd_repo_root
 
@@ -97,13 +96,13 @@ if [ -n "$issue" ]; then
   esac
 fi
 
-old_ifs="$IFS"
-IFS="$nl"
-set -f
-# shellcheck disable=SC2086
-set -- $paths
-set +f
-IFS="$old_ifs"
+set --
+while IFS= read -r requested_path; do
+  [ -n "$requested_path" ] || continue
+  set -- "$@" "$requested_path"
+done <<EOF
+$paths
+EOF
 
 for requested_path in "$@"; do
   if [ ! -e "$requested_path" ] && ! git ls-files --error-unmatch -- "$requested_path" >/dev/null 2>&1; then
@@ -125,6 +124,7 @@ outside_allowed_paths() {
         allowed=1
         break
         ;;
+      *) ;;
       esac
     done
     if [ "$allowed" = "0" ]; then

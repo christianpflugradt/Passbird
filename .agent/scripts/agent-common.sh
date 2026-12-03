@@ -48,6 +48,7 @@ agent_contains_dependency_check() {
     dependencyCheckAnalyze | *:dependencyCheckAnalyze)
       return 0
       ;;
+    *) ;;
     esac
   done
   return 1
@@ -59,6 +60,7 @@ agent_contains_hook_managed_check() {
     ktlintCheck | detektMain | detektTest | checkLicense | jacocoTestCoverageVerification | allTests | preCommitCheck | prePushCheck | :ktlintCheck | :detektMain | :detektTest | :checkLicense | :jacocoTestCoverageVerification | :allTests | :preCommitCheck | :prePushCheck)
       return 0
       ;;
+    *) ;;
     esac
   done
   return 1
