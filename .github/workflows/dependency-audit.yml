@@ -31,7 +31,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Install project tools
-        uses: jdx/mise-action@d5574b52816a478f9d4e6529a3f6ff17a8a36785 # v5.2.8
+        uses: jdx/mise-action@90f833d396d0cc3674b631d2d225e306476c303a # v5.2.10
         with:
           install_args: java python
           experimental: true
@@ -92,12 +92,12 @@ jobs:
           OSS_INDEX_PASSWORD: ${{ secrets.OSS_INDEX_PASSWORD }}
         run: ./gradlew --no-configuration-cache dependencyCheckAnalyze --stacktrace
       - name: Audit the Dependency-Check report
-        uses: christianpflugradt/repository-catalog/actions/dependency-audit/owasp@0f47bb84ff5435cb6b692275fb6767f4f599abdb # updates/actions/dependency-audit
+        uses: christianpflugradt/repository-catalog/actions/dependency-audit/owasp@17ac1df5666acca60b8d66f5e73e35f5d73cb6e8 # updates/actions/dependency-audit
         with:
           report: build/reports/dependency-check/dependency-check-report.json
       - name: Report the findings
         if: ${{ !cancelled() }}
-        uses: christianpflugradt/repository-catalog/actions/dependency-audit/report@0f47bb84ff5435cb6b692275fb6767f4f599abdb # updates/actions/dependency-audit
+        uses: christianpflugradt/repository-catalog/actions/dependency-audit/report@17ac1df5666acca60b8d66f5e73e35f5d73cb6e8 # updates/actions/dependency-audit
         with:
           extra-report-paths: build/reports/dependency-check/dependency-check-report.html
           fail-on: ${{ env.AUDIT_FAIL_ON }}
