@@ -79,7 +79,7 @@ jobs:
       - name: Fetch candidate dependencies
         run: mise run setup:candidate
       - name: Verify the candidate at the release point
-        uses: christianpflugradt/repository-catalog/actions/release/governance@8fc97eccec5a8ae9ff1cbe15290dec2183aab882 # updates/actions/release
+        uses: christianpflugradt/repository-catalog/actions/release/governance@55a4faa05cb188dcb7ba6e6081a69658423e1d5b # updates/actions/release
       - name: Verify the version of the JAR
         run: sh .github/scripts/verify-release-jar-manifest.sh build/libs/passbird.jar "$EXPECTED_RELEASE_VERSION"
       - name: Smoke the candidate on this Java version
@@ -92,7 +92,7 @@ jobs:
         run: mkdir dist && cp build/libs/passbird.jar dist/
       - name: Record release candidate evidence
         if: matrix.java == '17'
-        uses: christianpflugradt/repository-catalog/actions/release/evidence@8fc97eccec5a8ae9ff1cbe15290dec2183aab882 # updates/actions/release
+        uses: christianpflugradt/repository-catalog/actions/release/evidence@55a4faa05cb188dcb7ba6e6081a69658423e1d5b # updates/actions/release
         with:
           operation: record
           version: ${{ needs.plan.outputs.version }}
@@ -131,7 +131,7 @@ jobs:
           experimental: true
           version: 2026.11.11
       - name: Verify complete release candidate evidence
-        uses: christianpflugradt/repository-catalog/actions/release/evidence@8fc97eccec5a8ae9ff1cbe15290dec2183aab882 # updates/actions/release
+        uses: christianpflugradt/repository-catalog/actions/release/evidence@55a4faa05cb188dcb7ba6e6081a69658423e1d5b # updates/actions/release
         with:
           operation: verify
           version: ${{ needs.plan.outputs.version }}
@@ -139,7 +139,7 @@ jobs:
         working-directory: dist
         run: sha256sum -- passbird.jar > SHA256SUMS
       - name: Publish exact verified candidate without rebuilding
-        uses: christianpflugradt/repository-catalog/actions/release/publish-release@8fc97eccec5a8ae9ff1cbe15290dec2183aab882 # updates/actions/release
+        uses: christianpflugradt/repository-catalog/actions/release/publish-release@55a4faa05cb188dcb7ba6e6081a69658423e1d5b # updates/actions/release
         with:
           version: ${{ needs.plan.outputs.version }}
           source-sha: ${{ needs.plan.outputs.source_sha }}
