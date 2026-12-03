@@ -9,9 +9,9 @@ approximate tokens at pre-commit and check. Local Rules contain Passbird require
 ## Preparation and hooks
 
 Run `mise trust` and `mise install` to prepare the exact Java, Node, Python,
-actionlint, Gitleaks and ShellCheck versions in `mise.toml`. Git and Bash remain
-host prerequisites. Linux desktop tests and smoke tests also need Xvfb, xauth
-and xclip. Local macOS checks require a desktop session.
+actionlint, Gitleaks, ShellCheck and shfmt versions from `mise.toml` and its
+includes. Git and Bash remain host prerequisites. Linux desktop tests and smoke
+tests also need Xvfb, xauth and xclip. Local macOS checks require a desktop session.
 
 Run `mise run setup` explicitly before validation. It installs the locked
 release-tool dependencies and resolves Gradle verification dependencies. It then
@@ -43,6 +43,8 @@ nonignored source files remain covered.
 Git hooks are the final local gates. Pre-commit checks Python and shell formatting,
 agent-spec wiring and the imported repository conventions, including Why.
 Pre-push runs the complete local gate, including Kotlin formatting, Detekt and compilation.
+The shared shell ruleset runs POSIX shfmt at pre-commit, pre-push and check.
+Stack, ShellCheck and inline suppression checks run at pre-push and check.
 Do not manually repeat those gates before Git operations. Targeted diagnosis and
 `mise run format` (the rewriting counterpart of the formatting rules) remain available. Fix failures and retry Git; inspect
 saved results with `please status --details`. Normal checks collect complete

@@ -1,0 +1,13 @@
+shell=sh
+enable=all
+external-sources=true
+source-path=SCRIPTDIR
+
+# Style: $name is correct, and braces everywhere add noise without finding bugs.
+disable=SC2250
+# Style: unquoted variables that cannot contain special characters are no defect.
+disable=SC2248
+# Noise: commands in substitutions and conditions report masked return values for harmless pipelines.
+disable=SC2312
+# Noise: a function in a condition runs without set -e on purpose, and the scripts do not rely on it.
+disable=SC2310

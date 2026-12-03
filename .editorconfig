@@ -9,6 +9,8 @@ trim_trailing_whitespace = true
 indent_style = space
 indent_size = 2
 max_line_length = 140
+shell_variant = posix
+simplify = true
 
 # Markdown: trailing double-space is a hard line break
 [*.md]

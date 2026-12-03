@@ -25,13 +25,14 @@ agent_internal_scripts:
 quality_gates:
   tool_preparation:
     - shared conventions, security, open-source license and release policies use full-commit pins from repository-catalog in .please/config.toml
-    - mise.toml pins Java, Node, Python, actionlint, Gitleaks, ShellCheck, GitHub CLI and shfmt for local validation; the imported python ruleset provides Ruff and basedpyright
+    - mise.toml pins or includes Java, Node, Python, actionlint, Gitleaks and GitHub CLI for local validation; the imported python ruleset provides Ruff and basedpyright, and the shell ruleset provides ShellCheck and shfmt
     - run mise install and mise run setup explicitly before offline Git hooks; preparation does not run validation
     - use mise exec for manual Please Behave and Git commands without shell activation so hooks inherit the configured tool PATH
     - Git, Bash, desktop support, the published governor and credentials remain external prerequisites
   formatting_and_style:
     - Please Behave only checks formatting and never rewrites files; after a failed formatting check run mise run format, which rewrites Kotlin, Python and shell sources
-    - pre-commit hook checks Python formatting through the imported python-format rule (ruff format --check); pre-push and check also run the imported python-stack, python-lint and python-types rules (Ruff ALL and basedpyright all mode, configured in .ruff.toml and pyrightconfig.json without inline suppressions); shell scripts are verified by the imported shell-scripts rule; pre-push and check also run the imported kotlin-stack, kotlin-format (./gradlew ktlintCheck), kotlin-lint (./gradlew detektMain detektTest) and kotlin-suppressions rules
+    - pre-commit hook checks Python formatting through the imported python-format rule (ruff format --check); pre-push and check also run the imported python-stack, python-lint and python-types rules (Ruff ALL and basedpyright all mode, configured in .ruff.toml and pyrightconfig.json without inline suppressions); pre-push and check also run the imported kotlin-stack, kotlin-format (./gradlew ktlintCheck), kotlin-lint (./gradlew detektMain detektTest) and kotlin-suppressions rules
+    - the imported shell-format rule checks POSIX formatting and simplification via .editorconfig at pre-commit, pre-push and check; shell-stack, shell-lint and shell-suppressions run at pre-push and check with the shared .shellcheckrc baseline and catalog discovery, which excludes the generated gradlew wrapper
     - pre-commit hook verifies .agent/scripts and specification wiring
     - the imported Why rules verify artifacts, links, test citations, and component ownership at pre-commit, pre-push, and check
     - pre-commit rules stay fast (about two seconds in total); slower gradle rules, including kotlin-format, run at pre-push and check
