@@ -1,6 +1,8 @@
 project = "Passbird"
 max_display_files = 5
 
+[publish]
+
 [execution]
 fail_fast_terminate_running_instances = false
 
