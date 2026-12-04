@@ -1,0 +1,51 @@
+# Only the import block and constructor injection overlap with sibling handlers; the handling logic differs.
+src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/egg/SetCommandHandler.kt
+
+# Only the import block and constructor injection overlap with sibling handlers; the handling logic differs.
+src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/egg/ViewTrashCommandHandler.kt
+
+# Only the import block and constructor injection overlap with sibling handlers; the handling logic differs.
+src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/favorite/GetFavoriteCommandHandler.kt
+
+# Only the import block and constructor injection overlap with sibling handlers; the handling logic differs.
+src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/favorite/ViewFavoriteCommandHandler.kt
+
+# Only the import block and constructor injection overlap with sibling handlers; the handling logic differs.
+src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/nest/DiscardNestCommandHandler.kt
+
+# Only the import block and constructor injection overlap with sibling handlers; the handling logic differs.
+src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/nest/MoveNestCommandHandler.kt
+
+# Only the import block and constructor injection overlap with sibling handlers; the handling logic differs.
+src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/nest/MoveToNestCommandHandler.kt
+
+# Only the import block and constructor injection overlap with sibling handlers; the handling logic differs.
+src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/protein/DiscardProteinCommandHandler.kt
+
+# Only the import block and constructor injection overlap with sibling handlers; the handling logic differs.
+src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/yolk/SetYolkCommandHandler.kt
+
+# Only the long import list of event classes overlaps with Egg, which emits the same events.
+src/main/kotlin/de/pflugradts/passbird/application/eventhandling/ApplicationEventHandler.kt
+
+# Only the import block overlaps with PasswordTree and PasswordTreeSnapshot; they share the same domain types.
+src/main/kotlin/de/pflugradts/passbird/domain/service/password/tree/EggStreamSupplier.kt
+
+# Only the import block overlaps with KeyStoreAuthenticationService; both use the same ports.
+src/main/kotlin/de/pflugradts/passbird/application/process/migration/MigrationAuthenticationService.kt
+
+# Only imports and constructor wiring overlap with SetupGraph; each graph wires its own boot variant.
+src/main/kotlin/de/pflugradts/passbird/application/boot/migration/MigrationGraph.kt
+
+
+# Only the import block and constructor injection overlap with sibling handlers; the handling logic differs.
+src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/memory/GetMemoryCommandHandler.kt
+
+# Only the import block and constructor injection overlap with sibling handlers; the handling logic differs.
+src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/yolk/DiscardYolkCommandHandler.kt
+
+# Only the import block and constructor injection overlap with sibling handlers; the handling logic differs.
+src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/egg/RenameCommandHandler.kt
+
+# Only the import block and constructor injection overlap with sibling handlers; the handling logic differs.
+src/main/kotlin/de/pflugradts/passbird/application/commandhandling/handler/yolk/ViewYolkCommandHandler.kt
