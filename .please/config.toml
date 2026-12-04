@@ -2,6 +2,7 @@ project = "Passbird"
 max_display_files = 5
 
 [publish]
+run_at = ["pre-commit", "commit-msg", "pre-push"]
 
 [execution]
 fail_fast_terminate_running_instances = false
