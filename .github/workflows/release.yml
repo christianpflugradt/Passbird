@@ -52,6 +52,9 @@ jobs:
     if: needs.plan.outputs.release == 'true'
     runs-on: ubuntu-26.04
     timeout-minutes: 90
+    permissions:
+      contents: read
+      id-token: write
     strategy:
       fail-fast: false
       matrix:
@@ -80,13 +83,9 @@ jobs:
         run: mise run setup:candidate
       - name: Verify the candidate at the release point
         uses: christianpflugradt/repository-catalog/actions/release/governance@8d680ffc1fb8322e04d5acb80dd3f4afe1628e62 # updates/actions/release
-      - name: Verify the version of the JAR
-        run: sh .github/scripts/verify-release-jar-manifest.sh build/libs/passbird.jar "$EXPECTED_RELEASE_VERSION"
-      - name: Smoke the candidate on this Java version
-        run: mise exec -- xvfb-run -a sh smoke-test/run.sh
-        env:
-          PASSBIRD_SMOKE_TMPDIR: ${{ github.workspace }}/build/smoke-test-candidate-java-${{ matrix.java }}
-          PASSBIRD_SMOKE_KEEP_TMP: '1'
+        with:
+          context: JDK ${{ matrix.java }}
+          gateway-url: ${{ secrets.GATEWAY_URL }}
       - name: Stage the JAR that is published
         if: matrix.java == '17'
         run: mkdir dist && cp build/libs/passbird.jar dist/
@@ -102,7 +101,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: candidate-smoke-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.java }}
-          path: build/smoke-test-candidate-java-*/
+          path: build/smoke-test-pre-push/
           if-no-files-found: ignore
           retention-days: 7
 

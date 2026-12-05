@@ -2,7 +2,7 @@ id = "jar-smoke"
 version = "1.0"
 name = "JAR smoke test"
 description = "The built JAR completes its interactive workflow"
-run_at = ["pre-push", "check"]
+run_at = ["pre-push", "check", "release"]
 depends_on = ["jar-build"]
 
 [check]

@@ -1,0 +1,10 @@
+id = "jar-manifest"
+version = "1.0"
+name = "JAR manifest version"
+description = "The built JAR carries the planned release version in its manifest"
+run_at = ["release"]
+depends_on = ["jar-build"]
+
+[check]
+command = "sh @rule/check.sh"
+timeout_seconds = 60

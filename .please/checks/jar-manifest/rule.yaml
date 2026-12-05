@@ -1,0 +1,13 @@
+purpose: "Prove that the release candidate JAR carries the planned release version."
+problem: "A JAR with a missing or wrong manifest version would be published under another version."
+value: "The artifact names the version it is released as."
+conditions:
+  - statement: "Implementation-Version equals EXPECTED_RELEASE_VERSION and Specification-Version equals its major version."
+    rationale: "Both manifest attributes identify the release to users and the updater."
+success_criteria:
+  - "A missing, unspecified or mismatching version fails and a matching manifest passes."
+out_of_scope:
+  - description: "Building the JAR, which jar-build does."
+limitations:
+  - "Runs only at the release point, where the planned version exists."
+placement: "Local, because the manifest belongs to this repository's packaging."

@@ -56,8 +56,9 @@ workflow monitoring belongs to the maintainer.
 | Rule | Execution points |
 | --- | --- |
 | agent-specs | pre-commit, pre-push, check |
-| format-kotlin, static-analysis, compile, tests, coverage, dependency-license, jar-smoke | pre-push, check |
-| jar-build | pre-push, check, release |
+| format-kotlin, static-analysis, compile, tests, coverage, dependency-license | pre-push, check |
+| jar-build, jar-smoke | pre-push, check, release |
+| jar-manifest | release |
 | python-tests | pre-push, check |
 | mutation | check |
 
@@ -166,7 +167,7 @@ official stable base, Berlin date and increasing sequence, with `dev-` tags and
 unprefixed visible/JAR versions. Monthly cleanup still removes prereleases older
 than 30 days and their tags.
 
-Candidate builds once with the planned version and validates the manifest. A dependent Java 17/21/25 matrix smoke-tests that exact JAR. The native suite and other source checks are reused from CI. Metadata,
+Candidate runs the `release` rules once per Java version 17/21/25: `jar-build`, `jar-manifest` and `jar-smoke`. Each leg reports its attestation to the gateway with the context `JDK <version>`. The native suite and other source checks are reused from CI. Metadata,
 checksums and smoke receipts bind JAR bytes, payload, source, repository, version
 and workflow run/attempt. Verification rejects missing/foreign artifacts, unsafe
 or duplicate ZIP entries, symlinks, altered manifests and incomplete smoke sets.

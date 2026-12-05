@@ -8,7 +8,7 @@ success_criteria:
   - "A failing workflow step fails and a complete run passes."
 out_of_scope:
   - description: "Unit tests."
-  - description: "Other Java versions, which the release candidate matrix covers."
+  - description: "Selecting the Java version, which the release candidate matrix does."
 limitations:
   - "Only the workflow defined in smoke-test/flow.yaml is exercised."
-placement: "Local, because the workflow belongs to this application."
+placement: "Local, because the workflow belongs to this application. It also runs at release, once per Java version of the candidate matrix."
