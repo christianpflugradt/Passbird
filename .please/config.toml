@@ -48,9 +48,9 @@ path = "rulesets/releasable-open-source-software"
 ref = "ac40918be0f311716a77fd62ad1ca4cc0e062cba"
 
 [[imports]]
-git = "https://github.com/christianpflugradt/repository-catalog.git"
+git = "https://github.com/why-first/why-rules.git"
 path = "rulesets/why"
-ref = "17ac1df5666acca60b8d66f5e73e35f5d73cb6e8"
+ref = "13b8e8183eab66182a2fa7ecb84478df48885452"
 
 [[imports]]
 git = "https://github.com/christianpflugradt/repository-catalog.git"
