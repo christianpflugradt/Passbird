@@ -70,7 +70,7 @@ jobs:
         with:
           install_args: python java@temurin-${{ matrix.java }} node github:please-behave/cli
           experimental: true
-          version: 2026.11.11
+          version: 2026.11.12
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
       - name: Prepare smoke desktop dependencies
         run: |
@@ -129,7 +129,7 @@ jobs:
         with:
           install_args: python node
           experimental: true
-          version: 2026.11.11
+          version: 2026.11.12
       - name: Verify complete release candidate evidence
         uses: christianpflugradt/repository-catalog/actions/release/evidence@214277f7e512384a4ead0a54598c3c9022cf84de # updates/actions/release
         with:
