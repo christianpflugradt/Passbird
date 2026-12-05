@@ -308,7 +308,7 @@ class ImportCommandTest {
         expectThat(captureSystemErr.capture) isEqualTo "Command execution failed: Parameter for command 'i' not supported: import\n"
     }
 
-    // FIXME add tests for eggIds across multiple nests
+    // FIXME(#472) add tests for eggIds across multiple nests
 }
 
 private fun importPreview(slot: Slot, nestId: String, vararg eggIds: String) = ImportNestPreview(
