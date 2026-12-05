@@ -308,7 +308,58 @@ class ImportCommandTest {
         expectThat(captureSystemErr.capture) isEqualTo "Command execution failed: Parameter for command 'i' not supported: import\n"
     }
 
-    // FIXME(#472) add tests for eggIds across multiple nests
+    // @verifies REQ-0031
+    @Test
+    fun `should import repeated eggIds without confirmation when only another nest contains that id`() {
+        every { importExportService.peekImportEggIdShells(any()) } returns success(
+            mapOf(S2 to listOf(shellOf("shared")), S9 to listOf(shellOf("shared"))),
+        )
+        fakePasswordService(instance = passwordService, withEggs = listOf(createEggForTesting(withEggIdShell = shellOf("shared"))))
+        fakeConfiguration(instance = configuration, withPromptOnRemoval = true)
+
+        inputHandler.handleInput(inputOf(shellOf("i")))
+
+        verify(exactly = 1) { passwordService.eggExists(any<Shell>(), S2) }
+        verify(exactly = 1) { passwordService.eggExists(any<Shell>(), S9) }
+        verify(exactly = 0) { userInterfaceAdapterPort.receiveConfirmation(any()) }
+        verify(exactly = 1) { importExportService.importEggs(any()) }
+    }
+
+    // @verifies REQ-0031
+    @Test
+    fun `should count repeated eggIds separately for each overlapping target nest`() {
+        every { importExportService.peekImportEggIdShells(any()) } returns success(
+            mapOf(DEFAULT to listOf(shellOf("shared")), S2 to listOf(shellOf("shared")), S9 to listOf(shellOf("shared"))),
+        )
+        fakePasswordService(
+            instance = passwordService,
+            withEggs = listOf(
+                createEggForTesting(withEggIdShell = shellOf("shared"), withSlot = DEFAULT),
+                createEggForTesting(withEggIdShell = shellOf("shared"), withSlot = S9),
+            ),
+        )
+        fakeConfiguration(instance = configuration, withPromptOnRemoval = true)
+        fakeUserInterfaceAdapterPort(
+            instance = userInterfaceAdapterPort,
+            withTheseSecureInputs = listOf(inputOf(shellOf("exchange password"))),
+            withReceiveConfirmation = true,
+        )
+
+        inputHandler.handleInput(inputOf(shellOf("i")))
+
+        val expectedPrompt = outputOf(
+            shellOf(
+                listOf(
+                    "By importing this file 2 existing Passwords will be irrevocably overwritten.",
+                    "The following Eggs will be affected: shared (DEFAULT), shared (S9)",
+                    "Input 'c' to confirm or anything else to abort.",
+                    "Your input: ",
+                ).joinToString("\n"),
+            ),
+        )
+        verify(exactly = 1) { userInterfaceAdapterPort.receiveConfirmation(expectedPrompt) }
+        verify(exactly = 1) { importExportService.importEggs(any()) }
+    }
 }
 
 private fun importPreview(slot: Slot, nestId: String, vararg eggIds: String) = ImportNestPreview(
