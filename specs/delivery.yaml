@@ -31,6 +31,7 @@ quality_gates:
     - Git, Bash, desktop support, the published governor and credentials remain external prerequisites
   formatting_and_style:
     - Please Behave only checks formatting and never rewrites files; after a failed formatting check run mise run format, which rewrites Kotlin, Python and shell sources
+    - mise run lint formats via mise run format, then runs the read-only ktlintCheck, detektMain, detektTest, ruff check, basedpyright and ShellCheck locally to surface findings before pre-push; it does not run tests or the complete gate
     - pre-commit hook checks Python formatting through the imported python-format rule (ruff format --check); pre-push and check also run the imported python-stack, python-lint and python-types rules (Ruff ALL and basedpyright all mode, configured in .ruff.toml and pyrightconfig.json without inline suppressions); pre-push and check also run the imported kotlin-stack, kotlin-format (./gradlew ktlintCheck), kotlin-lint (./gradlew detektMain detektTest) and kotlin-suppressions rules
     - the imported shell-format rule checks POSIX formatting and simplification via .editorconfig at pre-commit, pre-push and check; shell-stack, shell-lint and shell-suppressions run at pre-push and check with the shared .shellcheckrc baseline and catalog discovery, which excludes the generated gradlew wrapper
     - pre-commit hook verifies .agent/scripts and specification wiring
