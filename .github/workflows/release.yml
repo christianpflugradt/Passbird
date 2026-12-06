@@ -28,7 +28,7 @@ jobs:
     if: github.ref == 'refs/heads/main'
     permissions:
       contents: write
-    uses: christianpflugradt/repository-catalog/.github/workflows/release-plan.yml@6eda42f9b87da627b5fcfbf92a6c1f97e9134434 # updates/workflows/release
+    uses: christianpflugradt/repository-catalog/.github/workflows/release-plan.yml@8a30569fd6fad25f6814e5439bd1671ae7a14bfc # updates/workflows/release
     with:
       mode: ${{ github.event_name == 'schedule' && 'release' || inputs.mode }}
       tag-format: '${version}'
@@ -41,7 +41,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: christianpflugradt/repository-catalog/.github/workflows/release-readiness.yml@6eda42f9b87da627b5fcfbf92a6c1f97e9134434 # updates/workflows/release
+    uses: christianpflugradt/repository-catalog/.github/workflows/release-readiness.yml@8a30569fd6fad25f6814e5439bd1671ae7a14bfc # updates/workflows/release
     with:
       source-sha: ${{ needs.plan.outputs.source_sha }}
       required-jobs: check / Check
@@ -79,7 +79,7 @@ jobs:
       - name: Fetch candidate dependencies
         run: mise run setup:candidate
       - name: Verify the candidate at the release point
-        uses: christianpflugradt/repository-catalog/actions/release/governance@214277f7e512384a4ead0a54598c3c9022cf84de # updates/actions/release
+        uses: christianpflugradt/repository-catalog/actions/release/governance@8d680ffc1fb8322e04d5acb80dd3f4afe1628e62 # updates/actions/release
       - name: Verify the version of the JAR
         run: sh .github/scripts/verify-release-jar-manifest.sh build/libs/passbird.jar "$EXPECTED_RELEASE_VERSION"
       - name: Smoke the candidate on this Java version
@@ -92,7 +92,7 @@ jobs:
         run: mkdir dist && cp build/libs/passbird.jar dist/
       - name: Record release candidate evidence
         if: matrix.java == '17'
-        uses: christianpflugradt/repository-catalog/actions/release/evidence@214277f7e512384a4ead0a54598c3c9022cf84de # updates/actions/release
+        uses: christianpflugradt/repository-catalog/actions/release/evidence@8d680ffc1fb8322e04d5acb80dd3f4afe1628e62 # updates/actions/release
         with:
           operation: record
           version: ${{ needs.plan.outputs.version }}
@@ -131,7 +131,7 @@ jobs:
           experimental: true
           version: 2026.11.12
       - name: Verify complete release candidate evidence
-        uses: christianpflugradt/repository-catalog/actions/release/evidence@214277f7e512384a4ead0a54598c3c9022cf84de # updates/actions/release
+        uses: christianpflugradt/repository-catalog/actions/release/evidence@8d680ffc1fb8322e04d5acb80dd3f4afe1628e62 # updates/actions/release
         with:
           operation: verify
           version: ${{ needs.plan.outputs.version }}
@@ -139,7 +139,7 @@ jobs:
         working-directory: dist
         run: sha256sum -- passbird.jar > SHA256SUMS
       - name: Publish exact verified candidate without rebuilding
-        uses: christianpflugradt/repository-catalog/actions/release/publish-release@214277f7e512384a4ead0a54598c3c9022cf84de # updates/actions/release
+        uses: christianpflugradt/repository-catalog/actions/release/publish-release@8d680ffc1fb8322e04d5acb80dd3f4afe1628e62 # updates/actions/release
         with:
           version: ${{ needs.plan.outputs.version }}
           source-sha: ${{ needs.plan.outputs.source_sha }}
