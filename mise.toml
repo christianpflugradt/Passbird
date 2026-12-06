@@ -26,7 +26,7 @@ description = "Format Kotlin, Python and shell sources"
 run = [
   "./gradlew ktlintFormat",
   "ruff format",
-  "git ls-files -z '*.sh' | xargs -0 -r shfmt -w",
+  "git ls-files -z --cached --others --exclude-standard '*.sh' | xargs -0 -r shfmt -w",
 ]
 
 [tasks.lint]
@@ -34,9 +34,9 @@ description = "Format, then lint and type-check Kotlin, Python and shell sources
 run = [
   "mise run format",
   "./gradlew ktlintCheck detektMain detektTest",
-  "git ls-files -z '*.py' | xargs -0 -r ruff check --config .ruff.toml --no-fix --no-cache --",
+  "git ls-files -z --cached --others --exclude-standard '*.py' | xargs -0 -r ruff check --config .ruff.toml --no-fix --no-cache --",
   "basedpyright --warnings",
-  "git ls-files -z '*.sh' | xargs -0 -r shellcheck --rcfile=.shellcheckrc --",
+  "git ls-files -z --cached --others --exclude-standard '*.sh' | xargs -0 -r shellcheck --rcfile=.shellcheckrc --",
 ]
 
 [tasks.verify]
