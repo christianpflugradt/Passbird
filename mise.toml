@@ -39,10 +39,6 @@ run = [
   "git ls-files -z --cached --others --exclude-standard '*.sh' | xargs -0 -r shellcheck --rcfile=.shellcheckrc --",
 ]
 
-[tasks.verify]
-description = "Run the deterministic pre-push checks and stop at the first blocker"
-run = "please run --at pre-push --checks-only --fail-fast"
-
 [tasks.preview]
 description = "Publish a preview build"
 run = "./gradlew publishPreview"
