@@ -34,9 +34,7 @@ Unsure if Passbird suits your needs? Consult the [FAQ](#frequently-asked-questio
 
 Starting with Passbird 6.0.0, Passbird is developed with the help of agentic AI.
 
-Passbird remains dedicated to offline-first, security-conscious development, and AI-assisted changes are reviewed closely before every release. The same care is taken as before, but some users may reasonably prefer to stay on Passbird 5.x.x because AI is now part of the development process.
-
-If that is your preference, continuing to use 5.x.x is a valid choice.
+Passbird remains dedicated to offline-first, security-conscious development, and AI-assisted changes are reviewed closely before every release. Users who prefer not to use AI-assisted software can stay on Passbird 5.x.x.
 
 ## Getting started
 
@@ -189,8 +187,7 @@ If the configuration file cannot be loaded, Passbird reports the configuration e
 
 Patch and minor updates preserve the meaning of existing settings and defaults. Omitting a newly added optional setting preserves existing behavior.
 
-For a complete list of configuration settings and their descriptions, consult the [CONFIGURATION.md](CONFIGURATION.md) file. It provides an exhaustive reference to all available parameters, their purposes, and how to customize them.
-
+For a complete list of configuration settings and their descriptions, consult the [CONFIGURATION.md](CONFIGURATION.md) file.
 The `verifySignature` setting checks the password tree's built-in file signature marker. It is not a separate cryptographic digital signature.
 
 By default, Passbird tries native clipboard utilities first and falls back to Java's clipboard integration only when needed. You can disable native clipboard tooling with `adapter.clipboard.nativeTooling.enabled: false`.
@@ -452,7 +449,7 @@ To view commands related to the EggIdMemory, input `m?`. This displays the follo
     m[0-9] (copy)       Copies the EggId from the specified Memory Slot to the clipboard.
     m[0-9]Command (use) Executes the specified command using the EggId from the given Memory Slot.
 
-The `use memory` command is especially versatile. Consider an Egg identified by email. To copy its password to the clipboard, you would first input `gemail`. This action stores the EggId email in the most recent memory slot (Slot 0).
+Consider an Egg identified by email. To copy its password to the clipboard, you would first input `gemail`. This action stores the EggId email in the most recent memory slot (Slot 0).
 
 Restoring an Egg from trash also stores the restored EggId in memory slot 0 of the Nest it was restored into.
 
@@ -715,7 +712,7 @@ Password tree backups are only rotated when the decrypted tree content changes, 
 While Passbird does not offer built-in online backup features, you can securely store these backup files using external tools like Nextcloud, Dropbox, or similar cloud services. Prefer per-user directories for local backup storage, and ensure that any backup location is well-protected, as these files contain sensitive data necessary for password recovery.
 
 ### Can Passbird integrate with browsers or other tools?
-No. Passbird is designed with a 100% offline philosophy, ensuring maximum privacy and security. It does not integrate with browsers, plugins, or other tools. For users requiring browser integration, a different password manager may be more suitable.
+No. Passbird runs entirely offline and does not integrate with browsers, plugins, or other tools. If you need browser integration, use a different password manager.
 
 ### Can I run multiple instances of Passbird?
 Yes, if each instance uses a separate home directory. For example, you might use one database for personal passwords and another for work passwords in different terminal windows. Running multiple instances against the same home directory is not recommended, as concurrent changes can overwrite each other.
