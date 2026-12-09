@@ -153,7 +153,7 @@ Gradle metadata-refresh automation remain unchanged.
 ## Release contract
 
 `release.yml` retains Monday 03:23 Europe/Berlin stable publication and manual
-development prereleases. `publishPreview` and `mise run preview` still wait for
+development prereleases. `publishPreview` still waits for
 successful main CI before dispatching that workflow. Plan determines the version
 without preparing, tagging or publishing. Readiness and Candidate depend only on
 Plan and run in parallel; Publish requires both to succeed.

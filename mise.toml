@@ -39,10 +39,6 @@ run = [
   "git ls-files -z --cached --others --exclude-standard '*.sh' | xargs -0 -r shellcheck --rcfile=.shellcheckrc --",
 ]
 
-[tasks.preview]
-description = "Publish a preview build"
-run = "./gradlew publishPreview"
-
 [tasks.setup]
 description = "Fetch locked dependencies and warm the Gradle task graph for offline Git hooks and CI"
 run = "sh tools/prepare.sh"
