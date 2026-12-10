@@ -13,7 +13,7 @@ custom = ["release"]
 [[imports]]
 git = "https://github.com/christianpflugradt/repository-catalog.git"
 path = "rulesets/repository-conventions"
-ref = "8b0d447acf930b0338c8c5dcb6179bb68dc019c9"
+ref = "724418cbb7b7452d3a2c0991499b9426778eff93"
 
 [imports.rule_parameters.agents-size]
 max_tokens = "1500"
@@ -24,7 +24,7 @@ scopes_file = ".please/commit-scopes.txt"
 [[imports]]
 git = "https://github.com/christianpflugradt/repository-catalog.git"
 path = "rulesets/shell"
-ref = "e09ed026fd0842cfccdeeb62229ea8f1bd219993"
+ref = "bf121b11f335debf22624c6f0d376aaad51d715d"
 
 [[imports]]
 git = "https://github.com/christianpflugradt/repository-catalog.git"
