@@ -35,7 +35,7 @@ jobs:
         with:
           install_args: java python
           experimental: true
-          version: 2026.11.12
+          version: 2026.11.14
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
       - id: month
         name: Determine current month
@@ -92,12 +92,12 @@ jobs:
           OSS_INDEX_PASSWORD: ${{ secrets.OSS_INDEX_PASSWORD }}
         run: ./gradlew --no-configuration-cache dependencyCheckAnalyze --stacktrace
       - name: Audit the Dependency-Check report
-        uses: christianpflugradt/repository-catalog/actions/dependency-audit/owasp@17ac1df5666acca60b8d66f5e73e35f5d73cb6e8 # updates/actions/dependency-audit
+        uses: christianpflugradt/repository-catalog/actions/dependency-audit/owasp@fe6bcbe9515ad9afbd5c8c699db6af42e15cd7e1 # updates/actions/dependency-audit
         with:
           report: build/reports/dependency-check/dependency-check-report.json
       - name: Report the findings
         if: ${{ !cancelled() }}
-        uses: christianpflugradt/repository-catalog/actions/dependency-audit/report@17ac1df5666acca60b8d66f5e73e35f5d73cb6e8 # updates/actions/dependency-audit
+        uses: christianpflugradt/repository-catalog/actions/dependency-audit/report@fe6bcbe9515ad9afbd5c8c699db6af42e15cd7e1 # updates/actions/dependency-audit
         with:
           extra-report-paths: build/reports/dependency-check/dependency-check-report.html
           fail-on: ${{ env.AUDIT_FAIL_ON }}
