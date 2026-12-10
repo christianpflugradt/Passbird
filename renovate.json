@@ -73,12 +73,14 @@
         },
         {
             "description": [
-                "Gradle-related updates refresh dependency verification metadata before Renovate commits the branch."
+                "Updates declared in Gradle files refresh dependency verification metadata before Renovate commits the branch.",
+                "The match is by file, not by manager: the custom.regex managers also bump workflow pins, which cannot change the metadata."
             ],
-            "matchManagers": [
-                "gradle",
-                "gradle-wrapper",
-                "custom.regex"
+            "matchFileNames": [
+                "build.gradle.kts",
+                "settings.gradle.kts",
+                "gradle.properties",
+                "gradle/**"
             ],
             "postUpgradeTasks": {
                 "commands": [
