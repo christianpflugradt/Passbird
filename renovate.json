@@ -107,6 +107,6 @@
     "extends": [
         "github>christianpflugradt/repository-catalog:renovate-governor",
         "github>christianpflugradt/repository-catalog:renovate-content-aware",
-        ":maintainLockFilesMonthly"
+        ":maintainLockFilesDaily"
     ]
 }
