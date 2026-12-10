@@ -84,7 +84,7 @@
             ],
             "postUpgradeTasks": {
                 "commands": [
-                    "./gradlew --write-verification-metadata sha256,pgp --export-keys compileKotlin compileTestKotlin compileJava compileTestJava"
+                    "./gradlew --write-verification-metadata sha256,pgp --export-keys prepareValidationDependencies"
                 ],
                 "fileFilters": [
                     "gradle/verification-metadata.xml",
