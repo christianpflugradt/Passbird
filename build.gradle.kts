@@ -28,7 +28,7 @@ plugins {
     id("info.solidsoft.pitest") version "1.19.0"
     jacoco
     java
-    kotlin("jvm") version "2.4.21"
+    kotlin("jvm") version "2.5.0"
     id("com.github.jk1.dependency-license-report") version "3.1.5"
     id("org.owasp.dependencycheck") version "13.0.0"
     id("org.jlleitschuh.gradle.ktlint") version "14.2.0"
