@@ -77,7 +77,7 @@ depends on the JAR build; packaging depends on the versioned JAR build.
 PIT runs as the mutation Rule in the same Check invocation, with the same high-risk classes, target tests,
 timeout settings, reports and line-coverage export. Local hooks do not add mutation
 testing. Native `preCommitCheck` and `prePushCheck` convenience
-tasks remain; `mise run verify` runs the deterministic pre-push checks and stops at the first failure.
+tasks remain.
 
 The shared Why rules run at pre-commit, pre-push and in CI at the check
 execution point. They validate artifact structure and references, documentation

@@ -6,7 +6,7 @@ Repository entrypoint for Passbird, an offline terminal password manager.
 
 - Start with [Why](why/README.md). Read the relevant requirements, decisions, components and contracts before changing product behavior, responsibilities or interfaces.
 - Treat Why as the agreed product specification. Use `specs/manifest.yaml` and `specs/project.yaml` to find detailed agent guidance and workflows. If Why and another source disagree, resolve the discrepancy with the maintainer before changing the intended behavior.
-- Update affected artifacts and test citations in the same change. Use `mise exec -- please run --at pre-commit --checks-only` for early conformance feedback and `mise run verify` for the deterministic pre-push gate.
+- Update affected artifacts and test citations in the same change. Use `mise exec -- please run --at pre-commit --checks-only` for early conformance feedback.
 
 ## GitHub issues
 
