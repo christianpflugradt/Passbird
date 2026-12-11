@@ -1,5 +1,5 @@
 id = "dependency-license"
-version = "1.0"
+version = "1.1"
 name = "Dependency licenses"
 description = "All dependencies use allowed licenses"
 run_at = ["pre-push", "check"]
@@ -8,3 +8,15 @@ run_at = ["pre-push", "check"]
 command = "sh tools/gradle-check.sh checkLicense"
 timeout_seconds = 1800
 resource = "gradle"
+
+[check.trigger]
+changed_files = [
+  "build.gradle.kts",
+  "settings.gradle.kts",
+  "gradle.properties",
+  "gradle/**",
+  "tools/gradle-check.sh",
+  "tools/with-display.sh",
+  "allowed-licenses.json",
+  ".please/checks/dependency-license/**",
+]

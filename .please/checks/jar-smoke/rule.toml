@@ -1,5 +1,5 @@
 id = "jar-smoke"
-version = "1.1"
+version = "1.2"
 name = "JAR smoke test"
 description = "The built JAR completes its interactive workflow"
 run_at = ["pre-push", "check", "release"]
@@ -9,3 +9,18 @@ depends_on = ["jar-build"]
 command = "sh @rule/smoke.sh"
 timeout_seconds = 900
 resource = "gradle"
+
+[check.trigger]
+changed_files = [
+  "src/main/**",
+  "build.gradle.kts",
+  "settings.gradle.kts",
+  "gradle.properties",
+  "gradle/**",
+  "tools/gradle-check.sh",
+  "tools/with-display.sh",
+  "mise.toml",
+  "smoke-test/**",
+  ".please/checks/jar-build/**",
+  ".please/checks/jar-smoke/**",
+]

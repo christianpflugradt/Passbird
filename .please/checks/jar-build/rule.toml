@@ -1,5 +1,5 @@
 id = "jar-build"
-version = "1.0"
+version = "1.1"
 name = "JAR build"
 description = "The executable, platform-independent JAR builds"
 run_at = ["pre-push", "check", "release"]
@@ -8,3 +8,16 @@ run_at = ["pre-push", "check", "release"]
 command = "sh tools/gradle-check.sh jar"
 timeout_seconds = 1800
 resource = "gradle"
+
+[check.trigger]
+changed_files = [
+  "src/main/**",
+  "build.gradle.kts",
+  "settings.gradle.kts",
+  "gradle.properties",
+  "gradle/**",
+  "tools/gradle-check.sh",
+  "tools/with-display.sh",
+  "mise.toml",
+  ".please/checks/jar-build/**",
+]
