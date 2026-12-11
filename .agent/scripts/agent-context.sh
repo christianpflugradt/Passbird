@@ -38,7 +38,7 @@ crypto_or_secret_handling_change | crypto | secret | security)
 documentation_only_change | documentation | docs)
   set -- specs/capabilities.yaml
   ;;
-issue_resolution | issue | issue_task)
+issue_resolution | issue)
   set -- specs/issue.yaml specs/capabilities.yaml specs/architecture.yaml specs/interaction.yaml specs/delivery.yaml
   ;;
 workspace_review | review)

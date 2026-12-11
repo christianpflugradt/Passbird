@@ -8,8 +8,6 @@ agent_internal_scripts:
   scripts:
     - name: agent-context.sh
       use_for: printing the spec files required for a task route
-    - name: agent-pick-issue.sh
-      use_for: selecting the eligible GitHub issue for the issue task
     - name: agent-review-preflight.sh
       use_for: gathering deterministic review-area context and GitHub triage state
     - name: agent-review-finding.sh

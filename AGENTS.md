@@ -12,7 +12,7 @@ Repository entrypoint for Passbird, an offline terminal password manager.
 
 - `specs/interaction.yaml` before touching prompts, confirmations, CLI input parsing, blank-line layout or user-interaction defaults.
 - `specs/security.yaml` before touching crypto, keystore handling, password tree persistence, backup, import/export, secure input or configuration defaults.
-- `specs/delivery.yaml` to choose validation, `specs/issue.yaml` for the `issue` task and `specs/review.yaml` for `review <area>`.
+- `specs/delivery.yaml` to choose validation, `specs/issue.yaml` for work on an issue and `specs/review.yaml` for `review <area>`.
 - When behavior, architecture, security posture, persistence, configuration or verification rules change, update the matching `specs/` files and Why artifacts in the same change.
 
 ## Working agreement
@@ -26,5 +26,4 @@ Repository entrypoint for Passbird, an offline terminal password manager.
 
 ## Tasks
 
-- `issue`: resolve one open GitHub issue end to end as `specs/issue.yaml` describes. Never select issue `#22` (Dependency Dashboard).
 - `review <area>` with `security`, `architecture`, `integrity`, `behavior` or `delivery`: follow `specs/review.yaml`, report findings as `P0` to `P3` with a proposed fix each, and create or update one issue per unique finding with `.agent/scripts/agent-review-finding.sh`.

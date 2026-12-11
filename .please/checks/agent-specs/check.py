@@ -13,7 +13,6 @@ def read(path: str) -> str:
 
 public_scripts = [
     "agent-context.sh",
-    "agent-pick-issue.sh",
     "agent-review-preflight.sh",
     "agent-review-finding.sh",
     "check-agent-specs.sh",
@@ -28,7 +27,7 @@ for name in public_scripts:
 
 failures.extend(
     f"{name} does not wire .agent/scripts"
-    for name in ["AGENTS.md", "specs/project.yaml", "specs/delivery.yaml", "specs/issue.yaml", "specs/review.yaml"]
+    for name in ["AGENTS.md", "specs/project.yaml", "specs/delivery.yaml", "specs/review.yaml"]
     if ".agent/scripts" not in read(name)
 )
 failures.extend(

@@ -146,6 +146,6 @@ update_contract:
   - if a user-visible setup, startup, exchange, password, nest, protein, or migration flow changes, update the matching file under specs/flows/
   - if security guarantees, defaults, or sensitive flows change, update specs/security.yaml
   - if build, CI, release, or validation expectations change, update specs/delivery.yaml
-  - if issue-task selection rules or resolution expectations change, update specs/issue.yaml
+  - if issue resolution expectations change, update specs/issue.yaml
   - if the repo layout or key entrypoints change, update specs/project.yaml
   - if review areas, severity rules, or review output expectations change, update specs/review.yaml

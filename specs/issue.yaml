@@ -1,18 +1,8 @@
 schema_version: 1
 last_reviewed: 2026-09-02
-issue_task:
-  syntax: issue
-  purpose:
-    - resolve one existing open GitHub issue end-to-end
-  selection_rules:
-    - use .agent/scripts/agent-pick-issue.sh to inspect the live open issue list and choose work
-    - ignore issue #22 (Dependency Dashboard); it is a standing automation tracker and must never be selected
-    - if one or more remaining open issues are labeled bug and it is simple to determine which one is oldest, choose the oldest open bug
-    - if no remaining open bug issues exist and it is simple to determine which remaining open issue is oldest, choose the oldest open issue
-    - if ordering is ambiguous, expensive to determine, or otherwise not simple, choose any open issue and proceed
-    - if there are no eligible open issues after excluding issue #22, state that explicitly and stop
+issue_work:
   process:
-    - inspect the selected issue body, labels, linked context, and relevant local code before editing
+    - inspect the issue body, labels, linked context, and relevant local code before editing
     - when creating an ordinary GitHub issue, apply the most specific existing type label that matches the issue, such as bug or enhancement; do not invent new labels
     - when creating or relabeling issues, add the migration label to work that exists to preserve end-user compatibility across otherwise breaking changes
     - read the linked Why artifacts and task-relevant files under specs/ before making changes
@@ -21,15 +11,12 @@ issue_task:
     - implement the fix, add focused tests, and run the minimum validation required by specs/delivery.yaml
     - add or refine requirements and record significant decisions when warranted, and update affected Why references, contracts, test citations, and detailed specs/ guidance in the same change
   escalation_rules:
-    - if the selected issue requires an important behavior, architecture, persistence, configuration, security, or wording decision that is not already answered by the project documents, return to the maintainer before deciding
+    - if the issue requires an important behavior, architecture, persistence, configuration, security, or wording decision that is not already answered by the project documents, return to the maintainer before deciding
     - if resolving the issue would require a fallback behavior the maintainer did not ask for, pause and ask
   github_cli_usage:
     prefer_gh_when:
-      - listing and selecting open issues
       - reading issue bodies, labels, comments, and linked context
       - commenting on the resolved issue
     preferred_commands:
-      - .agent/scripts/agent-pick-issue.sh
-      - gh issue list
       - gh issue view
       - gh issue comment
