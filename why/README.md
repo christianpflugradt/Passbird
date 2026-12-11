@@ -38,5 +38,4 @@ through the issue before implementing it.
 State independently testable product obligations in separate requirements.
 Add or refine the relevant requirements and record significant decisions with
 their rationale as the product evolves. Update affected Why artifacts, tests,
-test citations and user documentation together. Use
-`mise exec -- please run --at pre-commit --checks-only` for local conformance.
+test citations and user documentation together.

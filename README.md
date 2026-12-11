@@ -612,9 +612,7 @@ The published Please Behave governor pinned in `mise.toml` manages local Git hoo
 
 Run `mise trust`, `mise install`, `mise run setup` and `mise exec -- please sync --yes` to prepare the pinned validation tools, locked dependencies and managed hooks. Git and Bash remain host prerequisites. A desktop session is required locally; Linux CI prepares Xvfb, xauth and xclip.
 
-Use `mise exec -- please run --at pre-commit` or `mise exec -- please run --at pre-push` for manual checks, and `mise exec -- git commit` / `mise exec -- git push` so hooks inherit the configured tools. Plain commands require mise shell activation or equivalent PATH setup; installing tools alone does not activate them. The published governor and credentials remain separate prerequisites.
-
-Hooks are the final local gates. Do not repeat the complete gate manually before Git; inspect stored results with `please status --details`, fix failures and retry. Native `preCommitCheck` and `prePushCheck` Gradle convenience tasks remain available.
+Use `mise exec -- git commit` / `mise exec -- git push` so hooks inherit the configured tools. Plain commands require mise shell activation or equivalent PATH setup; installing tools alone does not activate them. The published governor and credentials remain separate prerequisites.
 
 CI retains Renovate PRs, main pushes and manual dispatch. Java 17/21/25 compatibility smoke tests run only in Release Candidate. Its single Check invocation runs the normal rules together with PIT; local hooks exclude PIT, an explicit `please run --at check` also runs it. Dependency vulnerabilities are audited independently of CI by the daily `dependency-audit.yml` workflow: OWASP Dependency-Check for the runtime classpath, with a monthly database rebuild and a summary of the normalized findings. It fails from the severity set in `AUDIT_FAIL_ON` (initially `medium`); the shared Security ruleset only verifies that the workflow exists. CodeQL retains its nightly Kotlin toolchain. Tests run offline with synthetic data; advisory/audit services are separate.
 

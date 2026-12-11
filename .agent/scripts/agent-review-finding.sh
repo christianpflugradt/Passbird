@@ -177,7 +177,6 @@ trap 'rm -f "$body_file"' EXIT
   printf '%s\n' ""
   printf '%s\n' "### **7. Handoff Notes**"
   printf '%s\n' "- Suggested starting points: $handoff"
-  printf '%s\n' "- Verification to run: choose focused checks through .agent/scripts/agent-validate.sh."
   printf '%s\n' "- Open questions or follow-ups: none captured by this script."
 } >"$body_file"
 

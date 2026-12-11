@@ -10,10 +10,6 @@ agent_internal_scripts:
       use_for: printing the spec files required for a task route
     - name: agent-pick-issue.sh
       use_for: selecting the eligible GitHub issue for the issue task
-    - name: agent-validate.sh
-      use_for: previewing or running the validation sequence for a known change type
-    - name: agent-ship.sh
-      use_for: staging exact paths, committing, rebase-pulling, and pushing releasable work
     - name: agent-review-preflight.sh
       use_for: gathering deterministic review-area context and GitHub triage state
     - name: agent-review-finding.sh
@@ -70,31 +66,7 @@ quality_gates:
     - Renovate keeps other non-GitHub-Actions major-version updates manual even after CI succeeds
     - Renovate GitHub Actions updates auto-merge after green CI regardless of whether the update is major, minor, or patch
     - repository renovate.json config refreshes gradle/verification-metadata.xml and gradle/verification-keyring.keys as a post-upgrade task for updates declared in Gradle files, not for workflow or tool pins
-  convenience_task:
-    - ./gradlew preCommitCheck
-    - ./gradlew prePushCheck
-  hook_managed_checks:
-    - the managed pre-commit wrapper runs please run --at pre-commit
-    - the managed pre-push wrapper runs please run --at pre-push
 local_verification_policy:
-  pre_commit_hook:
-    covers:
-      - ruff format --check
-      - shell formatting and repository conventions
-      - agent specification wiring and Why conformance
-    note: do not rerun these manually before commit unless the maintainer explicitly asks for it or a non-hook reason makes the duplicate run necessary
-  pre_push_hook:
-    covers:
-      - ./gradlew ktlintCheck
-      - ./gradlew detektMain detektTest
-      - ./gradlew compileKotlin
-      - ./gradlew compileTestKotlin
-      - ./gradlew checkLicense
-      - ./gradlew jacocoTestCoverageVerification
-      - ./gradlew allTests
-      - ./gradlew jar
-      - ./smoke-test/run.sh
-    note: do not rerun these manually; the governor also runs shared security/license checks, workflow validation and offline release-helper tests
   focused_tests:
     default: run only tests that exercise the code you changed or the tests you added
     coverage_expectation:
@@ -127,9 +99,6 @@ local_verification_policy:
       - allow Gradle tasks and git hooks to run for at least 5 minutes before checking status
       - after the first status check on a long-running task, do not check again more than once every 5 minutes
   owasp_dependency_check:
-    local_runs: discouraged
-    default: rely_on_scheduled_audit
-    note: only run locally when the maintainer explicitly asks for it
     scan_scope:
       - Gradle runtimeClasspath and the existing src/main/resources and src/main/webapp resource roots
       - generated .dependency-check database files are ignored by Git and excluded from source snapshots; tracked source coverage is unchanged
@@ -212,54 +181,27 @@ change_rules:
   - update specs docs whenever agent-facing guidance would otherwise become stale
   - update AGENTS.md and matching specs when adding, renaming, or changing deterministic helper workflows under .agent/scripts
   - preserve backward compatibility unless the maintainer explicitly chooses a breaking change
-  - use .agent/scripts/agent-ship.sh for the deterministic stage, commit, pull --rebase, and push sequence when shipping completed releasable work
-  - delay commit and push only when maintainer input is still required or the current state is incomplete or not ready to release
-  - work directly on main; do not create, switch to, or push any other local or remote branch
-  - do not use git stash; if main-only work is blocked by unrelated workspace state or another git constraint, stop and wait for maintainer instructions
-commit_messages:
-  standard: conventional_commits
-  enforced_by:
-    - external Conventional Commits Check imported by .please/config.toml
-  supported_types:
-    - fix
-    - feat
-    - build
-    - chore
-    - ci
-    - docs
-    - perf
-    - refactor
-    - revert
-    - style
-    - test
-    - config
-  scopes_source: .please/commit-scopes.txt
+commit_scopes:
   guidance:
-    - use scopes for localized product features or technical areas
     - session covers startup and inactivity
     - storage covers password-tree persistence and backups
     - security covers encryption and keystore handling
     - build covers build tooling
     - documentation, tests and CI use their commit types with an optional feature scope
-    - omit the scope for broad or cross-cutting changes
     - prefer scope-less ci commits unless a scoped ci commit is clearly more readable
 recommended_validation_by_change_type:
   docs_only:
     run:
       - review changed files for consistency
-      - .agent/scripts/check-agent-specs.sh when agent instructions, specs, hooks, or helper scripts changed
   kotlin_code_non_structural:
     run:
-      - .agent/scripts/agent-validate.sh kotlin_code_non_structural -- focused Gradle args chosen by the agent
       - run only the focused tests for the changed code or newly added tests
   architecture_or_wiring:
     run:
-      - .agent/scripts/agent-validate.sh architecture_or_wiring -- focused Gradle args chosen by the agent
       - run only the focused tests for the changed code or newly added tests
       - ./gradlew architecture
   config_or_user_workflow:
     run:
-      - .agent/scripts/agent-validate.sh config_or_user_workflow -- focused Gradle args chosen by the agent
       - run only the focused unit, property, and integration tests that cover the changed workflow
   ci_or_release_workflow:
     run:
@@ -269,13 +211,11 @@ recommended_validation_by_change_type:
       - inspect GitHub metadata with gh when remote facts matter, without triggering Release
   security_or_persistence:
     run:
-      - .agent/scripts/agent-validate.sh security_or_persistence -- focused Gradle args chosen by the agent
       - run the focused persistence or workflow tests you changed or added
       - ./gradlew architecture
       - review Dependency Audit coverage instead of running dependency-check locally
   jar_or_terminal_smoke:
     run:
-      - .agent/scripts/agent-validate.sh jar_or_terminal_smoke
       - ./gradlew jar
       - ./smoke-test/run.sh
     notes:
@@ -298,7 +238,6 @@ release_and_history_notes:
     - Publish never rebuilds
     - publication rechecks planned version, checkout source and unchanged remote main
     - tag, GitHub release and asset publication are not atomic; partial failures must be reported
-    - agents do not publish releases, trigger Release or monitor remote workflows without explicit authorization
 escalation_rules:
   - escalate when a change has hidden compatibility risk for stored data
   - escalate when a request conflicts with offline-only posture

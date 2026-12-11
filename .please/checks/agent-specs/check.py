@@ -14,8 +14,6 @@ def read(path: str) -> str:
 public_scripts = [
     "agent-context.sh",
     "agent-pick-issue.sh",
-    "agent-validate.sh",
-    "agent-ship.sh",
     "agent-review-preflight.sh",
     "agent-review-finding.sh",
     "check-agent-specs.sh",

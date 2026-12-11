@@ -22,13 +22,8 @@ Wrapper and signed/checksummed dependency verification remain in use. Refresh
 preparation after dependency or toolchain changes. CI performs this preparation
 before checks. Tests and governed compilation/build commands run offline.
 
-Use `mise exec -- please sync --yes` for hook setup. For manual checks without shell
-activation, use `mise exec -- please run --at pre-commit` or
-`mise exec -- please run --at pre-push`. Run Git as `mise exec -- git commit` and
-`mise exec -- git push` so hooks inherit the same configured tools. Plain commands
-require mise shell activation or equivalent PATH setup; `mise install` alone does
-not activate tools. The separately installed published governor must remain on
-PATH, and credentials are supplied externally.
+The separately installed published governor must remain on PATH, and credentials
+are supplied externally.
 
 CI uses the published Please Behave
 Action with install false and sync true; mise owns installation.
@@ -45,11 +40,7 @@ agent-spec wiring and the imported repository conventions, including Why.
 Pre-push runs the complete local gate, including Kotlin formatting, Detekt and compilation.
 The shared shell ruleset runs POSIX shfmt at pre-commit, pre-push and check.
 Stack, ShellCheck and inline suppression checks run at pre-push and check.
-Do not manually repeat those gates before Git operations. Targeted diagnosis and
-`mise run format` (the rewriting counterpart of the formatting rules) remain available. Fix failures and retry Git; inspect
-saved results with `please status --details`. Normal checks collect complete
-results without cancelling running work. Stop after successful push; remote
-workflow monitoring belongs to the maintainer.
+Normal checks collect complete results without cancelling running work.
 
 ## Local Rules
 
@@ -76,8 +67,7 @@ depends on the JAR build; packaging depends on the versioned JAR build.
 
 PIT runs as the mutation Rule in the same Check invocation, with the same high-risk classes, target tests,
 timeout settings, reports and line-coverage export. Local hooks do not add mutation
-testing. Native `preCommitCheck` and `prePushCheck` convenience
-tasks remain.
+testing.
 
 The shared Why rules run at pre-commit, pre-push and in CI at the check
 execution point. They validate artifact structure and references, documentation
@@ -190,8 +180,7 @@ Existing OWASP secrets are retained; no new secret is required.
 
 Release serialization prevents competing workflow publications but cannot lock
 main pushes atomically with Git tag, release and asset publication. Service
-failures may leave partial publication and must be reported. Agents do not trigger
-Release, publish artifacts or monitor remote runs without an explicit request.
+failures may leave partial publication and must be reported.
 
 ## Shared release evidence
 

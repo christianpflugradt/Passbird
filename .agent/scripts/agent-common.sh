@@ -41,27 +41,3 @@ agent_run_or_print() {
     "$@"
   fi
 }
-
-agent_contains_dependency_check() {
-  for agent_arg in "$@"; do
-    case "$agent_arg" in
-    dependencyCheckAnalyze | *:dependencyCheckAnalyze)
-      return 0
-      ;;
-    *) ;;
-    esac
-  done
-  return 1
-}
-
-agent_contains_hook_managed_check() {
-  for agent_arg in "$@"; do
-    case "$agent_arg" in
-    ktlintCheck | detektMain | detektTest | checkLicense | jacocoTestCoverageVerification | allTests | preCommitCheck | prePushCheck | :ktlintCheck | :detektMain | :detektTest | :checkLicense | :jacocoTestCoverageVerification | :allTests | :preCommitCheck | :prePushCheck)
-      return 0
-      ;;
-    *) ;;
-    esac
-  done
-  return 1
-}

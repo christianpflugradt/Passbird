@@ -46,7 +46,3 @@ run = "sh tools/prepare.sh"
 [tasks."setup:candidate"]
 description = "Fetch locked dependencies for the release candidate build"
 run = "sh tools/prepare.sh candidate"
-
-[tasks.build]
-description = "Build the executable JAR with prepared dependencies"
-run = "sh tools/gradle-check.sh jar"
