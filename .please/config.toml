@@ -13,7 +13,7 @@ custom = ["release"]
 [[imports]]
 git = "https://github.com/christianpflugradt/repository-catalog.git"
 path = "rulesets/repository-conventions"
-ref = "724418cbb7b7452d3a2c0991499b9426778eff93"
+ref = "8d2673c95369fb9f2aefafe1d934a535f33a5cc6"
 
 [imports.rule_parameters.agents-size]
 max_tokens = "1500"
@@ -29,7 +29,7 @@ ref = "bf121b11f335debf22624c6f0d376aaad51d715d"
 [[imports]]
 git = "https://github.com/christianpflugradt/repository-catalog.git"
 path = "rulesets/security"
-ref = "17ac1df5666acca60b8d66f5e73e35f5d73cb6e8"
+ref = "6667a4ce7dc8490e1b48fd57994e054c458b45ca"
 
 [imports.rule_parameters.dependency-audit-workflow]
 dependencies = "audited"
@@ -37,7 +37,7 @@ dependencies = "audited"
 [[imports]]
 git = "https://github.com/christianpflugradt/repository-catalog.git"
 path = "rulesets/open-source-software"
-ref = "17ac1df5666acca60b8d66f5e73e35f5d73cb6e8"
+ref = "e31584132bfce102ba5865e59f77fc6c683aa818"
 
 [imports.rule_parameters.license]
 target = "LICENSE"
@@ -55,12 +55,12 @@ ref = "13b8e8183eab66182a2fa7ecb84478df48885452"
 [[imports]]
 git = "https://github.com/christianpflugradt/repository-catalog.git"
 path = "rulesets/python"
-ref = "a3f306e723bfddc0cb3b9e16cf97142c7f9d7a7e"
+ref = "6ed3176e5552b68fa525cd6e2e5bdfc57ff7ab47"
 
 [[imports]]
 git = "https://github.com/christianpflugradt/repository-catalog.git"
 path = "rulesets/kotlin"
-ref = "c75ffbdbe5180fd9586a21862e4e240c572a9d15"
+ref = "6ed3176e5552b68fa525cd6e2e5bdfc57ff7ab47"
 
 [[adapter_imports]]
 id = "gemini-flash-lite"
