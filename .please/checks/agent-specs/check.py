@@ -11,19 +11,14 @@ def read(path: str) -> str:
     return (root / path).read_text()
 
 
-public_scripts = [
-    "agent-context.sh",
-    "agent-review-preflight.sh",
-    "agent-review-finding.sh",
-    "check-agent-specs.sh",
-    "agent-release-artifact-check.sh",
-]
-for name in public_scripts:
-    path = root / ".agent/scripts" / name
-    if not path.is_file() or not os.access(path, os.X_OK):
+agent_readme = read(".agent/README.md")
+for path in sorted((root / ".agent/scripts").glob("*")):
+    if not path.is_file() or path.name == "agent-common.sh":
+        continue
+    if not os.access(path, os.X_OK):
         failures.append(f"Missing executable helper: {path.relative_to(root)}")
-    if name not in read(".agent/README.md"):
-        failures.append(f".agent/README.md does not mention {name}")
+    if not re.search(rf"(?<![\w.-]){re.escape(path.name)}(?![\w.-])", agent_readme):
+        failures.append(f".agent/README.md does not mention {path.name}")
 
 failures.extend(
     f"{name} does not wire .agent/scripts"

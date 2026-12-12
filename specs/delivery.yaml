@@ -5,17 +5,7 @@ agent_internal_scripts:
   purpose:
     - keep deterministic multi-step agent workflows out of manual command choreography
     - make fresh-context agents discover and reuse the same local task helpers
-  scripts:
-    - name: agent-context.sh
-      use_for: printing the spec files required for a task route
-    - name: agent-review-preflight.sh
-      use_for: gathering deterministic review-area context and GitHub triage state
-    - name: agent-review-finding.sh
-      use_for: creating or updating GitHub issues for actionable review findings
-    - name: check-agent-specs.sh
-      use_for: checking that agent instructions, specs, hooks, and helper scripts are wired consistently
-    - name: agent-release-artifact-check.sh
-      use_for: running the release jar manifest and payload verification sequence
+  inventory: .agent/README.md
 quality_gates:
   tool_preparation:
     - shared conventions, security, open-source license and release policies use full-commit pins from repository-catalog in .please/config.toml
