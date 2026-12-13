@@ -13,7 +13,7 @@ custom = ["release"]
 [[imports]]
 git = "https://github.com/christianpflugradt/repository-catalog.git"
 path = "rulesets/repository-conventions"
-ref = "724418cbb7b7452d3a2c0991499b9426778eff93"
+ref = "4bb26f50082a5d1aa8b2db57a97281012b199f52"
 
 [imports.rule_parameters.agents-size]
 max_tokens = "1500"
@@ -24,12 +24,12 @@ scopes_file = ".please/commit-scopes.txt"
 [[imports]]
 git = "https://github.com/christianpflugradt/repository-catalog.git"
 path = "rulesets/shell"
-ref = "bf121b11f335debf22624c6f0d376aaad51d715d"
+ref = "0d9b9a86aa6dccacdd84c1ac87b22878941e6d52"
 
 [[imports]]
 git = "https://github.com/christianpflugradt/repository-catalog.git"
 path = "rulesets/security"
-ref = "17ac1df5666acca60b8d66f5e73e35f5d73cb6e8"
+ref = "0d9b9a86aa6dccacdd84c1ac87b22878941e6d52"
 
 [imports.rule_parameters.dependency-audit-workflow]
 dependencies = "audited"
@@ -37,7 +37,7 @@ dependencies = "audited"
 [[imports]]
 git = "https://github.com/christianpflugradt/repository-catalog.git"
 path = "rulesets/open-source-software"
-ref = "17ac1df5666acca60b8d66f5e73e35f5d73cb6e8"
+ref = "0d9b9a86aa6dccacdd84c1ac87b22878941e6d52"
 
 [imports.rule_parameters.license]
 target = "LICENSE"
@@ -45,7 +45,7 @@ target = "LICENSE"
 [[imports]]
 git = "https://github.com/christianpflugradt/repository-catalog.git"
 path = "rulesets/releasable-open-source-software"
-ref = "de980842d105212299837d388cbfd71ed59ef800"
+ref = "0d9b9a86aa6dccacdd84c1ac87b22878941e6d52"
 
 [[imports]]
 git = "https://github.com/why-first/why-rules.git"
@@ -55,12 +55,12 @@ ref = "13b8e8183eab66182a2fa7ecb84478df48885452"
 [[imports]]
 git = "https://github.com/christianpflugradt/repository-catalog.git"
 path = "rulesets/python"
-ref = "a3f306e723bfddc0cb3b9e16cf97142c7f9d7a7e"
+ref = "0d9b9a86aa6dccacdd84c1ac87b22878941e6d52"
 
 [[imports]]
 git = "https://github.com/christianpflugradt/repository-catalog.git"
 path = "rulesets/kotlin"
-ref = "c75ffbdbe5180fd9586a21862e4e240c572a9d15"
+ref = "0d9b9a86aa6dccacdd84c1ac87b22878941e6d52"
 
 [[adapter_imports]]
 id = "gemini-flash-lite"
