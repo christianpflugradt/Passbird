@@ -24,4 +24,4 @@ ignore = [
 # The Statistics workflow consumes stdout and stderr, so unexpected failures exit with status 2; it parses reports of its own run.
 ".github/scripts/write-coverage-metrics.py" = ["BLE001", "S314"]
 # The rule runner reports unexpected failures as technical errors on stderr with exit status 2.
-".please/checks/python-tests/run.py" = ["BLE001"]
+".please/rules/checks/python-tests/run.py" = ["BLE001"]

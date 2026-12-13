@@ -1,3 +1,6 @@
+kind = "please-behave/project"
+format = 2
+
 project = "Passbird"
 max_display_files = 5
 
@@ -50,7 +53,7 @@ ref = "e7a3bd9a7002e80d77d010813eceefe5a766979c"
 [[imports]]
 git = "https://github.com/why-first/why-rules.git"
 path = "rulesets/why"
-ref = "13b8e8183eab66182a2fa7ecb84478df48885452"
+ref = "d7b203306a8316c886e716955b4ab0342de84777"
 
 [[imports]]
 git = "https://github.com/christianpflugradt/repository-catalog.git"

@@ -1,3 +1,6 @@
+kind = "please-behave/rule"
+format = 2
+
 id = "dependency-license"
 version = "1.2"
 name = "Dependency licenses"
@@ -18,5 +21,5 @@ changed_files = [
   "tools/gradle-check.sh",
   "tools/with-display.sh",
   "allowed-licenses.json",
-  ".please/checks/dependency-license/**",
+  ".please/rules/checks/dependency-license/**",
 ]

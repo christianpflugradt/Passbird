@@ -1,3 +1,6 @@
+kind = "please-behave/rule"
+format = 2
+
 id = "tests"
 version = "1.1"
 name = "Tests"

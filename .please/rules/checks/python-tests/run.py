@@ -7,7 +7,7 @@ from pathlib import Path
 
 def main() -> int:
     root = Path.cwd()
-    directories = [root / ".github/scripts", *sorted((root / ".please/checks").iterdir())]
+    directories = [root / ".github/scripts", *sorted((root / ".please/rules/checks").iterdir())]
     suite = unittest.TestSuite()
     for directory in filter(Path.is_dir, directories):
         suite.addTests(unittest.TestLoader().discover(str(directory), "test_*.py", top_level_dir=str(directory)))

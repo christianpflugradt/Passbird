@@ -1,3 +1,6 @@
+kind = "please-behave/rule"
+format = 2
+
 id = "jar-build"
 version = "1.2"
 name = "JAR build"
@@ -19,5 +22,5 @@ changed_files = [
   "tools/gradle-check.sh",
   "tools/with-display.sh",
   "mise.toml",
-  ".please/checks/jar-build/**",
+  ".please/rules/checks/jar-build/**",
 ]

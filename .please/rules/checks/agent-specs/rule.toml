@@ -1,3 +1,6 @@
+kind = "please-behave/rule"
+format = 2
+
 id = "agent-specs"
 version = "1.6"
 name = "Agent specifications"
