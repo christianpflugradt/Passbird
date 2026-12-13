@@ -1,5 +1,5 @@
 id = "mutation"
-version = "1.0"
+version = "1.1"
 name = "Mutation tests"
 description = "High-risk code meets the mutation testing threshold"
 run_at = ["check"]

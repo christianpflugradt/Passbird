@@ -1,5 +1,5 @@
 id = "coverage"
-version = "1.0"
+version = "1.1"
 name = "Code coverage"
 description = "Instruction and branch coverage meet the required thresholds"
 run_at = ["pre-push", "check"]

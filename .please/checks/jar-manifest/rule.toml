@@ -1,5 +1,5 @@
 id = "jar-manifest"
-version = "1.0"
+version = "1.1"
 name = "JAR manifest version"
 description = "The built JAR carries the planned release version in its manifest"
 run_at = ["release"]

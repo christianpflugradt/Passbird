@@ -1,5 +1,5 @@
 id = "jar-build"
-version = "1.1"
+version = "1.2"
 name = "JAR build"
 description = "The executable, platform-independent JAR builds"
 run_at = ["pre-push", "check", "release"]
