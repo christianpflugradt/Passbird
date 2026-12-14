@@ -5,15 +5,13 @@ Repository entrypoint for Passbird, an offline terminal password manager.
 ## Why
 
 - Start with [Why](why/README.md). Read the relevant requirements, decisions, components and contracts before changing product behavior, responsibilities or interfaces.
-- Treat Why as the agreed product specification. Use `specs/manifest.yaml` and `specs/project.yaml` to find detailed agent guidance and workflows. If Why and another source disagree, resolve the discrepancy with the maintainer before changing the intended behavior.
-- Update affected artifacts and test citations in the same change.
+- Use `specs/manifest.yaml` and `specs/project.yaml` to find detailed agent guidance and workflows.
 
 ## Read first
 
 - `specs/interaction.yaml` before touching prompts, confirmations, CLI input parsing, blank-line layout or user-interaction defaults.
 - `specs/security.yaml` before touching crypto, keystore handling, password tree persistence, backup, import/export, secure input or configuration defaults.
 - `specs/delivery.yaml` to choose validation, `specs/issue.yaml` for work on an issue and `specs/review.yaml` for `review <area>`.
-- When behavior, architecture, security posture, persistence, configuration or verification rules change, update the matching `specs/` files and Why artifacts in the same change.
 
 ## Working agreement
 
@@ -21,7 +19,7 @@ Repository entrypoint for Passbird, an offline terminal password manager.
 - Escalate before changing persistence formats, cryptographic parameters or user-visible security defaults.
 - Get maintainer approval for the exact wording before changing any user-visible text.
 - Prefer the deterministic helpers in `.agent/scripts` (see `.agent/README.md`) over composing multi-step operations by hand.
-- When creating a GitHub issue, apply the most specific existing type label, add `migration` for compatibility-preserving work and verify before retrying `gh issue create`.
+- Create issues as `specs/issue.yaml` describes; before retrying `gh issue create`, verify that the issue was not already created.
 - Never run `./gradlew dependencyCheckAnalyze` locally; OWASP runs in the scheduled Dependency Audit workflow unless the maintainer asks.
 
 ## Tasks

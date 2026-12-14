@@ -157,8 +157,6 @@ github_cli_usage:
     - gh issue create
     - gh pr view
     - gh release view
-  tooling_preference:
-    - prefer rtk gh for supported subcommands and use direct gh for unsupported subcommands such as gh workflow or gh release
 change_rules:
   - keep changes small and intention-revealing in this security-sensitive codebase
   - add or update tests with behavior changes; do not rely on docs alone

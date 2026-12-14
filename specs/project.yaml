@@ -22,7 +22,6 @@ technical_profile:
   language: Kotlin
   runtime: Java 17
   dependency_injection: explicit Kotlin composition roots
-  shell_bootstrap: source ~/.zprofile && source ~/.zshrc
   test_stack:
     - JUnit 5
     - Kotest Property and assertions
@@ -128,7 +127,6 @@ agent_notes:
   - setup must stop immediately if creating passbird.yml fails; do not continue into keystore creation or restart guidance after a failed configuration write
   - setup directory prompts must consume the entered directory and must never silently fall back to the current working directory or an empty configured path
   - clipboard success messages must only be shown after the clipboard adapter confirms a successful update; never claim a secret was copied when the adapter reported failure
-  - when creating or relabeling GitHub issues for compatibility work that keeps a potentially breaking change non-breaking for end users, add the migration label
   - do not add code comments unless the maintainer explicitly asks for them or an existing project convention clearly requires them; never leave design commentary, temporary notes, versioned implementation notes, or other agent-style annotations
-  - use GitHub CLI for GitHub-hosted repository work when local files are not enough; inspect Actions runs or workflow state, issues, pull requests, releases, and repository metadata with gh, preferring rtk gh when the needed subcommand is supported there
+  - use GitHub CLI for GitHub-hosted repository work when local files are not enough; inspect Actions runs or workflow state, issues, pull requests, releases, and repository metadata with gh
   - use deterministic helper workflows under .agent/scripts instead of manually composing the same multi-step shell, GitHub, Gradle, or release-check operations
