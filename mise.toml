@@ -35,7 +35,9 @@ run = [
   "mise run format",
   "./gradlew ktlintCheck detektMain detektTest",
   "git ls-files -z --cached --others --exclude-standard '*.py' | xargs -0 -r ruff check --config .ruff.toml --no-fix --no-cache --",
-  "basedpyright --warnings",
+  # basedpyright skips hidden directories such as .github below its project root, so the project lives in a
+  # temporary directory, as in the python-types Rule, and the tracked sources are passed explicitly.
+  '''dir=$(mktemp -d) && printf '{"extends": "%s/pyrightconfig.json", "executionEnvironments": [{"root": "%s"}]}' "$PWD" "$PWD" > "$dir/pyrightconfig.json" && git ls-files -z "*.py" | xargs -0 -r basedpyright --project "$dir" --warnings; status=$?; rm -rf "$dir"; exit $status''',
   "git ls-files -z --cached --others --exclude-standard '*.sh' | xargs -0 -r shellcheck --rcfile=.shellcheckrc --",
 ]
 
