@@ -48,7 +48,7 @@ detekt {
 
 val jnaVersion = "5.19.1"
 val snakeYamlEngineVersion = "3.2"
-val zip4jVersion = "2.11.6"
+val zip4jVersion = "2.12.0"
 
 val archunitVersion = "1.5.1"
 val junitPlatformVersion = "6.1.3"
