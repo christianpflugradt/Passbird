@@ -28,7 +28,7 @@ jobs:
     if: github.ref == 'refs/heads/main'
     permissions:
       contents: write
-    uses: christianpflugradt/repository-catalog/.github/workflows/release-plan.yml@3a27bf74260048bef18c6423410797cd7ec9419d # updates/workflows/release
+    uses: christianpflugradt/repository-catalog/.github/workflows/release-plan.yml@a08dc481d5470b312e94008a7b86ae9c9a69d4e3 # updates/workflows/release
     with:
       mode: ${{ github.event_name == 'schedule' && 'release' || inputs.mode }}
       tag-format: '${version}'
@@ -41,7 +41,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: christianpflugradt/repository-catalog/.github/workflows/release-readiness.yml@3a27bf74260048bef18c6423410797cd7ec9419d # updates/workflows/release
+    uses: christianpflugradt/repository-catalog/.github/workflows/release-readiness.yml@a08dc481d5470b312e94008a7b86ae9c9a69d4e3 # updates/workflows/release
     with:
       source-sha: ${{ needs.plan.outputs.source_sha }}
       required-jobs: check / Check
@@ -69,11 +69,11 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Install project tools
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
           install_args: python java@temurin-${{ matrix.java }} node github:please-behave/cli
           experimental: true
-          version: 2026.11.14
+          version: 2026.12.0
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
       - name: Prepare smoke desktop dependencies
         run: |
@@ -82,7 +82,7 @@ jobs:
       - name: Fetch candidate dependencies
         run: mise run setup:candidate
       - name: Verify the candidate at the release point
-        uses: christianpflugradt/repository-catalog/actions/release/governance@2e6f69dda620fd9a18b59c6ae9fcfd6e7b5037df # updates/actions/release
+        uses: christianpflugradt/repository-catalog/actions/release/governance@6842bf5fa5a96c49bca614eb2c32f355c88c385d # updates/actions/release
         with:
           context: JDK ${{ matrix.java }}
           gateway-url: ${{ secrets.GATEWAY_URL }}
@@ -91,7 +91,7 @@ jobs:
         run: mkdir dist && cp build/libs/passbird.jar dist/
       - name: Record release candidate evidence
         if: matrix.java == '17'
-        uses: christianpflugradt/repository-catalog/actions/release/evidence@2e6f69dda620fd9a18b59c6ae9fcfd6e7b5037df # updates/actions/release
+        uses: christianpflugradt/repository-catalog/actions/release/evidence@6842bf5fa5a96c49bca614eb2c32f355c88c385d # updates/actions/release
         with:
           operation: record
           version: ${{ needs.plan.outputs.version }}
@@ -124,13 +124,13 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Install project tools
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
           install_args: python node
           experimental: true
-          version: 2026.11.14
+          version: 2026.12.0
       - name: Verify complete release candidate evidence
-        uses: christianpflugradt/repository-catalog/actions/release/evidence@2e6f69dda620fd9a18b59c6ae9fcfd6e7b5037df # updates/actions/release
+        uses: christianpflugradt/repository-catalog/actions/release/evidence@6842bf5fa5a96c49bca614eb2c32f355c88c385d # updates/actions/release
         with:
           operation: verify
           version: ${{ needs.plan.outputs.version }}
@@ -138,7 +138,7 @@ jobs:
         working-directory: dist
         run: sha256sum -- passbird.jar > SHA256SUMS
       - name: Publish exact verified candidate without rebuilding
-        uses: christianpflugradt/repository-catalog/actions/release/publish-release@2e6f69dda620fd9a18b59c6ae9fcfd6e7b5037df # updates/actions/release
+        uses: christianpflugradt/repository-catalog/actions/release/publish-release@6842bf5fa5a96c49bca614eb2c32f355c88c385d # updates/actions/release
         with:
           version: ${{ needs.plan.outputs.version }}
           source-sha: ${{ needs.plan.outputs.source_sha }}
