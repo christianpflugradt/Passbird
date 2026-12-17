@@ -34,21 +34,21 @@ naming:
   BooleanPropertyNaming:
     active: false
 potential-bugs:
+  # Egg compares through the viewed egg id and nest while the hash uses the id and nest directly; both are consistent.
+  EqualsWithHashCodeUseSameFields:
+    active: false
   # Duplicates NamedArguments and flags calls of standard library functions such as minOf.
   UnnamedParameterUse:
-    active: false
-  # The rule cannot tell who owns a stream, so it flags delegation and Stream-returning APIs whose callers close them.
-  MissingUseCall:
     active: false
   # SystemOperation is the single place that wraps exiting the process.
   ExitOutsideMain:
     excludes: ['**/SystemOperation.kt']
 style:
+  # The repository groups closely related types in one file on purpose.
+  OneTopLevelClassOrObjectPerFile:
+    active: false
   # Formatting belongs to ktlint; the rule disagrees with the layout that ktlint accepts.
   SpacingAfterPackageAndImports:
-    active: false
-  # Same reason as SpacingAfterPackageAndImports.
-  MultilineRawStringIndentation:
     active: false
   MaxLineLength:
     maxLineLength: 140
@@ -67,3 +67,14 @@ style:
   # The ddd package holds only abstractions, which the architecture test enforces.
   AbstractClassCanBeConcreteClass:
     excludes: ['**/domain/model/ddd/**']
+standard-library:
+  # The rule cannot tell who owns a stream, so it flags delegation and Stream-returning APIs whose callers close them.
+  MissingUseCall:
+    active: false
+  # Formatting belongs to ktlint; the rule disagrees with the layout that ktlint accepts.
+  MultilineRawStringIndentation:
+    active: false
+coroutines:
+  # The project uses no coroutines; the rule flags unrelated exception handling.
+  MissingStackTraceRecoverable:
+    active: false

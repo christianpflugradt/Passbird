@@ -489,7 +489,7 @@ class ViewPasswordServiceTest {
                 val updatedEgg = firstArg<Egg>()
                 memory.memorize(updatedEgg.viewEggId(), null)
             }
-            every { eggRepository.sync() } returns TryResult.Companion.success(Unit)
+            every { eggRepository.sync() } returns TryResult.success(Unit)
 
             // when
             passwordService.viewPassword(eggId)
