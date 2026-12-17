@@ -63,7 +63,7 @@ ref = "80f46b3a2caeb9af4f57a3ddfc5b9192e7022ef6"
 [[imports]]
 git = "https://github.com/christianpflugradt/repository-catalog.git"
 path = "rulesets/kotlin"
-ref = "df3f5cded64813ccd2f6f9d962901d3bcc5ef166"
+ref = "926d041c8175d510dbca6410b0159196a2c310f2"
 
 [[adapter_imports]]
 id = "gemini-flash-lite"
