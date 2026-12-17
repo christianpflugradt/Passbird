@@ -28,7 +28,7 @@ jobs:
     if: github.ref == 'refs/heads/main'
     permissions:
       contents: write
-    uses: christianpflugradt/repository-catalog/.github/workflows/release-plan.yml@074d53f1b71054505e455012cf1c62f96a332f16 # updates/workflows/release
+    uses: christianpflugradt/repository-catalog/.github/workflows/release-plan.yml@bbe2227d9fa7c59f6f76c5c7362b3dffa0487f2a # updates/workflows/release
     with:
       mode: ${{ github.event_name == 'schedule' && 'release' || inputs.mode }}
       tag-format: '${version}'
@@ -41,7 +41,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: christianpflugradt/repository-catalog/.github/workflows/release-readiness.yml@074d53f1b71054505e455012cf1c62f96a332f16 # updates/workflows/release
+    uses: christianpflugradt/repository-catalog/.github/workflows/release-readiness.yml@bbe2227d9fa7c59f6f76c5c7362b3dffa0487f2a # updates/workflows/release
     with:
       source-sha: ${{ needs.plan.outputs.source_sha }}
       required-jobs: check / Check
@@ -73,7 +73,7 @@ jobs:
         with:
           install_args: python java@temurin-${{ matrix.java }} node github:please-behave/cli
           experimental: true
-          version: 2026.12.1
+          version: 2026.12.2
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
       - name: Prepare smoke desktop dependencies
         run: |
@@ -128,7 +128,7 @@ jobs:
         with:
           install_args: python node
           experimental: true
-          version: 2026.12.1
+          version: 2026.12.2
       - name: Verify complete release candidate evidence
         uses: christianpflugradt/repository-catalog/actions/release/evidence@66a10b5aaf9f1a3c1d334fe4e08a4742ae00b82e # updates/actions/release
         with:
