@@ -27,8 +27,8 @@
             "description": [
                 "Non-major GitHub Actions updates are grouped and use a 14-day cooldown."
             ],
-            "matchFileNames": [
-                ".github/**"
+            "matchManagers": [
+                "github-actions"
             ],
             "matchUpdateTypes": [
                 "patch",
