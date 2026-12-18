@@ -1,5 +1,5 @@
 include = [
-  "git::https://github.com/christianpflugradt/repository-catalog.git//rulesets/repository-conventions/mise.toml?ref=90b11c79006dfc69f0e51ceea93b8a9b3b160310",
+  "git::https://github.com/christianpflugradt/repository-catalog.git//rulesets/repository-conventions/mise.toml?ref=37b38c369636057cd6a98df1b8b8f66f89f5b444",
   "git::https://github.com/christianpflugradt/repository-catalog.git//rulesets/shell/mise.toml?ref=df3f5cded64813ccd2f6f9d962901d3bcc5ef166",
   "git::https://github.com/christianpflugradt/repository-catalog.git//rulesets/security/mise.toml?ref=e7a3bd9a7002e80d77d010813eceefe5a766979c",
   "git::https://github.com/christianpflugradt/repository-catalog.git//rulesets/open-source-software/mise.toml?ref=e7a3bd9a7002e80d77d010813eceefe5a766979c",
