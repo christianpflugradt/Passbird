@@ -28,7 +28,7 @@ jobs:
     if: github.ref == 'refs/heads/main'
     permissions:
       contents: write
-    uses: christianpflugradt/repository-catalog/.github/workflows/release-plan.yml@4ee5b5411c2e1a9d3b39dc44313c599c75b5c3e7 # updates/workflows/release
+    uses: christianpflugradt/repository-catalog/.github/workflows/release-plan.yml@301eca4671a6ac02709f9525460c50f11705a846 # updates/workflows/release
     with:
       mode: ${{ github.event_name == 'schedule' && 'release' || inputs.mode }}
       tag-format: '${version}'
@@ -41,7 +41,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: christianpflugradt/repository-catalog/.github/workflows/release-readiness.yml@4ee5b5411c2e1a9d3b39dc44313c599c75b5c3e7 # updates/workflows/release
+    uses: christianpflugradt/repository-catalog/.github/workflows/release-readiness.yml@301eca4671a6ac02709f9525460c50f11705a846 # updates/workflows/release
     with:
       source-sha: ${{ needs.plan.outputs.source_sha }}
       required-jobs: check / Check
