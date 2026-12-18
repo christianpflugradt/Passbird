@@ -32,7 +32,7 @@ ref = "df3f5cded64813ccd2f6f9d962901d3bcc5ef166"
 [[imports]]
 git = "https://github.com/christianpflugradt/repository-catalog.git"
 path = "rulesets/security"
-ref = "e7a3bd9a7002e80d77d010813eceefe5a766979c"
+ref = "b888097ad41e224c49493076b74fc15c0a43a2e1"
 
 [imports.rule_parameters.dependency-audit-workflow]
 dependencies = "audited"
