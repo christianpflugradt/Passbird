@@ -16,7 +16,7 @@ custom = ["release"]
 [[imports]]
 git = "https://github.com/christianpflugradt/repository-catalog.git"
 path = "rulesets/repository-conventions"
-ref = "6317c419bb5bffbf1d454667335e82e12a3cbfbd"
+ref = "414020c293f2a38e76144896e9d3aca03f46eae2"
 
 [imports.rule_parameters.agents-size]
 max_tokens = "1500"
@@ -32,7 +32,7 @@ ref = "df3f5cded64813ccd2f6f9d962901d3bcc5ef166"
 [[imports]]
 git = "https://github.com/christianpflugradt/repository-catalog.git"
 path = "rulesets/security"
-ref = "b888097ad41e224c49493076b74fc15c0a43a2e1"
+ref = "414020c293f2a38e76144896e9d3aca03f46eae2"
 
 [imports.rule_parameters.dependency-audit-workflow]
 dependencies = "audited"
@@ -40,7 +40,7 @@ dependencies = "audited"
 [[imports]]
 git = "https://github.com/christianpflugradt/repository-catalog.git"
 path = "rulesets/open-source-software"
-ref = "e7a3bd9a7002e80d77d010813eceefe5a766979c"
+ref = "414020c293f2a38e76144896e9d3aca03f46eae2"
 
 [imports.rule_parameters.license]
 target = "LICENSE"
@@ -48,12 +48,12 @@ target = "LICENSE"
 [[imports]]
 git = "https://github.com/christianpflugradt/repository-catalog.git"
 path = "rulesets/releasable-open-source-software"
-ref = "e7a3bd9a7002e80d77d010813eceefe5a766979c"
+ref = "414020c293f2a38e76144896e9d3aca03f46eae2"
 
 [[imports]]
 git = "https://github.com/why-first/why-rules.git"
 path = "rulesets/why"
-ref = "eb465129bde4621445e91e799db223df76bdc4f3"
+ref = "fc6cc3647372822c7c58675f2b90df5fb895b8f1"
 
 [[imports]]
 git = "https://github.com/christianpflugradt/repository-catalog.git"
