@@ -12,7 +12,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    uses: christianpflugradt/repository-catalog/.github/workflows/ci-check.yml@8c3c88862103e9a5473696d6e5d79160b29fabe2 # updates/workflows/ci
+    uses: christianpflugradt/repository-catalog/.github/workflows/ci-check.yml@fa5ba9a8dfd1e451d28b0573f44722e3fe48255c # updates/workflows/ci
     with:
       # Cache restore and setup took 33 s on a hit, down from 63 s before caching.
       cache-gradle: true
