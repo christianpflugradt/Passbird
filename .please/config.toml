@@ -16,7 +16,7 @@ custom = ["release"]
 [[imports]]
 git = "https://github.com/christianpflugradt/repository-catalog.git"
 path = "rulesets/repository-conventions"
-ref = "414020c293f2a38e76144896e9d3aca03f46eae2"
+ref = "52858aa1c646be0e7d857433acc0bf7bc1dcdcf4"
 
 [imports.rule_parameters.agents-size]
 max_tokens = "1500"
@@ -27,12 +27,12 @@ scopes_file = ".please/commit-scopes.txt"
 [[imports]]
 git = "https://github.com/christianpflugradt/repository-catalog.git"
 path = "rulesets/shell"
-ref = "df3f5cded64813ccd2f6f9d962901d3bcc5ef166"
+ref = "f526ec0c81948f7c4b7e0257bbd72b98b11eadc8"
 
 [[imports]]
 git = "https://github.com/christianpflugradt/repository-catalog.git"
 path = "rulesets/security"
-ref = "414020c293f2a38e76144896e9d3aca03f46eae2"
+ref = "f526ec0c81948f7c4b7e0257bbd72b98b11eadc8"
 
 [imports.rule_parameters.dependency-audit-workflow]
 dependencies = "audited"
@@ -40,7 +40,7 @@ dependencies = "audited"
 [[imports]]
 git = "https://github.com/christianpflugradt/repository-catalog.git"
 path = "rulesets/open-source-software"
-ref = "414020c293f2a38e76144896e9d3aca03f46eae2"
+ref = "f526ec0c81948f7c4b7e0257bbd72b98b11eadc8"
 
 [imports.rule_parameters.license]
 target = "LICENSE"
@@ -48,22 +48,22 @@ target = "LICENSE"
 [[imports]]
 git = "https://github.com/christianpflugradt/repository-catalog.git"
 path = "rulesets/releasable-open-source-software"
-ref = "414020c293f2a38e76144896e9d3aca03f46eae2"
+ref = "f526ec0c81948f7c4b7e0257bbd72b98b11eadc8"
 
 [[imports]]
 git = "https://github.com/why-first/why-rules.git"
 path = "rulesets/why"
-ref = "fc6cc3647372822c7c58675f2b90df5fb895b8f1"
+ref = "77c71338ad9044e15f82bdf3e41eceb5179d8641"
 
 [[imports]]
 git = "https://github.com/christianpflugradt/repository-catalog.git"
 path = "rulesets/python"
-ref = "1a1b8c39c1d26c6a5827aa945a597af818438f12"
+ref = "a9929df34ea1f81a95adf58da3d499e9f6041ed6"
 
 [[imports]]
 git = "https://github.com/christianpflugradt/repository-catalog.git"
 path = "rulesets/kotlin"
-ref = "1a1b8c39c1d26c6a5827aa945a597af818438f12"
+ref = "f526ec0c81948f7c4b7e0257bbd72b98b11eadc8"
 
 [[adapter_imports]]
 id = "gemini-flash-lite"
