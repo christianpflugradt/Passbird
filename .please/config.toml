@@ -16,7 +16,7 @@ custom = ["release"]
 [[imports]]
 git = "https://github.com/christianpflugradt/repository-catalog.git"
 path = "rulesets/repository-conventions"
-ref = "52858aa1c646be0e7d857433acc0bf7bc1dcdcf4"
+ref = "97636a0f60eedd4d1a87a9de017c255e522d6916"
 
 [imports.rule_parameters.agents-size]
 max_tokens = "1500"
@@ -40,7 +40,7 @@ dependencies = "audited"
 [[imports]]
 git = "https://github.com/christianpflugradt/repository-catalog.git"
 path = "rulesets/open-source-software"
-ref = "f526ec0c81948f7c4b7e0257bbd72b98b11eadc8"
+ref = "97636a0f60eedd4d1a87a9de017c255e522d6916"
 
 [imports.rule_parameters.license]
 target = "LICENSE"
