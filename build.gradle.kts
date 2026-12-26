@@ -120,7 +120,7 @@ tasks.withType<KotlinJvmCompile>().configureEach {
     }
 }
 
-ktlint.version = "1.8.0"
+ktlint.version = "2.0.0"
 
 ktlint {
     reporters { reporter(HTML) }
