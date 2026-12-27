@@ -82,7 +82,7 @@ jobs:
       - name: Fetch candidate dependencies
         run: mise run setup:candidate
       - name: Verify the candidate at the release point
-        uses: christianpflugradt/repository-catalog/actions/release/governance@6e79691bd452d98b19a13c0f77098a94d799db17 # updates/actions/release
+        uses: christianpflugradt/repository-catalog/actions/release/governance@81021700352cb6f2b1a9cf8216a5da1c1ce22a82 # updates/actions/release
         with:
           context: JDK ${{ matrix.java }}
           gateway-url: ${{ secrets.GATEWAY_URL }}
@@ -91,7 +91,7 @@ jobs:
         run: mkdir dist && cp build/libs/passbird.jar dist/
       - name: Record release candidate evidence
         if: matrix.java == '17'
-        uses: christianpflugradt/repository-catalog/actions/release/evidence@6e79691bd452d98b19a13c0f77098a94d799db17 # updates/actions/release
+        uses: christianpflugradt/repository-catalog/actions/release/evidence@81021700352cb6f2b1a9cf8216a5da1c1ce22a82 # updates/actions/release
         with:
           operation: record
           version: ${{ needs.plan.outputs.version }}
@@ -130,7 +130,7 @@ jobs:
           experimental: true
           version: 2026.12.14
       - name: Verify complete release candidate evidence
-        uses: christianpflugradt/repository-catalog/actions/release/evidence@6e79691bd452d98b19a13c0f77098a94d799db17 # updates/actions/release
+        uses: christianpflugradt/repository-catalog/actions/release/evidence@81021700352cb6f2b1a9cf8216a5da1c1ce22a82 # updates/actions/release
         with:
           operation: verify
           version: ${{ needs.plan.outputs.version }}
@@ -138,7 +138,7 @@ jobs:
         working-directory: dist
         run: sha256sum -- passbird.jar > SHA256SUMS
       - name: Publish exact verified candidate without rebuilding
-        uses: christianpflugradt/repository-catalog/actions/release/publish-release@6e79691bd452d98b19a13c0f77098a94d799db17 # updates/actions/release
+        uses: christianpflugradt/repository-catalog/actions/release/publish-release@81021700352cb6f2b1a9cf8216a5da1c1ce22a82 # updates/actions/release
         with:
           version: ${{ needs.plan.outputs.version }}
           source-sha: ${{ needs.plan.outputs.source_sha }}
