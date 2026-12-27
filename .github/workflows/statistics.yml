@@ -73,7 +73,7 @@ jobs:
     needs:
       - collect
     if: github.ref == 'refs/heads/main'
-    uses: christianpflugradt/repository-catalog/.github/workflows/statistics-publish.yml@19e626fc8f927a8d909d6d7c11761096294b22c0 # updates/workflows/statistics
+    uses: christianpflugradt/repository-catalog/.github/workflows/statistics-publish.yml@f9a0003cf886e891a9d9dc9ec1a912b3a36634d1 # updates/workflows/statistics
     with:
       project: passbird
     secrets:
