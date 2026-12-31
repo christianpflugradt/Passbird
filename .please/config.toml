@@ -17,7 +17,7 @@ custom = ["release"]
 [[imports]]
 git = "https://github.com/christianpflugradt/repository-catalog.git"
 path = "rulesets/repository-conventions"
-ref = "97636a0f60eedd4d1a87a9de017c255e522d6916"
+ref = "6f3ce645de8c034c1753513a4281a0e6c2278a14"
 
 [imports.rule_parameters.agents-size]
 max_tokens = "1500"
