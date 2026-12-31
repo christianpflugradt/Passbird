@@ -23,7 +23,10 @@
          </trusted-key>
          <trusted-key id="1B238B79D5C01865A0FCACFE77A1EB8565CF8103" group="org.apache.lucene"/>
          <trusted-key id="1D85469D8559C2E1DF5F925131D2D79DF7E85DD3" group="org.jcommander" name="jcommander" version="1.85"/>
-         <trusted-key id="1F47744C9B6E14F2049C2857F1F111AF65925306" group="io.github.classgraph" name="classgraph" version="4.8.186"/>
+         <trusted-key id="1F47744C9B6E14F2049C2857F1F111AF65925306">
+            <trusting group="io.github.classgraph" name="classgraph" version="4.8.186"/>
+            <trusting group="io.github.classgraph" name="classgraph" version="4.8.200"/>
+         </trusted-key>
          <trusted-key id="259A55407DD6C00299E6607EFFDE55BE73A2D1ED">
             <trusting group="io.github.jeremylong"/>
             <trusting group="org.owasp"/>

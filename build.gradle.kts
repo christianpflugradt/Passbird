@@ -52,7 +52,7 @@ val zip4jVersion = "2.12.0"
 
 val archunitVersion = "1.5.1"
 val junitPlatformVersion = "6.1.3"
-val kotestPropertyVersion = "6.2.7"
+val kotestPropertyVersion = "6.3.0"
 val mockkVersion = "1.14.13"
 val pitestCoreVersion = "1.22.1"
 val pitestJunit5Version = "1.2.3"
