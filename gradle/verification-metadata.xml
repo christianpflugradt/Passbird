@@ -4,9 +4,6 @@
       <verify-metadata>true</verify-metadata>
       <verify-signatures>true</verify-signatures>
       <keyring-format>armored</keyring-format>
-      <ignored-keys>
-         <ignored-key id="F1F111AF65925306" reason="Key couldn't be downloaded from any key server"/>
-      </ignored-keys>
       <trusted-keys>
          <trusted-key id="03C123038C20AAE9E286C857479D601F3A7B5C1A">
             <trusting group="com.github.ajalt.clikt"/>
